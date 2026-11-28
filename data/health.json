@@ -192,9 +192,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-glam": {
       "history": [
@@ -387,9 +397,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 6,
+          "accepted": 6,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-kipac": {
       "history": [
@@ -582,9 +602,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 22,
+          "accepted": 33,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-litp": {
       "history": [
@@ -777,9 +807,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-pulse": {
       "history": [
@@ -972,9 +1012,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 1,
+          "accepted": 1,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-qfarm": {
       "history": [
@@ -1167,9 +1217,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 13,
+          "accepted": 18,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-simons-workshops": {
       "history": [
@@ -1272,9 +1332,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 12,
+          "accepted": 12,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-slac-colloquium": {
       "history": [
@@ -1467,9 +1537,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-slac-experimental": {
       "history": [
@@ -1602,9 +1682,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 1,
+          "accepted": 2,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-slac-theory": {
       "history": [
@@ -1737,9 +1827,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 8,
+          "accepted": 12,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "bayarea-slac-workshops": {
       "history": [
@@ -1842,9 +1942,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "conf-registry": {
       "history": [
@@ -1947,9 +2057,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 20,
+          "accepted": 21,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-ai4science": {
       "history": [
@@ -2142,9 +2262,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 10,
+          "accepted": 20,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-csb-calendar": {
       "history": [
@@ -2277,9 +2407,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 16,
+          "accepted": 1150,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-csb-events": {
       "history": [
@@ -2472,9 +2612,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 2,
+          "accepted": 4,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-dbds-workshop": {
       "history": [
@@ -2667,6 +2817,16 @@
           "shrank_from": null,
           "resized_from": null,
           "error": "ParseError: source custom-dbds-workshop: selectors.item 'div.wpb_text_column p' matches nothing on https://dbds.stanford.edu/weekly-seminar/"
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "failed",
+          "events": 0,
+          "accepted": null,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": "RobotsUnavailableError: robots.txt is unreachable; host skipped: https://dbds.stanford.edu/robots.txt"
         }
       ],
       "last_success_at": "2026-11-25T21:50:35Z"
@@ -2862,9 +3022,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 5,
+          "accepted": 8,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-isl-colloquium": {
       "history": [
@@ -3057,9 +3227,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 2,
+          "accepted": 152,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-mlsys-seminar": {
       "history": [
@@ -3252,9 +3432,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 0,
+          "accepted": 87,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-nlp-seminar": {
       "history": [
@@ -3440,6 +3630,16 @@
         },
         {
           "at": "2026-11-27T21:28:22Z",
+          "status": "failed",
+          "events": 0,
+          "accepted": null,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": "RobotsUnavailableError: robots.txt is unreachable; host skipped: https://nlp.stanford.edu/robots.txt"
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
           "status": "failed",
           "events": 0,
           "accepted": null,
@@ -3642,9 +3842,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 6,
+          "accepted": 9,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-synbio-events": {
       "history": [
@@ -3837,9 +4047,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 1,
+          "accepted": 96,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "custom-theory-lunch": {
       "history": [
@@ -4032,9 +4252,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 11,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "localist-stanford": {
       "history": [
@@ -4227,9 +4457,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 467,
+          "accepted": 467,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "rsorg-topos-colloquium": {
       "history": [
@@ -4422,9 +4662,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 12,
+          "accepted": 233,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-aimi": {
       "history": [
@@ -4617,9 +4867,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 4,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-biochemistry": {
       "history": [
@@ -4812,9 +5072,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 2,
+          "accepted": 2,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-biology": {
       "history": [
@@ -5007,9 +5277,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 7,
+          "accepted": 7,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-cheme": {
       "history": [
@@ -5202,9 +5482,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 3,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-chemh": {
       "history": [
@@ -5397,9 +5687,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 4,
+          "accepted": 6,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-chemistry": {
       "history": [
@@ -5592,9 +5892,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 12,
+          "accepted": 12,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-icme": {
       "history": [
@@ -5787,9 +6097,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 2,
+          "accepted": 10,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-mathematics": {
       "history": [
@@ -5982,9 +6302,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 29,
+          "accepted": 29,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-mrc": {
       "history": [
@@ -6170,6 +6500,16 @@
         },
         {
           "at": "2026-11-27T21:28:22Z",
+          "status": "empty",
+          "events": 0,
+          "accepted": 0,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
           "status": "empty",
           "events": 0,
           "accepted": 0,
@@ -6372,9 +6712,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 2,
+          "accepted": 3,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-physics": {
       "history": [
@@ -6567,9 +6917,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 5,
+          "accepted": 5,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-statistics": {
       "history": [
@@ -6762,9 +7122,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 6,
+          "accepted": 6,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     },
     "sites-systemx": {
       "history": [
@@ -6957,9 +7327,19 @@
           "shrank_from": null,
           "resized_from": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "events": 1,
+          "accepted": 1,
+          "skipped_pages": 0,
+          "shrank_from": null,
+          "resized_from": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     }
   },
   "llm": {
@@ -7097,13 +7477,20 @@
           "calls": 1,
           "failure_kind": null,
           "error": null
+        },
+        {
+          "at": "2026-11-28T20:20:45Z",
+          "status": "ok",
+          "calls": 1,
+          "failure_kind": null,
+          "error": null
         }
       ],
-      "last_success_at": "2026-11-27T21:28:22Z"
+      "last_success_at": "2026-11-28T20:20:45Z"
     }
   },
   "llm_last_run": {
-    "at": "2026-11-27T21:28:22Z",
+    "at": "2026-11-28T20:20:45Z",
     "provider": "claude-cli",
     "stored_answers": null
   }
