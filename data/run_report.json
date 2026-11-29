@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-11-28T20:20:45Z",
-  "finished_at": "2026-11-28T20:24:39Z",
+  "started_at": "2026-11-29T20:42:52Z",
+  "finished_at": "2026-11-29T20:46:34Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "ok",
-      "duration_seconds": 6.515,
+      "duration_seconds": 5.041,
       "requests": 4,
       "drafts": 3,
       "events": 3,
@@ -27,7 +27,7 @@
     {
       "source_id": "bayarea-glam",
       "status": "ok",
-      "duration_seconds": 61.201,
+      "duration_seconds": 60.854,
       "requests": 2,
       "drafts": 6,
       "events": 6,
@@ -45,7 +45,7 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 122.712,
+      "duration_seconds": 121.549,
       "requests": 4,
       "drafts": 33,
       "events": 22,
@@ -63,7 +63,7 @@
     {
       "source_id": "bayarea-litp",
       "status": "ok",
-      "duration_seconds": 31.166,
+      "duration_seconds": 31.033,
       "requests": 1,
       "drafts": 3,
       "events": 3,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 60.926,
+      "duration_seconds": 61.062,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 61.109,
+      "duration_seconds": 61.403,
       "requests": 2,
       "drafts": 18,
       "events": 13,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 3.41,
+      "duration_seconds": 3.475,
       "requests": 3,
       "drafts": 12,
       "events": 12,
@@ -135,7 +135,7 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "ok",
-      "duration_seconds": 4.421,
+      "duration_seconds": 4.769,
       "requests": 4,
       "drafts": 3,
       "events": 3,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "ok",
-      "duration_seconds": 1.573,
+      "duration_seconds": 1.336,
       "requests": 1,
       "drafts": 2,
       "events": 1,
@@ -171,7 +171,7 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "ok",
-      "duration_seconds": 1.777,
+      "duration_seconds": 1.137,
       "requests": 1,
       "drafts": 12,
       "events": 8,
@@ -189,7 +189,7 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 6.919,
+      "duration_seconds": 6.739,
       "requests": 5,
       "drafts": 3,
       "events": 3,
@@ -207,7 +207,7 @@
     {
       "source_id": "conf-registry",
       "status": "ok",
-      "duration_seconds": 0.021,
+      "duration_seconds": 0.015,
       "requests": 0,
       "drafts": 21,
       "events": 20,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.217,
+      "duration_seconds": 1.577,
       "requests": 1,
       "drafts": 20,
       "events": 10,
@@ -243,7 +243,7 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 2.315,
+      "duration_seconds": 2.004,
       "requests": 1,
       "drafts": 1150,
       "events": 16,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "ok",
-      "duration_seconds": 3.805,
+      "duration_seconds": 3.742,
       "requests": 3,
       "drafts": 4,
       "events": 2,
@@ -279,7 +279,7 @@
     {
       "source_id": "custom-dbds-workshop",
       "status": "failed",
-      "duration_seconds": 87.266,
+      "duration_seconds": 1.371,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -290,14 +290,14 @@
       "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
-      "error_kind": "robots",
-      "error": "RobotsUnavailableError: robots.txt is unreachable; host skipped: https://dbds.stanford.edu/robots.txt",
+      "error_kind": "parse",
+      "error": "ParseError: source custom-dbds-workshop: selectors.item 'div.wpb_text_column p' matches nothing on https://dbds.stanford.edu/weekly-seminar/",
       "warnings": []
     },
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 3.689,
+      "duration_seconds": 3.257,
       "requests": 3,
       "drafts": 8,
       "events": 5,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "ok",
-      "duration_seconds": 1.643,
+      "duration_seconds": 1.297,
       "requests": 1,
       "drafts": 152,
       "events": 2,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.169,
+      "duration_seconds": 1.598,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 87.072,
+      "duration_seconds": 87.195,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -369,7 +369,7 @@
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.096,
+      "duration_seconds": 1.535,
       "requests": 1,
       "drafts": 9,
       "events": 6,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "ok",
-      "duration_seconds": 1.374,
+      "duration_seconds": 1.455,
       "requests": 1,
       "drafts": 96,
       "events": 1,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "ok",
-      "duration_seconds": 1.326,
+      "duration_seconds": 1.197,
       "requests": 1,
       "drafts": 11,
       "events": 3,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 27.181,
+      "duration_seconds": 30.018,
       "requests": 6,
-      "drafts": 467,
-      "events": 467,
+      "drafts": 466,
+      "events": 466,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -443,7 +443,7 @@
     {
       "source_id": "rsorg-topos-colloquium",
       "status": "ok",
-      "duration_seconds": 3.758,
+      "duration_seconds": 3.83,
       "requests": 1,
       "drafts": 233,
       "events": 12,
@@ -461,7 +461,7 @@
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 151.696,
+      "duration_seconds": 151.264,
       "requests": 5,
       "drafts": 4,
       "events": 3,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "ok",
-      "duration_seconds": 60.751,
+      "duration_seconds": 60.703,
       "requests": 2,
       "drafts": 2,
       "events": 2,
@@ -497,7 +497,7 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.741,
+      "duration_seconds": 30.796,
       "requests": 1,
       "drafts": 7,
       "events": 7,
@@ -517,7 +517,7 @@
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 60.941,
+      "duration_seconds": 60.82,
       "requests": 2,
       "drafts": 3,
       "events": 3,
@@ -535,7 +535,7 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 91.01,
+      "duration_seconds": 91.17,
       "requests": 3,
       "drafts": 6,
       "events": 4,
@@ -553,10 +553,10 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 30.884,
+      "duration_seconds": 30.845,
       "requests": 1,
-      "drafts": 12,
-      "events": 12,
+      "drafts": 13,
+      "events": 13,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -571,7 +571,7 @@
     {
       "source_id": "sites-icme",
       "status": "ok",
-      "duration_seconds": 91.159,
+      "duration_seconds": 90.917,
       "requests": 3,
       "drafts": 10,
       "events": 2,
@@ -589,7 +589,7 @@
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 31.381,
+      "duration_seconds": 31.117,
       "requests": 1,
       "drafts": 29,
       "events": 29,
@@ -607,7 +607,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.599,
+      "duration_seconds": 30.654,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -625,7 +625,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 60.814,
+      "duration_seconds": 60.632,
       "requests": 2,
       "drafts": 3,
       "events": 2,
@@ -643,7 +643,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.725,
+      "duration_seconds": 30.832,
       "requests": 1,
       "drafts": 5,
       "events": 5,
@@ -663,7 +663,7 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.805,
+      "duration_seconds": 30.737,
       "requests": 1,
       "drafts": 6,
       "events": 6,
@@ -681,7 +681,7 @@
     {
       "source_id": "sites-systemx",
       "status": "ok",
-      "duration_seconds": 91.329,
+      "duration_seconds": 91.063,
       "requests": 3,
       "drafts": 1,
       "events": 1,
@@ -907,16 +907,6 @@
       "url": "https://events.stanford.edu/event/access-to-experts-webinar-seriesstress-management-from-overwhelmed-to-empowered",
       "reason": "fitness",
       "detail": "title matches \"access to experts webinar\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54321173948957"
-      ],
-      "title": "Green Library Book Display: Witches and Witchcraft",
-      "start": "2026-11-14T13:00:00-08:00",
-      "url": "https://events.stanford.edu/event/green-library-book-display-witches-and-witchcraft",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
     },
     {
       "source_ids": [
@@ -3856,15 +3846,15 @@
     "sources_empty": 2,
     "sources_failed": 2,
     "drafts": 2442,
-    "excluded": 315,
+    "excluded": 314,
     "merged": 23,
-    "events": 383,
-    "added": 0,
+    "events": 384,
+    "added": 2,
     "changed": 0,
     "missing": 1,
     "removed": 0,
     "cancelled": 0,
-    "archived": 11,
+    "archived": 1,
     "picks": 30
   },
   "llm": {
@@ -3872,12 +3862,12 @@
     "stored_answers_only": false,
     "provider": "claude-cli",
     "calls": 1,
-    "cache_hits": 272,
+    "cache_hits": 273,
     "skipped_call_cap": 0,
     "skipped_too_long": 0,
-    "input_tokens": 1986,
-    "output_tokens": 162,
-    "cost_usd": 0.00047800000000000007,
+    "input_tokens": 931,
+    "output_tokens": 52,
+    "cost_usd": 0.000212,
     "providers": [
       {
         "provider": "claude-cli",
