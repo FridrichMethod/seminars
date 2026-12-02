@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-01T08:35:47Z",
-  "finished_at": "2026-12-01T08:39:29Z",
+  "started_at": "2026-12-02T10:59:52Z",
+  "finished_at": "2026-12-02T11:03:48Z",
   "ok": true,
   "mode": "live",
   "counts": {
@@ -9,17 +9,17 @@
     "sources_ok": 35,
     "sources_empty": 2,
     "sources_failed": 1,
-    "drafts": 2439,
-    "excluded": 312,
+    "drafts": 2431,
+    "excluded": 299,
     "merged": 20,
-    "events": 384,
-    "added": 2,
-    "changed": 0,
+    "events": 377,
+    "added": 10,
+    "changed": 5,
     "missing": 0,
     "removed": 0,
     "cancelled": 0,
     "archived": 17,
-    "picks": 29
+    "picks": 27
   },
   "llm_provider": "claude-cli",
   "llm_stored_answers": null,

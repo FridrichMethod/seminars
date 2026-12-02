@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-01T08:35:47Z",
-  "finished_at": "2026-12-01T08:39:29Z",
+  "started_at": "2026-12-02T10:59:52Z",
+  "finished_at": "2026-12-02T11:03:48Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "ok",
-      "duration_seconds": 5.649,
+      "duration_seconds": 6.125,
       "requests": 4,
       "drafts": 3,
       "events": 3,
@@ -27,10 +27,10 @@
     {
       "source_id": "bayarea-glam",
       "status": "ok",
-      "duration_seconds": 61.062,
+      "duration_seconds": 61.471,
       "requests": 2,
-      "drafts": 6,
-      "events": 6,
+      "drafts": 7,
+      "events": 7,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -45,12 +45,12 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 90.925,
-      "requests": 3,
-      "drafts": 23,
-      "events": 22,
+      "duration_seconds": 122.698,
+      "requests": 4,
+      "drafts": 34,
+      "events": 23,
       "invalid": 0,
-      "outside_window": 1,
+      "outside_window": 11,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -63,7 +63,7 @@
     {
       "source_id": "bayarea-litp",
       "status": "ok",
-      "duration_seconds": 31.104,
+      "duration_seconds": 31.583,
       "requests": 1,
       "drafts": 3,
       "events": 3,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 60.946,
+      "duration_seconds": 60.993,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 60.942,
+      "duration_seconds": 61.392,
       "requests": 2,
       "drafts": 18,
       "events": 13,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 3.419,
+      "duration_seconds": 4.657,
       "requests": 3,
       "drafts": 12,
       "events": 12,
@@ -135,10 +135,10 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "ok",
-      "duration_seconds": 4.349,
-      "requests": 4,
-      "drafts": 3,
-      "events": 3,
+      "duration_seconds": 3.352,
+      "requests": 3,
+      "drafts": 2,
+      "events": 2,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "ok",
-      "duration_seconds": 1.503,
+      "duration_seconds": 1.493,
       "requests": 1,
       "drafts": 2,
       "events": 1,
@@ -171,7 +171,7 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "ok",
-      "duration_seconds": 1.761,
+      "duration_seconds": 1.312,
       "requests": 1,
       "drafts": 12,
       "events": 8,
@@ -189,7 +189,7 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 6.87,
+      "duration_seconds": 6.802,
       "requests": 5,
       "drafts": 3,
       "events": 3,
@@ -207,7 +207,7 @@
     {
       "source_id": "conf-registry",
       "status": "ok",
-      "duration_seconds": 0.014,
+      "duration_seconds": 0.02,
       "requests": 0,
       "drafts": 21,
       "events": 20,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.252,
+      "duration_seconds": 1.137,
       "requests": 1,
       "drafts": 20,
       "events": 10,
@@ -243,12 +243,12 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 2.375,
+      "duration_seconds": 2.346,
       "requests": 1,
       "drafts": 1150,
-      "events": 16,
+      "events": 15,
       "invalid": 0,
-      "outside_window": 1134,
+      "outside_window": 1135,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "ok",
-      "duration_seconds": 2.814,
+      "duration_seconds": 2.663,
       "requests": 2,
       "drafts": 4,
       "events": 1,
@@ -279,7 +279,7 @@
     {
       "source_id": "custom-dbds-workshop",
       "status": "ok",
-      "duration_seconds": 3.221,
+      "duration_seconds": 4.117,
       "requests": 1,
       "drafts": 10,
       "events": 2,
@@ -297,7 +297,7 @@
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 3.221,
+      "duration_seconds": 3.181,
       "requests": 3,
       "drafts": 7,
       "events": 5,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "ok",
-      "duration_seconds": 1.434,
+      "duration_seconds": 1.635,
       "requests": 1,
       "drafts": 152,
       "events": 2,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.343,
+      "duration_seconds": 1.101,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 87.175,
+      "duration_seconds": 87.217,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -369,7 +369,7 @@
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.29,
+      "duration_seconds": 1.181,
       "requests": 1,
       "drafts": 9,
       "events": 7,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "ok",
-      "duration_seconds": 1.407,
+      "duration_seconds": 1.328,
       "requests": 1,
       "drafts": 96,
       "events": 1,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "ok",
-      "duration_seconds": 1.238,
+      "duration_seconds": 1.33,
       "requests": 1,
       "drafts": 11,
       "events": 3,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 24.935,
+      "duration_seconds": 26.847,
       "requests": 6,
-      "drafts": 464,
-      "events": 464,
+      "drafts": 446,
+      "events": 446,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -437,18 +437,18 @@
       "error_kind": null,
       "error": null,
       "warnings": [
-        "54 text(s) or address(es) held a credential or a meeting password and were withheld"
+        "53 text(s) or address(es) held a credential or a meeting password and were withheld"
       ]
     },
     {
       "source_id": "rsorg-topos-colloquium",
       "status": "ok",
-      "duration_seconds": 3.787,
+      "duration_seconds": 3.861,
       "requests": 1,
       "drafts": 233,
-      "events": 12,
+      "events": 13,
       "invalid": 0,
-      "outside_window": 221,
+      "outside_window": 220,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -461,7 +461,7 @@
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 151.736,
+      "duration_seconds": 151.73,
       "requests": 5,
       "drafts": 4,
       "events": 3,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "ok",
-      "duration_seconds": 60.81,
+      "duration_seconds": 60.819,
       "requests": 2,
       "drafts": 2,
       "events": 2,
@@ -497,10 +497,10 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.85,
+      "duration_seconds": 30.775,
       "requests": 1,
-      "drafts": 6,
-      "events": 6,
+      "drafts": 5,
+      "events": 5,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -511,13 +511,13 @@
       "error_kind": null,
       "error": null,
       "warnings": [
-        "3 text(s) or address(es) held a credential or a meeting password and were withheld"
+        "2 text(s) or address(es) held a credential or a meeting password and were withheld"
       ]
     },
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 60.803,
+      "duration_seconds": 60.75,
       "requests": 2,
       "drafts": 3,
       "events": 3,
@@ -535,12 +535,12 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 91.119,
+      "duration_seconds": 91.827,
       "requests": 3,
-      "drafts": 6,
+      "drafts": 7,
       "events": 4,
       "invalid": 0,
-      "outside_window": 2,
+      "outside_window": 3,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -553,10 +553,10 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 30.896,
+      "duration_seconds": 30.866,
       "requests": 1,
-      "drafts": 14,
-      "events": 14,
+      "drafts": 13,
+      "events": 13,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -571,12 +571,12 @@
     {
       "source_id": "sites-icme",
       "status": "ok",
-      "duration_seconds": 91.052,
+      "duration_seconds": 91.128,
       "requests": 3,
       "drafts": 10,
-      "events": 2,
+      "events": 1,
       "invalid": 0,
-      "outside_window": 8,
+      "outside_window": 9,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -589,10 +589,10 @@
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 31.264,
+      "duration_seconds": 31.189,
       "requests": 1,
-      "drafts": 29,
-      "events": 29,
+      "drafts": 30,
+      "events": 30,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -607,7 +607,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.565,
+      "duration_seconds": 30.542,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -625,7 +625,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 60.698,
+      "duration_seconds": 60.796,
       "requests": 2,
       "drafts": 3,
       "events": 2,
@@ -643,7 +643,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.803,
+      "duration_seconds": 30.732,
       "requests": 1,
       "drafts": 6,
       "events": 6,
@@ -663,10 +663,10 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.653,
+      "duration_seconds": 30.722,
       "requests": 1,
-      "drafts": 5,
-      "events": 5,
+      "drafts": 4,
+      "events": 4,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -681,7 +681,7 @@
     {
       "source_id": "sites-systemx",
       "status": "ok",
-      "duration_seconds": 91.049,
+      "duration_seconds": 91.294,
       "requests": 3,
       "drafts": 1,
       "events": 1,
@@ -698,26 +698,6 @@
     }
   ],
   "excluded": [
-    {
-      "source_ids": [
-        "localist-stanford:54064532593527"
-      ],
-      "title": "American Surgical Association (ASA) Meeting Abstract Deadline",
-      "start": "2026-11-17T00:00:00-08:00",
-      "url": "https://events.stanford.edu/event/copy-of-american-society-of-colon-and-rectal-surgeons-meeting-ascrs-abstract-deadline",
-      "reason": "academic_calendar",
-      "detail": "title matches \"abstract deadline\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54131326864985"
-      ],
-      "title": "Smart Strategies for Holiday Eating",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/smart-strategies-for-holiday-eating-5915",
-      "reason": "academic_calendar",
-      "detail": "title matches \"holiday\""
-    },
     {
       "source_ids": [
         "localist-stanford:54250900853126"
@@ -810,26 +790,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54506985479896"
-      ],
-      "title": "Cardinal Quarter Information Session, 11/17/26",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/cq-info-111726",
-      "reason": "admissions",
-      "detail": "title matches \"information session\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54420408876947"
-      ],
-      "title": "Earth Systems Program Coterm Info Session",
-      "start": "2026-11-17T16:00:00-08:00",
-      "url": "https://events.stanford.edu/event/earth-systems-program-coterm-info-session",
-      "reason": "admissions",
-      "detail": "title matches \"info session\""
-    },
-    {
-      "source_ids": [
         "localist-stanford:54432183744117"
       ],
       "title": "Info Session: Public Service Postgrad Fellowships (Cardinal Careers)",
@@ -897,86 +857,6 @@
       "url": "https://events.stanford.edu/event/access-to-experts-webinar-seriesstress-management-from-overwhelmed-to-empowered",
       "reason": "fitness",
       "detail": "title matches \"access to experts webinar\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54312284027480"
-      ],
-      "title": "Financial Planning, Built for Women Talk Money Workshop (Women Talk Money at Work) (Fidelity Webinar)",
-      "start": "2026-11-17T11:00:00-08:00",
-      "url": "https://events.stanford.edu/event/financial-planning-built-for-women-talk-money-workshop-women-talk-money-at-work-fidelity-webinar",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54321173955104"
-      ],
-      "title": "Green Library Book Display: Witches and Witchcraft",
-      "start": "2026-11-17T13:00:00-08:00",
-      "url": "https://events.stanford.edu/event/green-library-book-display-witches-and-witchcraft",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54472883239157"
-      ],
-      "title": "International Student and Postdoc Town Hall: Connecting, Sharing Resources & Building Community",
-      "start": "2026-11-17T15:00:00-08:00",
-      "url": "https://events.stanford.edu/event/international-student-and-postdoc-town-hall-connecting-sharing-resources-building-community",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53737115475245"
-      ],
-      "title": "Living with OCD",
-      "start": "2026-11-17T15:30:00-08:00",
-      "url": "https://events.stanford.edu/event/copy-of-living-with-ocd-6052",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54251680221629"
-      ],
-      "title": "Vocal Masterclass with Rachel Willis-Sørensen, soprano",
-      "start": "2026-11-17T16:30:00-08:00",
-      "url": "https://events.stanford.edu/event/vocal-masterclass-rachel-willis-sorensen",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54480758150182"
-      ],
-      "title": "New Beginnings: Jumpstarting the Rest of Your Life for Clinician Educators",
-      "start": "2026-11-17T16:30:00-08:00",
-      "url": "https://events.stanford.edu/event/new-beginnings-jumpstarting-the-rest-of-your-life-for-clinician-educators-3971",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54446983727309"
-      ],
-      "title": "Ecopreneurship at Stanford",
-      "start": "2026-11-17T18:00:00-08:00",
-      "url": "https://events.stanford.edu/event/explore-energy-seminar-ecopreneurship-at-stanford",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54031148397687"
-      ],
-      "title": "Another Look presents Tobias Wolff’s “Old School”",
-      "start": "2026-11-17T19:00:00-08:00",
-      "url": "https://events.stanford.edu/event/another-look-presents-tobias-wolffs-old-school",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
     },
     {
       "source_ids": [
@@ -1210,6 +1090,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54667232630170"
+      ],
+      "title": "Goodie De-Stress Bag Giveaway",
+      "start": "2026-12-01T00:00:00-08:00",
+      "url": "https://events.stanford.edu/event/goodie-de-stress-bag-giveaway",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53454592686382"
       ],
       "title": "Global Risk Resource Review for Faculty, Researchers (Autumn 2026)",
@@ -1312,7 +1202,7 @@
       "source_ids": [
         "localist-stanford:54570582132912"
       ],
-      "title": "Wreath Making Workshop at the Farm",
+      "title": "CANCELED Wreath Making Workshop at the Farm",
       "start": "2026-12-02T17:00:00-08:00",
       "url": "https://events.stanford.edu/event/wreath-making-workshop-at-the-farm",
       "reason": "not_a_talk",
@@ -1560,6 +1450,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54596302275169"
+      ],
+      "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
+      "start": "2027-01-12T18:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-sound-of-the-soul-the-bond-of-poetry-and-mysticism-with-persian-classical-music",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54356770002172"
       ],
       "title": "Walk the Labyrinth at MemChu",
@@ -1685,6 +1585,16 @@
       "title": "Public Speaking Bootcamp",
       "start": "2027-01-26T16:00:00-08:00",
       "url": "https://events.stanford.edu/event/public-speaking-bootcamp-2027",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54596302276194"
+      ],
+      "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
+      "start": "2027-01-26T18:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-sound-of-the-soul-the-bond-of-poetry-and-mysticism-with-persian-classical-music",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1840,6 +1750,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54596302278243"
+      ],
+      "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
+      "start": "2027-02-09T18:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-sound-of-the-soul-the-bond-of-poetry-and-mysticism-with-persian-classical-music",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54356770014464"
       ],
       "title": "Walk the Labyrinth at MemChu",
@@ -1970,6 +1890,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54596302279268"
+      ],
+      "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
+      "start": "2027-02-23T18:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-sound-of-the-soul-the-bond-of-poetry-and-mysticism-with-persian-classical-music",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54356770022658"
       ],
       "title": "Walk the Labyrinth at MemChu",
@@ -2035,6 +1965,16 @@
       "title": "OMAC First Fridays",
       "start": "2027-03-05T17:00:00-08:00",
       "url": "https://events.stanford.edu/event/omac-first-fridays",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54596302281317"
+      ],
+      "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
+      "start": "2027-03-09T18:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-sound-of-the-soul-the-bond-of-poetry-and-mysticism-with-persian-classical-music",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -2107,86 +2047,6 @@
       "url": "https://events.stanford.edu/event/walk-the-labyrinth-at-memchu",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53886818518423"
-      ],
-      "title": "3rd Annual Silicon Valley IP Forum",
-      "start": "2026-11-17T08:30:00-08:00",
-      "url": "https://events.stanford.edu/event/3rd-annual-silicon-valley-ip-forum",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53428011862706"
-      ],
-      "title": "How New is the New Nuclear Age?",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/how-new-is-the-new-nuclear-age",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53615315330539"
-      ],
-      "title": "Authoritarian Markets: The Politics of China’s Banking Explosion",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/authoritarian-markets-the-politics-of-chinas-banking-explosion",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54118632520013"
-      ],
-      "title": "The Dangers of Focusing on the Danger of Digital Media Use",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/the-dangers-of-focusing-on-the-danger-of-digital-media-use-1377",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54188038982367"
-      ],
-      "title": "Estonia at the Front Line: Security, Resilience, and Technology: A Discussion with the Prime Minister of Estonia Kristen Michal",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/prime-minister-estonia-2026",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54411448205345"
-      ],
-      "title": "German Studies Lecture Series: Jutta Eming - How Do You Dance a Cabinet of Curiosities?",
-      "start": "2026-11-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/german-studies-lecture-series-jutta-eming-how-do-you-dance-a-cabinet-of-curiosities",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54004171494150"
-      ],
-      "title": "Book Talk with Mikhail Fishman — The Successor: Boris Nemtsov, Vladimir Putin, and the Decline of Modern Russia",
-      "start": "2026-11-17T15:30:00-08:00",
-      "url": "https://events.stanford.edu/event/book-talk-with-mikhail-fishman-the-successor-boris-nemtsov-vladimir-putin-and-the-decline-of-modern-russia",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54436474308613"
-      ],
-      "title": "materia: Roundtable Discussion on the Microphysics of Power Beyond the Human",
-      "start": "2026-11-17T17:00:00-08:00",
-      "url": "https://events.stanford.edu/event/materia-roundtable-discussion-on-the-microphysics-of-power-beyond-the-human",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
     },
     {
       "source_ids": [
@@ -2743,7 +2603,7 @@
       "source_ids": [
         "localist-stanford:54482199444514"
       ],
-      "title": "Maisha Winn, \"Futuring Black Lives: Independent Black Institutions and the Literary Imagination,\" in conversation with Adam Banks",
+      "title": "Maisha Winn, \"Futuring Black Lives: Independent Black Institutions and the Literary Imagination,\" in conversation with Kindred Obas (Graduate School of Education Ph.D. Student)",
       "start": "2026-12-03T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/maisha-winn-futuring-black-lives-independent-black-institutions-and-the-literary-imagination",
       "reason": "out_of_scope",
@@ -2941,16 +2801,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:53977469205862"
-      ],
-      "title": "DAAAS Fall Faculty Research Seminar(s)",
-      "start": "2026-12-10T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/daaas-fall-faculty-research-seminars",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54658531822968"
       ],
       "title": "The Laws of the Buddha and the Laws of the Land: Buddhism, Law and the Practices of Legal Pluralism in Sri Lanka",
@@ -3066,6 +2916,16 @@
       "title": "Slavic Colloquium - Sergei Chapnin: A Language No One Speaks: Church Slavonic between Liturgy, Identity, and Ideology",
       "start": "2027-01-20T16:30:00-08:00",
       "url": "https://events.stanford.edu/event/slavic-colloquium-sergei-chapnin-a-language-no-one-speaks-church-slavonic-between-liturgy-identity-and-ideology",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54666346817136"
+      ],
+      "title": "Tairan Qiu, \"Cooking Up Literacies with a Chinese Im/migrant Family: Noodle-slurping, (Re)storying, and Politicizing Foodways,\" in conversation with Alena Smith (CCSRE Graduate Teaching Fellow)",
+      "start": "2027-01-21T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/tairan-qiu-cooking-up-literacies-with-a-chinese-immigrant-family-noodle-slurping-restorying-and-politicizing-foodways-in-conversation-with-alena-smith-ccsre-graduate-teaching-fellow",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3521,6 +3381,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54667011937837"
+      ],
+      "title": "Claude M. Steele, Churn: The Tension That Divides Us and How to Overcome It, in conversation with Lerone A. Martin",
+      "start": "2027-02-25T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/claude-m-steele-churn-the-tension-that-divides-us-and-how-to-overcome-it-in-conversation-with-lerone-a-martin",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53542126081485"
       ],
       "title": "Global Environmental Policy Seminar with Mushfiq Mobarak",
@@ -3825,35 +3695,35 @@
     "sources_ok": 35,
     "sources_empty": 2,
     "sources_failed": 1,
-    "drafts": 2439,
-    "excluded": 312,
+    "drafts": 2431,
+    "excluded": 299,
     "merged": 20,
-    "events": 384,
-    "added": 2,
-    "changed": 0,
+    "events": 377,
+    "added": 10,
+    "changed": 5,
     "missing": 0,
     "removed": 0,
     "cancelled": 0,
     "archived": 17,
-    "picks": 29
+    "picks": 27
   },
   "llm": {
     "enabled": true,
     "stored_answers_only": false,
     "provider": "claude-cli",
-    "calls": 1,
-    "cache_hits": 271,
+    "calls": 9,
+    "cache_hits": 247,
     "skipped_call_cap": 0,
     "skipped_too_long": 0,
-    "input_tokens": 1958,
-    "output_tokens": 246,
-    "cost_usd": 0.0005143999999999999,
+    "input_tokens": 18109,
+    "output_tokens": 1355,
+    "cost_usd": 0.00251606,
     "providers": [
       {
         "provider": "claude-cli",
         "model": "haiku",
         "status": "ok",
-        "calls": 1,
+        "calls": 9,
         "failures": 0,
         "failure_kind": null,
         "error": null,
