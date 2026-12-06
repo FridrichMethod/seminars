@@ -1,30 +1,31 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-05T20:42:35Z",
-  "finished_at": "2026-12-05T20:45:56Z",
+  "started_at": "2026-12-06T20:43:48Z",
+  "finished_at": "2026-12-06T20:47:11Z",
   "ok": true,
   "mode": "live",
   "counts": {
     "sources": 38,
-    "sources_ok": 31,
+    "sources_ok": 30,
     "sources_empty": 5,
-    "sources_failed": 2,
-    "drafts": 2348,
+    "sources_failed": 3,
+    "drafts": 2116,
     "excluded": 265,
     "merged": 20,
-    "events": 348,
-    "added": 1,
-    "changed": 4,
-    "missing": 0,
+    "events": 351,
+    "added": 3,
+    "changed": 0,
+    "missing": 11,
     "removed": 0,
     "cancelled": 0,
-    "archived": 14,
-    "picks": 22
+    "archived": 0,
+    "picks": 23
   },
   "llm_provider": "claude-cli",
   "llm_stored_answers": null,
   "failed_sources": [
     "custom-dbds-workshop",
-    "custom-nlp-seminar"
+    "custom-nlp-seminar",
+    "rsorg-topos-colloquium"
   ]
 }
