@@ -1,0 +1,10 @@
+{
+  "used": "2026-12-16",
+  "value": {
+    "fields": [
+      "chem",
+      "physics"
+    ],
+    "is_talk": true
+  }
+}
