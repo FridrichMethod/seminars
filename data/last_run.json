@@ -1,29 +1,30 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-18T17:45:45Z",
-  "finished_at": "2026-12-18T17:50:53Z",
+  "started_at": "2026-12-19T17:12:09Z",
+  "finished_at": "2026-12-19T17:17:30Z",
   "ok": true,
   "mode": "live",
   "counts": {
     "sources": 38,
-    "sources_ok": 26,
+    "sources_ok": 25,
     "sources_empty": 11,
-    "sources_failed": 1,
-    "drafts": 2484,
-    "excluded": 333,
+    "sources_failed": 2,
+    "drafts": 2489,
+    "excluded": 344,
     "merged": 22,
-    "events": 389,
-    "added": 32,
-    "changed": 4,
+    "events": 387,
+    "added": 12,
+    "changed": 15,
     "missing": 0,
     "removed": 0,
     "cancelled": 0,
-    "archived": 17,
-    "picks": 21
+    "archived": 14,
+    "picks": 20
   },
   "llm_provider": "claude-cli",
   "llm_stored_answers": null,
   "failed_sources": [
+    "custom-dbds-workshop",
     "custom-nlp-seminar"
   ]
 }

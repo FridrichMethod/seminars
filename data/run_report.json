@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-18T17:45:45Z",
-  "finished_at": "2026-12-18T17:50:53Z",
+  "started_at": "2026-12-19T17:12:09Z",
+  "finished_at": "2026-12-19T17:17:30Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "empty",
-      "duration_seconds": 1.304,
+      "duration_seconds": 1.74,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -27,10 +27,10 @@
     {
       "source_id": "bayarea-glam",
       "status": "ok",
-      "duration_seconds": 61.164,
+      "duration_seconds": 61.782,
       "requests": 2,
-      "drafts": 8,
-      "events": 7,
+      "drafts": 7,
+      "events": 6,
       "invalid": 0,
       "outside_window": 1,
       "skipped_pages": 0,
@@ -45,7 +45,7 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 93.139,
+      "duration_seconds": 91.086,
       "requests": 3,
       "drafts": 23,
       "events": 22,
@@ -62,17 +62,17 @@
     },
     {
       "source_id": "bayarea-litp",
-      "status": "ok",
-      "duration_seconds": 31.256,
+      "status": "empty",
+      "duration_seconds": 31.004,
       "requests": 1,
-      "drafts": 1,
-      "events": 1,
+      "drafts": 0,
+      "events": 0,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
-      "extraction": "api",
+      "extraction": null,
       "llm_fallback_used": false,
       "error_kind": null,
       "error": null,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 68.678,
+      "duration_seconds": 60.933,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 62.232,
+      "duration_seconds": 61.216,
       "requests": 2,
       "drafts": 18,
       "events": 11,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 4.899,
+      "duration_seconds": 3.871,
       "requests": 3,
       "drafts": 16,
       "events": 12,
@@ -135,7 +135,7 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "empty",
-      "duration_seconds": 1.3,
+      "duration_seconds": 1.261,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "ok",
-      "duration_seconds": 1.527,
+      "duration_seconds": 1.426,
       "requests": 1,
       "drafts": 3,
       "events": 2,
@@ -171,10 +171,10 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "ok",
-      "duration_seconds": 2.73,
+      "duration_seconds": 2.114,
       "requests": 1,
-      "drafts": 7,
-      "events": 4,
+      "drafts": 6,
+      "events": 3,
       "invalid": 0,
       "outside_window": 3,
       "skipped_pages": 0,
@@ -189,7 +189,7 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 7.035,
+      "duration_seconds": 6.817,
       "requests": 5,
       "drafts": 3,
       "events": 3,
@@ -207,7 +207,7 @@
     {
       "source_id": "conf-registry",
       "status": "ok",
-      "duration_seconds": 0.022,
+      "duration_seconds": 0.02,
       "requests": 0,
       "drafts": 21,
       "events": 21,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.2,
+      "duration_seconds": 1.176,
       "requests": 1,
       "drafts": 22,
       "events": 11,
@@ -243,7 +243,7 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 2.002,
+      "duration_seconds": 2.278,
       "requests": 1,
       "drafts": 1161,
       "events": 23,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "empty",
-      "duration_seconds": 1.481,
+      "duration_seconds": 1.654,
       "requests": 1,
       "drafts": 4,
       "events": 0,
@@ -278,26 +278,26 @@
     },
     {
       "source_id": "custom-dbds-workshop",
-      "status": "empty",
-      "duration_seconds": 4.769,
+      "status": "failed",
+      "duration_seconds": 87.151,
       "requests": 1,
-      "drafts": 10,
+      "drafts": 0,
       "events": 0,
       "invalid": 0,
-      "outside_window": 10,
+      "outside_window": 0,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
-      "error_kind": null,
-      "error": null,
+      "error_kind": "robots",
+      "error": "RobotsUnavailableError: robots.txt is unreachable; host skipped: https://dbds.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 2.67,
+      "duration_seconds": 2.606,
       "requests": 2,
       "drafts": 8,
       "events": 6,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "empty",
-      "duration_seconds": 1.628,
+      "duration_seconds": 1.481,
       "requests": 1,
       "drafts": 152,
       "events": 0,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.123,
+      "duration_seconds": 1.128,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 87.161,
+      "duration_seconds": 87.098,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -369,10 +369,10 @@
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.093,
+      "duration_seconds": 1.115,
       "requests": 1,
-      "drafts": 9,
-      "events": 8,
+      "drafts": 12,
+      "events": 11,
       "invalid": 0,
       "outside_window": 1,
       "skipped_pages": 0,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "empty",
-      "duration_seconds": 1.33,
+      "duration_seconds": 1.272,
       "requests": 1,
       "drafts": 96,
       "events": 0,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "ok",
-      "duration_seconds": 1.382,
+      "duration_seconds": 1.253,
       "requests": 1,
       "drafts": 11,
       "events": 1,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 46.032,
-      "requests": 6,
-      "drafts": 510,
-      "events": 510,
+      "duration_seconds": 41.42,
+      "requests": 7,
+      "drafts": 526,
+      "events": 526,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -437,13 +437,13 @@
       "error_kind": null,
       "error": null,
       "warnings": [
-        "54 text(s) or address(es) held a credential or a meeting password and were withheld"
+        "65 text(s) or address(es) held a credential or a meeting password and were withheld"
       ]
     },
     {
       "source_id": "rsorg-topos-colloquium",
       "status": "ok",
-      "duration_seconds": 3.561,
+      "duration_seconds": 3.915,
       "requests": 1,
       "drafts": 233,
       "events": 13,
@@ -461,12 +461,12 @@
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 251.779,
+      "duration_seconds": 242.765,
       "requests": 8,
-      "drafts": 7,
+      "drafts": 10,
       "events": 5,
       "invalid": 0,
-      "outside_window": 2,
+      "outside_window": 5,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "empty",
-      "duration_seconds": 62.439,
+      "duration_seconds": 60.728,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -497,7 +497,7 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.809,
+      "duration_seconds": 30.496,
       "requests": 1,
       "drafts": 5,
       "events": 5,
@@ -517,7 +517,7 @@
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 61.253,
+      "duration_seconds": 60.633,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -535,7 +535,7 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 91.437,
+      "duration_seconds": 90.881,
       "requests": 3,
       "drafts": 5,
       "events": 2,
@@ -553,7 +553,7 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 30.908,
+      "duration_seconds": 31.096,
       "requests": 1,
       "drafts": 22,
       "events": 22,
@@ -571,7 +571,7 @@
     {
       "source_id": "sites-icme",
       "status": "empty",
-      "duration_seconds": 60.664,
+      "duration_seconds": 60.589,
       "requests": 2,
       "drafts": 2,
       "events": 0,
@@ -591,10 +591,10 @@
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 31.425,
+      "duration_seconds": 30.973,
       "requests": 1,
-      "drafts": 19,
-      "events": 19,
+      "drafts": 15,
+      "events": 15,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -609,7 +609,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.496,
+      "duration_seconds": 30.473,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -627,7 +627,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 61.133,
+      "duration_seconds": 60.966,
       "requests": 2,
       "drafts": 10,
       "events": 10,
@@ -645,7 +645,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.985,
+      "duration_seconds": 30.631,
       "requests": 1,
       "drafts": 7,
       "events": 7,
@@ -665,7 +665,7 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.413,
+      "duration_seconds": 30.782,
       "requests": 1,
       "drafts": 2,
       "events": 2,
@@ -683,7 +683,7 @@
     {
       "source_id": "sites-systemx",
       "status": "empty",
-      "duration_seconds": 60.812,
+      "duration_seconds": 60.614,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -889,26 +889,6 @@
       "url": "https://events.stanford.edu/event/quick-bytes-generative-ai-in-your-job-search-2027",
       "reason": "career",
       "detail": "title matches \"job search\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54497819444474"
-      ],
-      "title": "Earth Systems Program Wellness Event",
-      "start": "2026-12-04T16:00:00-08:00",
-      "url": "https://events.stanford.edu/event/earth-systems-program-wellness-event",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54685398004072"
-      ],
-      "title": "Stress Less: Mind & Body Edition",
-      "start": "2026-12-04T19:30:00-08:00",
-      "url": "https://events.stanford.edu/event/stress-less-mind-body-edition",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
     },
     {
       "source_ids": [
@@ -1714,16 +1694,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:53853582945229"
-      ],
-      "title": "Reading with Robin Coste Lewis, the Mohr Visiting Poet",
-      "start": "2027-02-17T20:00:00-08:00",
-      "url": "https://events.stanford.edu/event/reading-with-robin-coste-lewis-the-mohr-visiting-poet",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:53880716348747"
       ],
       "title": "Drop-In Samizdat* Workshop (*DIY Unofficial, Unsanctioned, Limited Edition Publication)",
@@ -2084,66 +2054,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54428422950102"
-      ],
-      "title": "Finding Maps for Your Research at Stanford University Libraries",
-      "start": "2026-12-04T10:30:00-08:00",
-      "url": "https://events.stanford.edu/event/how-to-search-for-maps-at-stanford-university-libraries",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53853306172764"
-      ],
-      "title": "Who’s Afraid of the East Romans?",
-      "start": "2026-12-04T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/whos-afraid-of-the-east-romans",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54190392940513"
-      ],
-      "title": "Reflections on the Latest Shifts in the U.S.-China Relationship: A Perspective from Shanghai",
-      "start": "2026-12-04T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/reflections-on-the-latest-shifts-in-the-us-china-relationship-a-perspective-from-shanghai",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54535252808070"
-      ],
-      "title": "FIRST FRIDAY | Playbill: How a Theatre Program Became an Institution",
-      "start": "2026-12-04T12:30:00-08:00",
-      "url": "https://events.stanford.edu/event/FF-DEC-2026",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:53931685700144"
-      ],
-      "title": "Ruffinelli Film Screening and Lecture",
-      "start": "2026-12-04T13:30:00-08:00",
-      "url": "https://events.stanford.edu/event/ruffinelli-lecture-and-film-screening",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54196052708090"
-      ],
-      "title": "Race and Gender in the Global Hispanophone: Graduate students Ethan Hill and Rebeca Oliva Peralta",
-      "start": "2026-12-04T14:00:00-08:00",
-      "url": "https://events.stanford.edu/event/race-and-gender-in-the-global-hispanophone-9746",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
         "localist-stanford:53870838804293"
       ],
       "title": "\"Tracing Mindfulness Back to Its Sources\": T. T. and W. F. Chao Workshop with Bhikkhunī Dhammadinnā and Paul Harrison",
@@ -2304,6 +2214,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816064988493"
+      ],
+      "title": "Kathryn Stoner — Personae Non Gratae: The Curious Logic of Russian and American Citizen Sanctions",
+      "start": "2027-01-07T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/kathryn-stoner-personae-non-gratae-the-curious-logic-of-russian-and-american-citizen-sanctions",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54736221739802"
       ],
       "title": "Undying Dissent in Tehran: Updated Archive of Protests in Tehran",
@@ -2454,6 +2374,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816088766467"
+      ],
+      "title": "Rachel George — The \"Bureaucratic Smokescreen\" of Aid System Reform: Global Lessons",
+      "start": "2027-01-14T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/rachel-george-the-bureaucratic-smokescreen-of-aid-system-reform-global-lessons",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54792141988986"
       ],
       "title": "A Fireside Chat with His Excellency Prof. Yodchanan Wongsawat: Protecting the Mekong Through Responsible Mining and Mineral Traceability",
@@ -2469,6 +2399,16 @@
       "title": "The Past, Present, and Future of Russia’s Energy Weapon",
       "start": "2027-01-14T18:00:00-08:00",
       "url": "https://events.stanford.edu/event/the-past-present-and-future-of-russias-energy-weapon",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54817518714374"
+      ],
+      "title": "What American Pharma Leaders See in China’s Biotech Rise",
+      "start": "2027-01-15T10:00:00-08:00",
+      "url": "https://events.stanford.edu/event/what-american-pharma-leaders-see-in-chinas-biotech-rise",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -2545,6 +2485,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816116337840"
+      ],
+      "title": "Industrial Islamism: How Authoritarian Movements Mobilize Workers",
+      "start": "2027-01-19T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/industrial-islamism-how-authoritarian-movements-mobilize-workers",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54756647416755"
       ],
       "title": "Democracy and Disagreement: Empathy with Paul Bloom and Abigail Marsh",
@@ -2575,6 +2525,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54818790311757"
+      ],
+      "title": "Whatever Happened to Social Impact Bonds? An SSIR Conversation",
+      "start": "2027-01-20T10:00:00-08:00",
+      "url": "https://events.stanford.edu/event/whatever-happened-to-social-impact-bonds-an-ssir-conversation",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54323097577907"
       ],
       "title": "The Spiritual Highway: Religious World Making in Megacity Lagos - Prof. Marloes Janson",
@@ -2600,6 +2560,16 @@
       "title": "Is Labor Protection under the USMCA a New Form of Protectionism?",
       "start": "2027-01-20T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/is-labor-protection-under-the-usmca-a-new-form-of-protectionism",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816166986316"
+      ],
+      "title": "Bruno Brandão — Courts and Authoritarian Populism: Defenders of Democracy or Threats to It?",
+      "start": "2027-01-20T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/bruno-brandao-courts-and-authoritarian-populism-defenders-of-democracy-or-threats-to-it",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -2650,6 +2620,26 @@
       "title": "SCRIPTA: Beatrice Kitzinger (Art and Art History, Princeton University)",
       "start": "2027-01-21T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/scripta-beatrice-kitzinger-art-and-art-history-princeton-university",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816293283927"
+      ],
+      "title": "Susan Hyde — Trends in Elections and (Eroding) Global Support for Democracy",
+      "start": "2027-01-21T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/susan-hyde-trends-in-elections-and-eroding-global-support-for-democracy",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816391644348"
+      ],
+      "title": "Research as Praxis Speaker Series: Climate Change and Civic Engagement: From Research to Just Transitions",
+      "start": "2027-01-21T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/rap-012127",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -2825,11 +2815,31 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816326684104"
+      ],
+      "title": "Popular Politics and State Building in Post-Independence Lebanon",
+      "start": "2027-01-27T16:00:00-08:00",
+      "url": "https://events.stanford.edu/event/popular-politics-and-state-building-in-post-independence-lebanon",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54657263829221"
       ],
       "title": "World Travel circa 1500: New Insights from the Cantino Map",
       "start": "2027-01-27T16:30:00-08:00",
       "url": "https://events.stanford.edu/event/world-travel-circa-1500-new-insights-from-the-cantino-map",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816367936383"
+      ],
+      "title": "Bethany Lacina — Migration Politics in a Local's World",
+      "start": "2027-01-28T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/bethany-lacina-migration-politics-in-a-locals-world",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -2970,6 +2980,16 @@
       "title": "Lukas Althoff, \"The Economic Origins of Racial Segregation and Disenfranchisement,\" in conversation with Marie Wako (CCSRE Graduate Dissertation Fellow)",
       "start": "2027-02-04T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/lukas-althoff-the-economic-origins-of-racial-segregation-and-disenfranchisement-in-conversation-with-marie-wako-ccsre-graduate-dissertation-fellow",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816850703155"
+      ],
+      "title": "Ambassador Tomáš Pojar | REDS Seminar: Europe and Israel in a Contested World",
+      "start": "2027-02-04T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/ambassador-tomas-pojar-reds-seminar-europe-and-israel-in-a-contested-world",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3206,6 +3226,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816884549415"
+      ],
+      "title": "Lina Skogland — The Revolution Will Not Be Telegraphed: Information and Political Realignment During the Eighteenth Brumaire of Louis Bonaparte",
+      "start": "2027-02-11T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/lina-skogland-the-revolution-will-not-be-telegraphed-information-and-political-realignment-during-the-eighteenth-brumaire-of-louis-bonaparte",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53701740865833"
       ],
       "title": "Environmental Behavioral Sciences Seminar with Aradhna Tripati",
@@ -3246,11 +3276,41 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816947567453"
+      ],
+      "title": "The Hon. Bob Rae — The State of Global Democracy and the Evolving World Order",
+      "start": "2027-02-16T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-hon-bob-rae-the-state-of-global-democracy-and-the-evolving-world-order",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54756701042110"
       ],
       "title": "Democracy and Disagreement: Ideological Diversity in Academia with Ashley Rubin and Jesse Smith",
       "start": "2027-02-16T15:00:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-democracy-and-disagreement-originalism-with-jonathan-gienapp-and-haley-proctor",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54817376281496"
+      ],
+      "title": "Stanford American Studies at 50",
+      "start": "2027-02-16T17:00:00-08:00",
+      "url": "https://events.stanford.edu/event/stanford-american-studies-at-50",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54815968787116"
+      ],
+      "title": "Israel Insights Webinar with Michal Yaari — Israel and the Gulf States at a Crossroads",
+      "start": "2027-02-17T10:00:00-08:00",
+      "url": "https://events.stanford.edu/event/israel-insights-webinar-with-michal-yaari-israel-and-the-gulf-states-at-a-crossroads",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3276,6 +3336,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:53853582945229"
+      ],
+      "title": "Reading with Robin Coste Lewis, the Mohr Visiting Poet",
+      "start": "2027-02-17T20:00:00-08:00",
+      "url": "https://events.stanford.edu/event/reading-with-robin-coste-lewis-the-mohr-visiting-poet",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54038854058519"
       ],
       "title": "DAAAS Archival Gap in the Global Imagination Conference",
@@ -3291,6 +3361,16 @@
       "title": "Neurodiversity in the Workplace",
       "start": "2027-02-18T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/neurodiversity-in-the-workplace-5803",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816908638925"
+      ],
+      "title": "Cihan Tuğal — Organizational & Economic Foundations of Authoritarian Resilience",
+      "start": "2027-02-18T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/cihan-tugal-organizational-economic-foundations-of-authoritarian-resilience",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3466,6 +3546,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54816917728984"
+      ],
+      "title": "Daniel Hopkins — Signifying Something? The Role of Symbolic Issues in Contemporary American and British Voting Behavior",
+      "start": "2027-02-25T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/daniel-hopkins-signifying-something-the-role-of-symbolic-issues-in-contemporary-american-and-british-voting-behavior",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54782542953498"
       ],
       "title": "Blackness in Latin America",
@@ -3551,6 +3641,16 @@
       "title": "Democracy and Disagreement: Universal Basic Income with Juliana Bidadanure and Lukas Stanczyck",
       "start": "2027-03-02T15:00:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-democracy-and-disagreement-assisted-death-with-brent-kious-and-tyler-tate",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54815990106901"
+      ],
+      "title": "Israel Insights Webinar with Rawia Aburabia — Counted but Not Included? Arab Citizens of Israel After a Historic Vote",
+      "start": "2027-03-03T10:00:00-08:00",
+      "url": "https://events.stanford.edu/event/israel-insights-webinar-with-rawia-aburabia-counted-but-not-included-arab-citizens-of-israel-after-a-historic-vote",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3712,6 +3812,16 @@
       "title": "Global Environmental Policy Seminar with Seema Jayachandran",
       "start": "2027-03-11T13:15:00-08:00",
       "url": "https://events.stanford.edu/event/global-environmental-policy-seminar-with-seema-jayachandran",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54816931511981"
+      ],
+      "title": "Sheri Berman — The Political Consequences of Neoliberalism in Western Europe: The Decline of the Center-Left and the Rise of the Populist Right",
+      "start": "2027-03-11T15:00:00-08:00",
+      "url": "https://events.stanford.edu/event/sheri-berman-the-political-consequences-of-neoliberalism-in-western-europe-the-decline-of-the-center-left-and-the-rise-of-the-populist-right",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -4038,38 +4148,38 @@
   ],
   "counts": {
     "sources": 38,
-    "sources_ok": 26,
+    "sources_ok": 25,
     "sources_empty": 11,
-    "sources_failed": 1,
-    "drafts": 2484,
-    "excluded": 333,
+    "sources_failed": 2,
+    "drafts": 2489,
+    "excluded": 344,
     "merged": 22,
-    "events": 389,
-    "added": 32,
-    "changed": 4,
+    "events": 387,
+    "added": 12,
+    "changed": 15,
     "missing": 0,
     "removed": 0,
     "cancelled": 0,
-    "archived": 17,
-    "picks": 21
+    "archived": 14,
+    "picks": 20
   },
   "llm": {
     "enabled": true,
     "stored_answers_only": false,
     "provider": "claude-cli",
-    "calls": 16,
-    "cache_hits": 260,
+    "calls": 24,
+    "cache_hits": 264,
     "skipped_call_cap": 0,
     "skipped_too_long": 0,
-    "input_tokens": 32582,
-    "output_tokens": 3077,
-    "cost_usd": 0.0047114999999999995,
+    "input_tokens": 49235,
+    "output_tokens": 2968,
+    "cost_usd": 0.0062045600000000005,
     "providers": [
       {
         "provider": "claude-cli",
         "model": "haiku",
         "status": "ok",
-        "calls": 16,
+        "calls": 24,
         "failures": 0,
         "failure_kind": null,
         "error": null,
