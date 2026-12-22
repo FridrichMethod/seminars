@@ -503,6 +503,9 @@ uses no LLM.
   of one speaker change at once, a calendar can show it twice for up to two days.
 - **A talk that comes back.** A talk that left the feeds and returns keeps its uid but starts
   again at `SEQUENCE:0`; calendar programs refresh a subscribed event by its UID.
+- **A page address that is used again.** When a site gives the address that a "TBA" page had
+  to another talk, that talk takes over the uid; the first talk gets a new uid, or is not
+  archived if it is over and no longer listed.
 - **Heuristics with documented edges.** The privacy rules remove some text that is no address
   (a module path at a `.org` host) and keep a few that may be one; the de-duplication rules
   can merge two talks of one source at one time for a run while one of them names no
