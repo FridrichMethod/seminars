@@ -249,7 +249,7 @@ class TestAimiMeetingHorizon:
 
 
 class TestMse:
-    """MSE Colloquium: the speaker is the title; the detail page adds nothing."""
+    """MSE Colloquium: the title names the speaker until the talk title is out."""
 
     LECTURE = "William D. Nix Lecture 2027"
 
@@ -338,6 +338,35 @@ class TestMse:
         assert talk.title == TBA_TITLE
         assert talk.series == "MSE Colloquium"
         assert talk.speakers == []
+
+    def test_a_colloquium_whose_talk_title_is_announced_keeps_its_speaker(self) -> None:
+        # The talk title takes the place of "MSE Colloquium: <speaker>" shortly before the
+        # talk; the speaker and the affiliation move to the lines below it.
+        source = SOURCES["sites-mse"]
+        name = "MSE Colloquium: Robert Hovden</a>"
+        title = "Melting of Charge Density Waves</a>"
+        below = (
+            '</h3><div class="event-list-item__subheadline">Robert Hovden</div>'
+            '<div class="event-list_item__dek">Associate Professor - University of Michigan</div>'
+        )
+        feed = fixture_text("sites-mse", "events-all-rss.xml")
+        page = fixture_text("sites-mse", "events.html")
+        assert (feed.count(name), page.count(f"{name}</h3>")) == (1, 1)
+        http = FakeHttpClient()
+        http.add(
+            f"{MSE}/events/all/rss",
+            feed.replace(name, title),
+            content_type="application/rss+xml",
+        )
+        http.add(f"{MSE}/events", page.replace(f"{name}</h3>", title + below))
+        adapter = get_adapter(source.adapter)
+        drafts = adapter.parse(adapter.fetch(http, source, window=make_window(NOW)), source)
+        talk = on(drafts, datetime(2026, 11, 18, 11, 30, tzinfo=PST))
+        assert talk.title == "Melting of Charge Density Waves"
+        assert people(talk) == [("Robert Hovden", "Associate Professor - University of Michigan")]
+        assert talk.abstract is None
+        assert talk.event_type_hint == "colloquium"
+        assert talk.native_id == "e6b761bd-76ed-4b32-b2c8-317aac29c65b"
 
     def test_the_page_of_a_colloquium_has_nothing_the_card_lacks(self) -> None:
         params = rss.RssParams.model_validate(

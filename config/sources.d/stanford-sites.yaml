@@ -839,8 +839,11 @@ sources:
         Workshop: workshop
         PhD Defense: defense
         Seminar: seminar
-      # Optional hints, match the 3 colloquia of the fixture. The title of a colloquium
-      # is "MSE Colloquium: <speaker>" and stays so (the site never shows a talk title);
+      # The title of a colloquium is "MSE Colloquium: <speaker>" until a day or two before
+      # the talk. Then it is the talk title, and the subheadline names the speaker and
+      # the dek the affiliation; both are empty until then.
+      colloquium_fields: {speaker: subheadline, affiliation: dek}
+      # Optional hints for the title before that, match the 3 colloquia of the fixture.
       # "MSE Colloquium: Speaker TBA", the usual state of the next colloquia, names
       # nobody and has no title yet, but it is still the colloquium (the first pattern).
       title_patterns:
@@ -860,7 +863,7 @@ sources:
         - MSE Colloquium
       notes:
         - 'The MSE Colloquium is every other Wednesday at 11:30 in the Mechanical Engineering Building (530-127); 3 colloquia and the William D. Nix Lecture (2027-04-02) were upcoming on 2026-11-12.'
-        - 'Speaker only, no talk title, in the title ("MSE Colloquium: Robert Hovden"); before the speaker is known "MSE Colloquium: Speaker TBA". The page address changes when the speaker is announced and the old one redirects, but the guid stays, so the uid does too.'
+        - 'Speaker only, no talk title, in the title ("MSE Colloquium: Robert Hovden"); before the speaker is known "MSE Colloquium: Speaker TBA". Shortly before the talk the title is the talk title ("Melting of Charge Density Waves"), the subheadline the speaker and the dek the affiliation. The page address changes when the speaker is announced and the old one redirects, but the guid stays, so the uid does too.'
         - 'The detail page of a colloquium repeats the card and has no body, so it is not fetched (detail_page.fetch is never).'
         - 'Overlap: none. localist.yaml maps the department Materials Science and Engineering to [chem, physics], but the Stanford Events calendar carries none of its colloquia (one MSE record in 135 days, the Claiborne Lecture of 2027-02-11); no other recording names one of these speakers.'
 
