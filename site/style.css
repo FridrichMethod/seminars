@@ -131,7 +131,6 @@ h1 {
   flex: none;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
 }
 
 .lang-switch .lang {
@@ -146,6 +145,23 @@ h1 {
 
 .lang-switch .lang + .lang {
   border-left: 1px solid var(--border);
+}
+
+/* The outer corners follow the border of the switch. Clipping the switch instead would cut
+   off the focus ring of its buttons. */
+.lang-switch .lang:first-child {
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-bottom-left-radius: calc(var(--radius) - 1px);
+}
+
+.lang-switch .lang:last-child {
+  border-top-right-radius: calc(var(--radius) - 1px);
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+}
+
+/* The ring of the first button lies over the second one, above its background. */
+.lang-switch .lang:focus-visible {
+  z-index: 1;
 }
 
 .lang-switch .lang[aria-pressed="true"] {
