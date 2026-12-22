@@ -33,6 +33,7 @@ from seminars.contracts import (
     load_implementation,
 )
 from seminars.llm.chain import ProviderChain
+from seminars.llm.probe import PROBE_MAX_TOKENS
 from seminars.llm.schema import is_closed_vocabulary, strict_json_schema
 from seminars.models import FIELD_IDS, Candidate, LLMTagResult
 from test_llm_fakes import FAKE_TOKEN, StubProvider
@@ -133,6 +134,11 @@ class TestBatches:
         answers = build_llm_tagger(llm, config=config).tag_batch([huge, candidate(2)])
         assert set(answers) == {"event-2"}
         assert len(llm.calls) == 1
+
+    def test_a_request_for_one_event_leaves_the_model_room_to_think(self) -> None:
+        llm = FakeLLMClient(answering())
+        build_llm_tagger(llm, config=CONFIG).tag_batch([candidate(1)])
+        assert llm.calls[0].max_tokens > PROBE_MAX_TOKENS  # the room for a one-word answer
 
     def test_the_answer_fields_come_back_in_canonical_order(self) -> None:
         llm = FakeLLMClient(answering(["med", "math", "bio"]))

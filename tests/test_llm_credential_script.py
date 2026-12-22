@@ -54,6 +54,14 @@ elif argv == ["login", "status"]:
 """
 
 
+def has_locale(name: str) -> bool:
+    """Whether this machine has the UTF-8 locale ``name``; bash uses C in place of a missing one."""
+    if shutil.which("locale") is None:
+        return False
+    result = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False)
+    return not {f"{name}.utf8", f"{name}.UTF-8"}.isdisjoint(result.stdout.split())
+
+
 @dataclass(frozen=True)
 class Outcome:
     returncode: int
@@ -242,7 +250,17 @@ class TestOtherActions:
         assert outcome.gh_calls[-1] == ["variable", "set", "LLM_PROVIDERS", "--body", "none"]
         assert not any(call[:1] == ["secret"] for call in outcome.gh_calls)
 
-    def test_variables_for_the_compatible_service(self, sandbox: Sandbox) -> None:
+    @pytest.mark.parametrize(
+        "lang",
+        [
+            "C",
+            pytest.param(
+                "en_US.UTF-8",
+                marks=pytest.mark.skipif(not has_locale("en_US"), reason="no en_US.UTF-8 locale"),
+            ),
+        ],
+    )
+    def test_variables_for_the_compatible_service(self, sandbox: Sandbox, lang: str) -> None:
         path = sandbox.secret_file()
         outcome = sandbox.run(
             "openai-compat",
@@ -254,6 +272,7 @@ class TestOtherActions:
             "small-model",
             "--providers",
             "claude-cli,openai-compat",
+            LANG=lang,
         )
         assert outcome.returncode == 0, outcome.stderr
         assert outcome.gh_calls[2:] == [

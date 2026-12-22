@@ -44,13 +44,14 @@ between versions, so before the first request of a run the backend asks
 * It is the recorded version: it is used as it is.
 * It is any other version, or none can be found out: the backend sends the
   probe request (``seminars.llm.probe``), which holds no page text, with the
-  same flags and reads the event the client prints when it starts. The
-  client is used only when that event lists no tool but
-  ``StructuredOutput``, which returns the answer, and no MCP server, slash
-  command or skill, and when the probe is answered. A list that is missing
-  counts as a failure.
+  same flags and reads the start event of the client, which it can print
+  again with new values. The client is used only when every start event
+  lists no tool but ``StructuredOutput``, which returns the answer, and no
+  MCP server, slash command or skill, and when the probe is answered. A
+  list that is missing counts as a failure.
 * The check fails: ``claude-verified`` is used for the rest of the run, with
-  a warning, if it is there and is the recorded version. Otherwise the
+  a warning, if it is there and is the recorded version. The warning is
+  also added to the error when that version fails. Without that version the
   request fails like any other and the chain moves on. Page text never
   reaches a client that failed the check.
 
@@ -155,9 +156,11 @@ ANSWER_TOOL: Final = "StructuredOutput"
 """The one tool a request has: the client uses it to return the answer to ``--json-schema``."""
 
 _MUST_BE_EMPTY: Final = ("mcp_servers", "slash_commands", "skills")
-"""Lists of the start event, next to ``tools``, that the flags have to leave empty."""
+"""Lists of a start event, next to ``tools``, that the flags have to leave empty."""
 
-_LIMIT_SUBTYPES: Final = frozenset({"error_max_budget_usd", "error_max_turns"})
+_LIMIT_SUBTYPES: Final = frozenset(
+    {"error_max_budget_usd", "error_max_turns", "error_max_structured_output_retries"}
+)
 
 
 class _ModelUnavailableError(Exception):
@@ -240,7 +243,7 @@ def _events(stdout: str) -> list[dict[str, Any]]:
 
 
 def switched_on(start: Mapping[str, Any]) -> list[str]:
-    """What the start event of a client lists although the flags switch it off.
+    """What a start event of a client lists although the flags switch it off.
 
     Empty when the client has no tool but ``ANSWER_TOOL`` and no MCP server,
     slash command or skill. A list that is missing or is no list is named as
@@ -392,17 +395,14 @@ class ClaudeCliProvider(ProviderBase):
             model = self._requested_model()
             result = self._run(executable, PROBE_SYSTEM, PROBE_USER, schema, events=True)
             events = _events(result.stdout)
-            start = next(
-                (e for e in events if e.get("type") == "system" and e.get("subtype") == "init"),
-                None,
-            )
-            problems = switched_on(start) if start is not None else []
+            starts = [e for e in events if e.get("type") == "system" and e.get("subtype") == "init"]
+            problems = dict.fromkeys(found for start in starts for found in switched_on(start))
             if problems:
                 raise provider_failure(LLMProviderError, self.name, "; ".join(problems))
             answers = [json.dumps(e) for e in events if e.get("type") == "result"]
             answer = CliResult(result.returncode, "".join(answers[-1:]), result.stderr)
             document = self._structured(answer, model=model)
-            if start is None:
+            if not starts:
                 detail = "the client did not say which tools are on"
                 raise provider_failure(LLMProviderError, self.name, detail)
             return document
@@ -431,8 +431,11 @@ class ClaudeCliProvider(ProviderBase):
         if document.get("is_error") or document.get("subtype") != "success":
             if document.get("subtype") in _LIMIT_SUBTYPES:
                 raise LLMInvalidOutputError(
-                    "the request hit the budget or turn limit of the CLI", provider=self.name
+                    "the request hit the budget, turn or retry limit of the CLI",
+                    provider=self.name,
                 )
+            if document.get("stop_reason") == "refusal":
+                raise LLMInvalidOutputError("the model declined the request", provider=self.name)
             text = f"{document.get('result', '')}\n{result.stderr}"
             if model is not None and is_model_problem(text):
                 raise _ModelUnavailableError
@@ -495,7 +498,13 @@ class ClaudeCliProvider(ProviderBase):
             model = self._requested_model()
             return self._structured(self._run(client.executable, system, user, strict), model=model)
 
-        document = self._with_model_fallback(ask)
+        try:
+            document = self._with_model_fallback(ask)
+        except LLMProviderError as error:
+            if client.note is None:
+                raise
+            reason = str(error).removeprefix(f"{self.name}: ")
+            raise type(error)(f"{reason}; {client.note}", provider=self.name) from None
         warnings = [client.note] if client.note else []
         if self._use_default_model:
             warnings.append(MODEL_FALLBACK_WARNING)

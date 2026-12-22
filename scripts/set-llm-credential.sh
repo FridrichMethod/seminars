@@ -83,7 +83,9 @@ is_known_provider() {
 
 check_plain_value() {
     # Values of repository variables: printable ASCII without spaces, at most 200 characters.
-    local what="$1" value="$2"
+    # LC_ALL=C because the range !-~ follows the collation order of the locale, and in many
+    # of them it leaves out the letters and digits.
+    local LC_ALL=C what="$1" value="$2"
     [[ -n "$value" ]] || fail "$what must not be empty"
     ((${#value} <= 200)) || fail "$what is too long"
     if [[ "$value" =~ [^!-~] ]]; then
