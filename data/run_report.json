@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-21T21:10:23Z",
-  "finished_at": "2026-12-21T21:14:54Z",
+  "started_at": "2026-12-22T19:28:12Z",
+  "finished_at": "2026-12-22T19:33:13Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "empty",
-      "duration_seconds": 1.278,
+      "duration_seconds": 1.467,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -27,7 +27,7 @@
     {
       "source_id": "bayarea-glam",
       "status": "ok",
-      "duration_seconds": 60.874,
+      "duration_seconds": 60.617,
       "requests": 2,
       "drafts": 7,
       "events": 6,
@@ -45,7 +45,7 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 90.979,
+      "duration_seconds": 90.361,
       "requests": 3,
       "drafts": 23,
       "events": 22,
@@ -63,7 +63,7 @@
     {
       "source_id": "bayarea-litp",
       "status": "empty",
-      "duration_seconds": 31.116,
+      "duration_seconds": 30.607,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 61.049,
+      "duration_seconds": 60.556,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 61.049,
+      "duration_seconds": 60.611,
       "requests": 2,
       "drafts": 18,
       "events": 11,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 4.041,
+      "duration_seconds": 4.234,
       "requests": 3,
       "drafts": 16,
       "events": 12,
@@ -135,7 +135,7 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "empty",
-      "duration_seconds": 1.264,
+      "duration_seconds": 1.22,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "ok",
-      "duration_seconds": 1.415,
+      "duration_seconds": 1.322,
       "requests": 1,
       "drafts": 3,
       "events": 2,
@@ -171,7 +171,7 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "ok",
-      "duration_seconds": 2.515,
+      "duration_seconds": 2.197,
       "requests": 1,
       "drafts": 6,
       "events": 3,
@@ -189,7 +189,7 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 6.677,
+      "duration_seconds": 6.523,
       "requests": 5,
       "drafts": 3,
       "events": 3,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.32,
+      "duration_seconds": 1.316,
       "requests": 1,
       "drafts": 22,
       "events": 11,
@@ -243,7 +243,7 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 1.867,
+      "duration_seconds": 1.97,
       "requests": 1,
       "drafts": 1161,
       "events": 24,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "empty",
-      "duration_seconds": 1.526,
+      "duration_seconds": 1.354,
       "requests": 1,
       "drafts": 4,
       "events": 0,
@@ -278,26 +278,26 @@
     },
     {
       "source_id": "custom-dbds-workshop",
-      "status": "empty",
-      "duration_seconds": 4.107,
+      "status": "failed",
+      "duration_seconds": 87.192,
       "requests": 1,
-      "drafts": 10,
+      "drafts": 0,
       "events": 0,
       "invalid": 0,
-      "outside_window": 10,
+      "outside_window": 0,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
-      "error_kind": null,
-      "error": null,
+      "error_kind": "robots",
+      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://dbds.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 2.245,
+      "duration_seconds": 2.688,
       "requests": 2,
       "drafts": 8,
       "events": 6,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "empty",
-      "duration_seconds": 1.417,
+      "duration_seconds": 1.221,
       "requests": 1,
       "drafts": 152,
       "events": 0,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.258,
+      "duration_seconds": 1.266,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 87.169,
+      "duration_seconds": 87.117,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -363,13 +363,13 @@
       "extraction": null,
       "llm_fallback_used": false,
       "error_kind": "robots",
-      "error": "RobotsUnavailableError: robots.txt is unreachable; host skipped: https://nlp.stanford.edu/robots.txt",
+      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://nlp.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.316,
+      "duration_seconds": 1.37,
       "requests": 1,
       "drafts": 13,
       "events": 11,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "empty",
-      "duration_seconds": 1.306,
+      "duration_seconds": 1.4,
       "requests": 1,
       "drafts": 96,
       "events": 0,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "ok",
-      "duration_seconds": 1.242,
+      "duration_seconds": 1.117,
       "requests": 1,
       "drafts": 11,
       "events": 1,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 34.535,
+      "duration_seconds": 50.276,
       "requests": 7,
-      "drafts": 527,
-      "events": 527,
+      "drafts": 523,
+      "events": 523,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -443,7 +443,7 @@
     {
       "source_id": "rsorg-topos-colloquium",
       "status": "ok",
-      "duration_seconds": 3.948,
+      "duration_seconds": 4.069,
       "requests": 1,
       "drafts": 233,
       "events": 13,
@@ -461,12 +461,12 @@
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 242.545,
+      "duration_seconds": 241.103,
       "requests": 8,
-      "drafts": 10,
+      "drafts": 13,
       "events": 5,
       "invalid": 0,
-      "outside_window": 5,
+      "outside_window": 8,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "empty",
-      "duration_seconds": 60.826,
+      "duration_seconds": 60.467,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -497,10 +497,10 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.961,
+      "duration_seconds": 30.391,
       "requests": 1,
-      "drafts": 5,
-      "events": 5,
+      "drafts": 4,
+      "events": 4,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -517,7 +517,7 @@
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 60.98,
+      "duration_seconds": 60.377,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -535,7 +535,7 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 91.174,
+      "duration_seconds": 90.51,
       "requests": 3,
       "drafts": 5,
       "events": 2,
@@ -553,10 +553,10 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 31.015,
+      "duration_seconds": 30.933,
       "requests": 1,
-      "drafts": 23,
-      "events": 23,
+      "drafts": 24,
+      "events": 24,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -571,7 +571,7 @@
     {
       "source_id": "sites-icme",
       "status": "empty",
-      "duration_seconds": 60.697,
+      "duration_seconds": 60.509,
       "requests": 2,
       "drafts": 2,
       "events": 0,
@@ -591,10 +591,10 @@
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 31.072,
+      "duration_seconds": 30.787,
       "requests": 1,
-      "drafts": 15,
-      "events": 15,
+      "drafts": 14,
+      "events": 14,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -609,7 +609,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.472,
+      "duration_seconds": 30.378,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -627,7 +627,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 60.684,
+      "duration_seconds": 60.502,
       "requests": 2,
       "drafts": 10,
       "events": 10,
@@ -645,7 +645,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.822,
+      "duration_seconds": 30.381,
       "requests": 1,
       "drafts": 7,
       "events": 7,
@@ -665,7 +665,7 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.727,
+      "duration_seconds": 30.342,
       "requests": 1,
       "drafts": 2,
       "events": 2,
@@ -683,7 +683,7 @@
     {
       "source_id": "sites-systemx",
       "status": "empty",
-      "duration_seconds": 60.772,
+      "duration_seconds": 60.414,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -902,16 +902,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54480185136020"
-      ],
-      "title": "Lecturers and Academic Teaching Staff: Implementing Oral Assessments",
-      "start": "2026-12-07T10:00:00-08:00",
-      "url": "https://events.stanford.edu/event/lecturers-and-academic-teaching-staff-implementing-oral-assessments",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54490813872690"
       ],
       "title": "How to Buy a Bike",
@@ -1112,16 +1102,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511631729307"
-      ],
-      "title": "Pack Healthy Meals for the Week with Just One Hour of Prep",
-      "start": "2027-01-12T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/pack-healthy-meals-for-the-week-with-just-one-hour-of-prep",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54596302275169"
       ],
       "title": "Music Workshop: The Bond of Poetry and Mysticism with Persian Classical Music",
@@ -1152,12 +1132,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54688601297407",
         "localist-stanford:54692837114516"
       ],
       "title": "Building Emergency Savings and Navigating Market Volatility (Fidelity Webinar)",
       "start": "2027-01-13T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/managing-unexpected-expenses-and-navigating-market-volatility-8724",
+      "url": "https://events.stanford.edu/event/building-emergency-savings-and-navigating-market-volatility-fidelity-webinar",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1188,16 +1167,6 @@
       "title": "State of Global Risk 2027",
       "start": "2027-01-14T09:00:00-08:00",
       "url": "https://events.stanford.edu/event/state-of-global-risk-2027",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511631777441"
-      ],
-      "title": "Embrace the Fresh Start Effect",
-      "start": "2027-01-14T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/embrace-the-fresh-start-effect-5464",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1253,12 +1222,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511631830695",
         "localist-stanford:54692866012773"
       ],
       "title": "A Path to Financial Wellness - Setting Goals for What You Want (Fidelity Webinar)",
       "start": "2027-01-19T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/a-path-to-financial-wellness",
+      "url": "https://events.stanford.edu/event/a-path-to-financial-wellness-setting-goals-for-what-you-want-fidelity-webinar",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1289,16 +1257,6 @@
       "title": "Leadership Bootcamp: Communication, Negotiation and Influence",
       "start": "2027-01-20T16:00:00-08:00",
       "url": "https://events.stanford.edu/event/leadership-bootcamp-communication-negotiation-and-influence-2027",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511631940275"
-      ],
-      "title": "Vision Board and Creative Intentions (January 21 - 28)",
-      "start": "2027-01-21T15:00:00-08:00",
-      "url": "https://events.stanford.edu/event/vision-board-and-creative-intentions-january-21-28",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1394,16 +1352,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511632250577"
-      ],
-      "title": "Mindful Strategies for Managing Cravings and Triggers",
-      "start": "2027-01-28T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/mindful-strategies-for-managing-cravings-and-triggers",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54736302705314"
       ],
       "title": "STVP Studio: Talking to People - Interview Lab",
@@ -1424,16 +1372,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511632300759"
-      ],
-      "title": "Meditation Toolkit",
-      "start": "2027-01-29T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/meditation-toolkit-9072",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54808478978947"
       ],
       "title": "WORKSHOP | Sonya Tayeh Company Dance Masterclass",
@@ -1449,16 +1387,6 @@
       "title": "Living with OCD",
       "start": "2027-01-29T15:30:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-living-with-ocd-6963",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511632400099"
-      ],
-      "title": "The Art of Changing Habits",
-      "start": "2027-02-02T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/the-art-of-changing-habits",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1494,31 +1422,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54662096369163"
-      ],
-      "title": "Back to Work Lactation and Pumping",
-      "start": "2027-02-03T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/back-to-work-lactation-and-pumping-7107",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:53801295928663"
       ],
       "title": "Lunchtime Curator Talk | California Current: Art and Histories from the Bay Area",
       "start": "2027-02-04T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-lunchtime-curator-talk-california-current-art-and-histories-from-the-bay-area-2439",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511632502511"
-      ],
-      "title": "Drawing as a Contemplative Practice (February 4 - 11)",
-      "start": "2027-02-04T16:00:00-08:00",
-      "url": "https://events.stanford.edu/event/drawing-as-a-contemplative-practice-february-4-11",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1604,16 +1512,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511632671489"
-      ],
-      "title": "Aging Wisely - How Legal Documents Secure Quality of Life Goals",
-      "start": "2027-02-10T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/aging-wisely-how-legal-documents-secure-quality-of-life-goals-1300",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54686333628886"
       ],
       "title": "Beyond Yelling: Parenting with Connection and Calm",
@@ -1629,16 +1527,6 @@
       "title": "Living with OCD",
       "start": "2027-02-12T15:30:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-living-with-ocd-6963",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511632767757"
-      ],
-      "title": "The Art and Science of Breathing (February 12 - 26)",
-      "start": "2027-02-12T16:00:00-08:00",
-      "url": "https://events.stanford.edu/event/the-art-and-science-of-breathing-february-12-26",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1664,16 +1552,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511632817939"
-      ],
-      "title": "Eat Strategically (February 16 - March 2)",
-      "start": "2027-02-16T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/eat-strategically-february-16-march-2",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54720811725240"
       ],
       "title": "Bring Your Own PEER (Alcohol 101 training): Boba + Jellycat Raffle!",
@@ -1694,31 +1572,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511632864025"
-      ],
-      "title": "Heart Healthy Mediterranean",
-      "start": "2027-02-17T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/heart-healthy-mediterranean-1647",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:53880716348747"
       ],
       "title": "Drop-In Samizdat* Workshop (*DIY Unofficial, Unsanctioned, Limited Edition Publication)",
       "start": "2027-02-18T15:00:00-08:00",
       "url": "https://events.stanford.edu/event/samizdat-february-2027",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54485126028923"
-      ],
-      "title": "Introduction to Yoga Nidra",
-      "start": "2027-02-18T15:30:00-08:00",
-      "url": "https://events.stanford.edu/event/introduction-to-yoga-nidra-4073",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1734,31 +1592,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511633015590"
-      ],
-      "title": "Five Keys to a Happier Life (February 19 - March 5)",
-      "start": "2027-02-19T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/five-keys-to-a-happier-life-february-19-march-5",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54790590536648"
       ],
       "title": "Living with OCD",
       "start": "2027-02-19T15:30:00-08:00",
       "url": "https://events.stanford.edu/event/copy-of-living-with-ocd-6963",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511633064748"
-      ],
-      "title": "The Future Self Lab (February 22 - March 8)",
-      "start": "2027-02-22T12:00:00-08:00",
-      "url": "https://events.stanford.edu/event/the-future-self-lab-february-22-march-8",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1834,16 +1672,6 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511633214270"
-      ],
-      "title": "Relaxing Into Sleep (March 1 - 15)",
-      "start": "2027-03-01T15:00:00-08:00",
-      "url": "https://events.stanford.edu/event/relaxing-into-sleep-march-1-15",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54800397177440"
       ],
       "title": "Energy Innovation with Ecopreneurship",
@@ -1889,16 +1717,6 @@
       "title": "STVP Studio: Find the Fit X Coralum.ai",
       "start": "2027-03-05T13:00:00-08:00",
       "url": "https://events.stanford.edu/event/stvp-studio-find-the-fit",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511633366864"
-      ],
-      "title": "Journaling to Build a Better Relationship with Your Body (March 5 - 19)",
-      "start": "2027-03-05T15:00:00-08:00",
-      "url": "https://events.stanford.edu/event/journaling-to-build-a-better-relationship-with-your-body-march-5-19",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -1954,31 +1772,11 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511633531746"
-      ],
-      "title": "Relax, Focus, and Create with Zentangle",
-      "start": "2027-03-15T12:00:00-07:00",
-      "url": "https://events.stanford.edu/event/relax-focus-and-create-with-zentangle",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
         "localist-stanford:54356770030853"
       ],
       "title": "Walk the Labyrinth at MemChu",
       "start": "2027-03-17T09:00:00-07:00",
       "url": "https://events.stanford.edu/event/walk-the-labyrinth-at-memchu",
-      "reason": "not_a_talk",
-      "detail": "LLM tagger"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54511633620840"
-      ],
-      "title": "What Insurance Do You Really Need?",
-      "start": "2027-03-17T12:00:00-07:00",
-      "url": "https://events.stanford.edu/event/what-insurance-do-you-really-need",
       "reason": "not_a_talk",
       "detail": "LLM tagger"
     },
@@ -2044,6 +1842,26 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54356770050314"
+      ],
+      "title": "Walk the Labyrinth at MemChu",
+      "start": "2027-04-21T09:00:00-07:00",
+      "url": "https://events.stanford.edu/event/walk-the-labyrinth-at-memchu",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:53853624342649"
+      ],
+      "title": "Reading with Jenny Tinghui Zhang, the Stein Visiting Writer",
+      "start": "2027-04-21T20:00:00-07:00",
+      "url": "https://events.stanford.edu/event/reading-with-jenny-tinghui-zhang-the-stein-visiting-writer",
+      "reason": "not_a_talk",
+      "detail": "LLM tagger"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54728150532277"
       ],
       "title": "Earth Systems Coterm Application Drop-In Office Hours",
@@ -2061,26 +1879,6 @@
       "url": "https://events.stanford.edu/event/earth-systems-coterm-application-drop-in-office-hours-9885",
       "reason": "office_hours",
       "detail": "title matches \"office hours\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54543452550446"
-      ],
-      "title": "The Poetic and the Photographic: A Conversation between Jason Francisco and Alexander Nemerov",
-      "start": "2026-12-07T17:30:00-08:00",
-      "url": "https://events.stanford.edu/event/the-poetic-and-the-photographic-a-conversation-between-jason-francisco-and-alexander-nemerov",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54543721227178"
-      ],
-      "title": "The Night Before: Bodhi Day",
-      "start": "2026-12-07T17:30:00-08:00",
-      "url": "https://events.stanford.edu/event/the-night-before-bodhi-day",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
     },
     {
       "source_ids": [
@@ -2264,6 +2062,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511631729307"
+      ],
+      "title": "Pack Healthy Meals for the Week with Just One Hour of Prep",
+      "start": "2027-01-12T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/pack-healthy-meals-for-the-week-with-just-one-hour-of-prep",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54729657019353"
       ],
       "title": "China’s Command Revolution: Reforms, Adaptations, and Emerging Innovations | Elsa Kania",
@@ -2301,6 +2109,16 @@
       "url": "https://events.stanford.edu/event/the-missing-middle-building-nonprofit-organizations-that-thrive-through-change",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54688601297407"
+      ],
+      "title": "Building Emergency Savings and Navigating Market Volatility",
+      "start": "2027-01-13T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/managing-unexpected-expenses-and-navigating-market-volatility-8724",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -2351,6 +2169,16 @@
       "url": "https://events.stanford.edu/event/investigating-iran-khameneis-secret-corporate-conglomerate",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511631777441"
+      ],
+      "title": "Embrace the Fresh Start Effect",
+      "start": "2027-01-14T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/embrace-the-fresh-start-effect-5464",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -2464,6 +2292,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511631830695"
+      ],
+      "title": "A Path to Financial Wellness",
+      "start": "2027-01-19T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/a-path-to-financial-wellness",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54693332408344",
         "localist-stanford:54729706676749"
       ],
@@ -2545,6 +2383,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511631883949"
+      ],
+      "title": "Insights into Eye Care",
+      "start": "2027-01-20T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/insights-into-eye-care-6317",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54650228377308"
       ],
       "title": "Lunch Club Series| Maroon Archaeology, Heritage, and Restorative Justice",
@@ -2605,6 +2453,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632012985"
+      ],
+      "title": "Finding Your Why for Physical Activity",
+      "start": "2027-01-21T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/finding-your-why-for-physical-activity-4483",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54666346817136"
       ],
       "title": "Tairan Qiu, \"Cooking Up Literacies with a Chinese Im/migrant Family: Noodle-slurping, (Re)storying, and Politicizing Foodways,\" in conversation with Alena Smith (CCSRE Graduate Teaching Fellow)",
@@ -2645,6 +2503,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511631940275"
+      ],
+      "title": "Vision Board and Creative Intentions (January 21 - 28)",
+      "start": "2027-01-21T15:00:00-08:00",
+      "url": "https://events.stanford.edu/event/vision-board-and-creative-intentions-january-21-28",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53666644343198"
       ],
       "title": "InterPlay Salon with Manu Prakash, Terry Berlier, and Aaron F. Straight | Stanford Affiliates Only",
@@ -2672,6 +2540,16 @@
       "url": "https://events.stanford.edu/event/book-talk-the-legacy-of-the-jahanian-brothers",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632078527"
+      ],
+      "title": "The Impact of Exercise on Blood Glucose",
+      "start": "2027-01-22T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-impact-of-exercise-on-blood-glucose-5788",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -2705,6 +2583,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632129733"
+      ],
+      "title": "Making Sense of GLP-1 Medications",
+      "start": "2027-01-25T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/making-sense-of-glp-1-medications",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54683938043110"
       ],
       "title": "Scored & Sorted: How Tech Is Fueling an Ordinal Society - Culture Talk with Marion Fourcade",
@@ -2722,6 +2610,16 @@
       "url": "https://events.stanford.edu/event/epluribus-stanford-event-series-free-speech-and-academic-freedom",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632186059"
+      ],
+      "title": "Navigating Digestive Well-being",
+      "start": "2027-01-26T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/navigating-digestive-well-being-9500",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -2835,6 +2733,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632250577"
+      ],
+      "title": "Mindful Strategies for Managing Cravings and Triggers",
+      "start": "2027-01-28T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/mindful-strategies-for-managing-cravings-and-triggers",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54816367936383"
       ],
       "title": "Bethany Lacina — Migration Politics in a Local's World",
@@ -2875,6 +2783,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632300759"
+      ],
+      "title": "Meditation Toolkit",
+      "start": "2027-01-29T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/meditation-toolkit-9072",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54481830906346"
       ],
       "title": "Understand Energy Staff Learning Series",
@@ -2885,6 +2803,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632351965"
+      ],
+      "title": "Building a Sustainable Eating Plan for the New Year",
+      "start": "2027-02-01T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/building-a-sustainable-eating-plan-for-the-new-year",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54674791061193"
       ],
       "title": "Stanford Energy Seminar | Amory Lovins, Senior Precourt Scholar for Integrative Design and Energy Efficiency, Precourt Institute for Energy, Stanford University",
@@ -2892,6 +2820,16 @@
       "url": "https://events.stanford.edu/event/stanford-energy-seminar-amory-lovins-feb012027",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632400099"
+      ],
+      "title": "The Art of Changing Habits",
+      "start": "2027-02-02T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-art-of-changing-habits",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -2945,6 +2883,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54662096369163"
+      ],
+      "title": "Back to Work Lactation and Pumping",
+      "start": "2027-02-03T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/back-to-work-lactation-and-pumping-7107",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54746036833273"
       ],
       "title": "Book Talk: Erica Camisa Morale: The Mystery of Death and the Spark of the Self. East Slavic Lyrics, 1669-1812",
@@ -2972,6 +2920,16 @@
       "url": "https://events.stanford.edu/event/stanford-medicine-neurosurgery-master-class-motion-preservation-of-the-spine",
       "reason": "out_of_scope",
       "detail": "category \"Stanford Center for Continuing Medical Education\" is out of scope"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632447209"
+      ],
+      "title": "Sugar Smarts",
+      "start": "2027-02-04T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/sugar-smarts-4551",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3015,6 +2973,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632502511"
+      ],
+      "title": "Drawing as a Contemplative Practice (February 4 - 11)",
+      "start": "2027-02-04T16:00:00-08:00",
+      "url": "https://events.stanford.edu/event/drawing-as-a-contemplative-practice-february-4-11",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54601978681992"
       ],
       "title": "The City and the Shadow: Inequality and State Housing in Postcolonial Seoul",
@@ -3052,6 +3020,16 @@
       "url": "https://events.stanford.edu/event/2027-galarza-camarillo-lecture-marisol-lebron-policed-a-latinx-history-of-state-violence",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632557813"
+      ],
+      "title": "Unlock Better Sleep",
+      "start": "2027-02-05T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/unlock-better-sleep-3469",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3106,6 +3084,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632616187"
+      ],
+      "title": "Nurturing Unconditional Self-Worth",
+      "start": "2027-02-09T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/nurturing-unconditional-self-worth-6738",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54729895776055"
       ],
       "title": "Asymmetric Deterrence in Contemporary Middle East Conflicts: From October 7 to Epic Fury and Beyond | Daniel Sobelman",
@@ -3156,6 +3144,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632671489"
+      ],
+      "title": "Aging Wisely - How Legal Documents Secure Quality of Life Goals",
+      "start": "2027-02-10T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/aging-wisely-how-legal-documents-secure-quality-of-life-goals-1300",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54594979797925"
       ],
       "title": "Susan Ford Dorsey Innovation Africa Fellows: Graduate Student Showcase",
@@ -3203,6 +3201,16 @@
       "url": "https://events.stanford.edu/event/pace-2027-annual-conference-informing-the-next-phase-of-california-education-governance",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632718599"
+      ],
+      "title": "The Anxiety Reset",
+      "start": "2027-02-11T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-anxiety-reset",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3276,6 +3284,26 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511632767757"
+      ],
+      "title": "The Art and Science of Breathing (February 12 - 26)",
+      "start": "2027-02-12T16:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-art-and-science-of-breathing-february-12-26",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632817939"
+      ],
+      "title": "Eat Strategically (February 16 - March 2)",
+      "start": "2027-02-16T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/eat-strategically-february-16-march-2",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54816947567453"
       ],
       "title": "The Hon. Bob Rae — The State of Global Democracy and the Evolving World Order",
@@ -3313,6 +3341,16 @@
       "url": "https://events.stanford.edu/event/israel-insights-webinar-with-michal-yaari-israel-and-the-gulf-states-at-a-crossroads",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511632864025"
+      ],
+      "title": "Heart Healthy Mediterranean",
+      "start": "2027-02-17T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/heart-healthy-mediterranean-1647",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3362,7 +3400,7 @@
       "start": "2027-02-18T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/neurodiversity-in-the-workplace-5803",
       "reason": "out_of_scope",
-      "detail": "no field after classification"
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3383,6 +3421,16 @@
       "url": "https://events.stanford.edu/event/environmental-behavioral-sciences-seminar-with-eduardo-brondizio",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54485126028923"
+      ],
+      "title": "Introduction to Yoga Nidra",
+      "start": "2027-02-18T15:30:00-08:00",
+      "url": "https://events.stanford.edu/event/introduction-to-yoga-nidra-4073",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3416,6 +3464,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511633015590"
+      ],
+      "title": "Five Keys to a Happier Life (February 19 - March 5)",
+      "start": "2027-02-19T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/five-keys-to-a-happier-life-february-19-march-5",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53619872698647"
       ],
       "title": "Pediatric Otolaryngology Updates",
@@ -3423,6 +3481,16 @@
       "url": "https://events.stanford.edu/event/pediatric-otolaryngology-updates",
       "reason": "out_of_scope",
       "detail": "category \"Stanford Center for Continuing Medical Education\" is out of scope"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633064748"
+      ],
+      "title": "The Future Self Lab (February 22 - March 8)",
+      "start": "2027-02-22T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/the-future-self-lab-february-22-march-8",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3506,6 +3574,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511633113906"
+      ],
+      "title": "How is Your Cybersecurity?",
+      "start": "2027-02-24T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/how-is-your-cybersecurity",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54294854987595"
       ],
       "title": "Slavic Colloquium - Chloe Papodopolous: History in medias res: Mark Antokol’skii’s Ivan the Terrible",
@@ -3523,6 +3601,16 @@
       "url": "https://events.stanford.edu/event/the-unity-myth-and-other-fictions-about-preconditions-for-political-change-in-iran",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633161016"
+      ],
+      "title": "Food Sense",
+      "start": "2027-02-25T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/food-sense",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3571,6 +3659,16 @@
       "title": "Global Environmental Policy Seminar with Mushfiq Mobarak",
       "start": "2027-02-25T13:15:00-08:00",
       "url": "https://events.stanford.edu/event/global-environmental-policy-seminar-with-mushfiq-mobarak",
+      "reason": "out_of_scope",
+      "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54322087931985"
+      ],
+      "title": "Distinguished Lecture Series| From Disentanglement to Re-Entanglement: Integrating the Living Archaeological Record",
+      "start": "2027-02-25T17:00:00-08:00",
+      "url": "https://events.stanford.edu/event/distinguished-lecture-series",
       "reason": "out_of_scope",
       "detail": "no field after classification"
     },
@@ -3636,6 +3734,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511633214270"
+      ],
+      "title": "Relaxing Into Sleep (March 1 - 15)",
+      "start": "2027-03-01T15:00:00-08:00",
+      "url": "https://events.stanford.edu/event/relaxing-into-sleep-march-1-15",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54756728189501"
       ],
       "title": "Democracy and Disagreement: Universal Basic Income with Juliana Bidadanure and Lukas Stanczyck",
@@ -3653,6 +3761,16 @@
       "url": "https://events.stanford.edu/event/israel-insights-webinar-with-rawia-aburabia-counted-but-not-included-arab-citizens-of-israel-after-a-historic-vote",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633262404"
+      ],
+      "title": "Live Smart for Your Heart",
+      "start": "2027-03-03T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/live-smart-for-your-heart-6876",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3683,6 +3801,16 @@
       "url": "https://events.stanford.edu/event/ladino-in-literature-with-author-leigh-bardugo-in-conversation-with-devin-naar",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633314634"
+      ],
+      "title": "Understanding the Latest Supplement Trends",
+      "start": "2027-03-04T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/understanding-the-latest-supplement-trends",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3726,6 +3854,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511633366864"
+      ],
+      "title": "Journaling to Build a Better Relationship with Your Body (March 5 - 19)",
+      "start": "2027-03-05T15:00:00-08:00",
+      "url": "https://events.stanford.edu/event/journaling-to-build-a-better-relationship-with-your-body-march-5-19",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:53994406477609"
       ],
       "title": "The 2027 William & Louise Greaves Filmmaker Seminar",
@@ -3766,6 +3904,16 @@
     },
     {
       "source_ids": [
+        "localist-stanford:54511633417046"
+      ],
+      "title": "Aging Wisely - Geriatric Health Care Providers and Community-Based Elder Care Services",
+      "start": "2027-03-10T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/aging-wisely-geriatric-health-care-providers-and-community-based-elder-care-services-9534",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
         "localist-stanford:54124876662650"
       ],
       "title": "2027 Annual Conference in Menopause & Healthy Aging",
@@ -3786,14 +3934,23 @@
     },
     {
       "source_ids": [
-        "localist-stanford:54511633467228",
-        "localist-stanford:54723990687894"
+        "localist-stanford:54511633467228"
       ],
       "title": "Living on Purpose",
       "start": "2027-03-11T12:00:00-08:00",
       "url": "https://events.stanford.edu/event/living-on-purpose",
       "reason": "out_of_scope",
-      "detail": "no field after classification"
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54723990687894"
+      ],
+      "title": "Living on Purpose",
+      "start": "2027-03-11T12:00:00-08:00",
+      "url": "https://events.stanford.edu/event/living-on-purpose-4488",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -3854,6 +4011,26 @@
       "url": "https://events.stanford.edu/event/understand-energy-staff-learning-series",
       "reason": "out_of_scope",
       "detail": "no field after classification"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633531746"
+      ],
+      "title": "Relax, Focus, and Create with Zentangle",
+      "start": "2027-03-15T12:00:00-07:00",
+      "url": "https://events.stanford.edu/event/relax-focus-and-create-with-zentangle",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
+    },
+    {
+      "source_ids": [
+        "localist-stanford:54511633620840"
+      ],
+      "title": "What Insurance Do You Really Need?",
+      "start": "2027-03-17T12:00:00-07:00",
+      "url": "https://events.stanford.edu/event/what-insurance-do-you-really-need",
+      "reason": "out_of_scope",
+      "detail": "category \"Stanford BeWell\" is out of scope"
     },
     {
       "source_ids": [
@@ -4149,37 +4326,37 @@
   "counts": {
     "sources": 38,
     "sources_ok": 25,
-    "sources_empty": 12,
-    "sources_failed": 1,
-    "drafts": 2502,
-    "excluded": 344,
-    "merged": 22,
-    "events": 390,
-    "added": 2,
-    "changed": 1,
+    "sources_empty": 11,
+    "sources_failed": 2,
+    "drafts": 2490,
+    "excluded": 362,
+    "merged": 17,
+    "events": 370,
+    "added": 4,
+    "changed": 5,
     "missing": 0,
-    "removed": 0,
+    "removed": 16,
     "cancelled": 0,
-    "archived": 0,
-    "picks": 20
+    "archived": 8,
+    "picks": 19
   },
   "llm": {
     "enabled": true,
     "stored_answers_only": false,
     "provider": "claude-cli",
-    "calls": 1,
-    "cache_hits": 286,
+    "calls": 6,
+    "cache_hits": 246,
     "skipped_call_cap": 0,
     "skipped_too_long": 0,
-    "input_tokens": 2007,
-    "output_tokens": 348,
-    "cost_usd": 0.0005752,
+    "input_tokens": 13072,
+    "output_tokens": 629,
+    "cost_usd": 0.071392,
     "providers": [
       {
         "provider": "claude-cli",
-        "model": "haiku",
+        "model": "opus",
         "status": "ok",
-        "calls": 1,
+        "calls": 6,
         "failures": 0,
         "failure_kind": null,
         "error": null,
