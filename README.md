@@ -265,10 +265,11 @@ run, all of them meetings. `deadlines.ics` held 63 deadlines.
   Arc Institute has no public seminar calendar. The status page says why each disabled
   source is off. Talks outside the seven fields (for example earth and planetary
   sciences) are out of scope.
-- The DBDS workshop, the NLP seminar and the Topos colloquium of researchseminars.org
-  may fail from GitHub's runners, which cannot always reach their robots.txt; the DBDS
-  workshop and the NLP seminar work from Stanford's network. The status page
-  shows such a failure, and three in a row open a `source-broken` issue.
+- The NLP seminar is in practice not collected, because GitHub's runners do not reach its
+  robots.txt; the DBDS workshop and the Topos colloquium of researchseminars.org fail on
+  some runs for the same reason. The DBDS workshop and the NLP seminar work from
+  Stanford's network. The status page shows such a failure, and three in a row open a
+  `source-broken` issue.
 - The MLSys seminar comes back empty while its page announces no new talk.
 - Speakers and affiliations read from free text favour precision: a missing speaker is
   preferred to a wrong one.

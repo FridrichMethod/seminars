@@ -481,10 +481,12 @@ uses no LLM.
   campus calendar, which is collected anyway (and, for Computer Science, advising
   sessions). Talks outside the seven fields (for example
   earth and planetary sciences, humanities) are out of scope by design.
-- **Hosts that GitHub's runners may not reach.** The robots.txt of the DBDS workshop and of the
-  NLP seminar can time out from GitHub's runners while it answers from Stanford's network.
-  An unreachable robots.txt makes the source fail for that run; after 3 such runs the source
-  gets a `source-broken` issue.
+- **Hosts that GitHub's runners may not reach.** The NLP seminar is in practice not collected,
+  because GitHub's runners do not reach its robots.txt, and the DBDS workshop and the Topos
+  colloquium of researchseminars.org fail on some runs for the same reason; the robots.txt of
+  the NLP seminar and of the DBDS workshop answers from Stanford's network. An unreachable
+  robots.txt makes the source fail for that run; after 3 such runs the source gets a
+  `source-broken` issue.
 - **Speakers and affiliations from free text** favour precision: a missing speaker is
   preferred to a wrong one. The forms that are read, and the narrow cases that give no
   speaker or a wrong one, are listed in the docstring of `pipeline/title_speakers.py` and in

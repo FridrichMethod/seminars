@@ -368,9 +368,10 @@ GitHub 可能会晚几个小时才启动定时运行，所以摘要在它那一�
   SLAC Advanced Instrumentation Seminars 和斯坦福代数几何 seminar 已停办，SUNCAT 只列内部组会。
   状态页会写明每个数据源停用的原因。Arc Institute 没有公开的 seminar 日历。Bioengineering 和 Computer Science 的院系网站停用了，因为上面的活动都是从学校总日历导入的
   （Computer Science 还有 advising session），而总日历本来就在收集。七个领域以外的报告（比如地球与行星科学、人文）按设计不在范围内。
-- **GitHub 的 runner 可能连不上的 host。** DBDS workshop 和 NLP seminar 的 robots.txt 从 GitHub 的
-  runner 访问可能超时，从 Stanford 的网络访问则正常。robots.txt 连不上时，这个数据源在那次运行里算失败；
-  连续 3 次这样的运行之后，这个数据源会有一个 `source-broken` issue。
+- **GitHub 的 runner 可能连不上的 host。** NLP seminar 实际上没有收集到，因为 GitHub 的 runner 连不上它的
+  robots.txt；DBDS workshop 和 researchseminars.org 上的 Topos colloquium 因为同样的原因在部分运行里失败。
+  从 Stanford 的网络访问 NLP seminar 和 DBDS workshop 的 robots.txt 则正常。robots.txt 连不上时，
+  这个数据源在那次运行里算失败；连续 3 次这样的运行之后，这个数据源会有一个 `source-broken` issue。
 - **从自由文本里读讲者和单位**以精度优先：宁可缺一位讲者，也不给错的。能读的写法，以及不给讲者或给错
   讲者的那些很窄的情况，列在 `pipeline/title_speakers.py` 的 docstring 和
   `config/sources.d/stanford-sites.yaml` 里 `sites-systemx` 的注释中。

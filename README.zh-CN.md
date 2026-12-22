@@ -214,8 +214,9 @@ JSON 接口，feed 取自它的 RSS 或 iCalendar feed，html 按规则从页面
   列表里也没有年份）。SAIL 的活动日历自 2023 年起没有报告，Theory Seminar 目前不定期举办。
   Arc Institute 没有公开的 seminar 日历。状态页会写明每个停用的数据源为什么停用。七个领域以外的报告
   （比如地球与行星科学）不在范围内。
-- DBDS workshop、NLP seminar 和 researchseminars.org 上的 Topos colloquium 从 GitHub 的 runner 上可能失败，
-  因为那里不一定连得上它们的 robots.txt；从 Stanford 的网络访问 DBDS workshop 和 NLP seminar 都正常。状态页会显示这样的失败，连续三次会开一个 `source-broken` issue。
+- NLP seminar 实际上没有收集到，因为 GitHub 的 runner 连不上它的 robots.txt；DBDS workshop 和
+  researchseminars.org 上的 Topos colloquium 因为同样的原因在部分运行里失败。
+  从 Stanford 的网络访问 DBDS workshop 和 NLP seminar 都正常。状态页会显示这样的失败，连续三次会开一个 `source-broken` issue。
 - MLSys seminar 的页面没有公布新的报告时，它返回空。
 - 从自由文本里读讲者和单位以精度优先：宁可缺一位讲者，也不给错的。
 - 没有 LLM 时，领域只靠规则标注：学校总日历上七个领域内的报告，规则能认出大约 75%，
