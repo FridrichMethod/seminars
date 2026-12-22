@@ -440,9 +440,11 @@ sources:
         Lecture: lecture
       # Optional hints, match all 10 titles of the fixtures. A cancellation marker
       # in front ("Canceled:", "CANCELED") or at the end ("- CANCELED") stays outside
-      # the groups; the status itself comes from the status term and the title.
+      # the groups; the status itself comes from the status term and the title. The hyphen
+      # after the speaker has a space on one side or a quote after it, so the first name in
+      # 'Zheng-Tian Lu- "Identifying Old Ice ..."' is not cut.
       title_patterns:
-        - '^(?:Canceled:\s*)?(?:CANCELL?ED\s+)?(?P<series>Applied Physics/Physics Colloquium):\s*(?P<speaker>.+?)\s*-\s*"?\s*(?P<title>.+?)\s*"?\s*(?:-\s*CANCELL?ED)?\s*$'
+        - '^(?:Canceled:\s*)?(?:CANCELL?ED\s+)?(?P<series>Applied Physics/Physics Colloquium):\s*(?P<speaker>.+?)(?:\s+-\s*|\s*-\s+|-(?="))"?\s*(?P<title>.+?)\s*"?\s*(?:-\s*CANCELL?ED)?\s*$'
         - '^(?:DEPARTMENT OF PHYSICS DISSERTATION DEFENSE|Thesis Defense):\s*(?P<speaker>.+?)\s*$'
     research:
       verified: 2026-11-11

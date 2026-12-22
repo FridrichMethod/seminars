@@ -310,6 +310,26 @@ class TestRecordedSites:
         assert defense.location == "Building: Y2E2, Room: 299"
         assert defense.event_type_hint == "defense"
 
+    @pytest.mark.parametrize(
+        ("listed", "speaker", "title"),
+        [
+            (
+                'Zheng-Tian Lu- "Identifying Old Ice and Water with Single-Atom Counting"',
+                "Zheng-Tian Lu",
+                "Identifying Old Ice and Water with Single-Atom Counting",
+            ),
+            ("Zheng-Tian Lu -Single-Atom Counting", "Zheng-Tian Lu", "Single-Atom Counting"),
+            ('Ned S. Wingreen-"How It Learns"', "Ned S. Wingreen", "How It Learns"),
+        ],
+    )
+    def test_a_hyphen_in_a_name_does_not_end_the_physics_speaker(
+        self, listed: str, speaker: str, title: str
+    ) -> None:
+        patterns = configured("sites-physics").params["title_patterns"]
+        event = node(title=f"Applied Physics/Physics Colloquium: {listed}")
+        (draft,) = parse_nodes(event, title_patterns=patterns)
+        assert ([s.name for s in draft.speakers], draft.title) == ([speaker], title)
+
     def test_physics_cancelled_colloquia(self) -> None:
         source = configured("sites-physics")
         manifest = json.loads((FIXTURES / "sites-physics" / "manifest.json").read_text())
