@@ -245,6 +245,13 @@ class TestAMergedTalkThatIsOver:
         assert (event.start, event.title, event.location) == (later(7), fresh.title, None)
         assert (event.source_ids, event.sequence) == (["sites-stats:9"], 3)
 
+    def test_a_talk_that_was_still_ahead_is_followed_in_full(self) -> None:
+        """Its listing was not dropped because it was over, so the other page is right."""
+        result = run([self.over(start=later(7))], [self.still_listed()])
+        (event,) = result.events
+        assert (event.start, event.title) == (self.START, "TBA")
+        assert (event.source_ids, event.sequence) == (["sites-stats:9"], 3)
+
     def test_a_removed_source_is_dropped(self) -> None:
         before = self.over(source_ids=["sites-gone:e1", "sites-stats:9"])
         result = run([before], [self.still_listed()])
