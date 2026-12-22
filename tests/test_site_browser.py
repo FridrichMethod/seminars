@@ -830,6 +830,14 @@ FACT_COLUMNS = """() => [...document.querySelectorAll(".facts")].map((list) => {
   return { labels: lefts("DT"), values: lefts("DD") };
 })"""
 
+# The filter controls that reach past the right edge of their panel.
+BEYOND_PANEL = """() => {
+  const edge = document.querySelector(".filters").getBoundingClientRect().right;
+  return [...document.querySelectorAll(".filters :is(input, select, button)")]
+    .filter((control) => control.getBoundingClientRect().right > edge)
+    .map((control) => control.id || control.dataset.value);
+}"""
+
 PAGES = ["index.html", "index.html?lang=zh", "status.html", "status.html?lang=zh"]
 
 # Text set wider than the fonts of this machine set it: a machine with other fonts (the
@@ -910,6 +918,25 @@ class TestLayout:
         assert talks is not None
         assert panel is not None
         assert panel["x"] >= talks["x"] + talks["width"]
+        result = current.page.evaluate(OVERFLOW)
+        assert result["scroll"] <= result["width"]
+        current.assert_clean()
+
+    @pytest.mark.parametrize("width", [650, 960])
+    def test_a_long_organizer_name_keeps_the_filters_in_their_panel(
+        self, session: Callable[..., Session], width: int
+    ) -> None:
+        # The organizer select asks for the width of its longest name. The widths are those
+        # with the least room for it: just above the phone layout, and the narrowest screen
+        # that puts the subscription panel beside the list.
+        name = "Association for the Study of Organizers with Names of Eighty Characters or Longer"
+        payload = sample("events.json")
+        payload["events"][-1]["host_org"] = name
+        current = session(viewport={"width": width, "height": 900})
+        serve_json(current, "events.json", payload)
+        current.open("index.html")
+        assert name in current.page.locator("#host option").all_text_contents()
+        assert current.page.evaluate(BEYOND_PANEL) == []
         result = current.page.evaluate(OVERFLOW)
         assert result["scroll"] <= result["width"]
         current.assert_clean()
