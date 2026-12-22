@@ -216,6 +216,13 @@ class TestAMergedEventWhileOneSourceIsDown:
         assert event.sequence == 3
 
 
+class TestASourceThatWasNotReadInFull:
+    def test_what_it_lists_is_updated_as_usual(self) -> None:
+        result = run([stored(title="TBA")], [stored(title="Knots")], healthy=frozenset())
+        (event,) = result.events
+        assert (event.title, event.sequence, result.changed) == ("Knots", 3, 1)
+
+
 class TestAMergedTalkThatIsOver:
     START = REFERENCE_NOW - timedelta(days=2)
 
