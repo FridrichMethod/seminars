@@ -42,6 +42,9 @@ the source does not name.
   does ("Talk by Jane Doe").
 * speakers: the card's speaker and affiliation; else the detail page's
   speaker line ("Name" or "Name, Affiliation"); else the TBA title.
+* A page without a readable VEVENT may be another page (a redirect to the
+  list): its title and speaker line then count only after the title of the
+  card and the speaker a TBA title names.
 * abstract: the detail page's (as HTML), else the VEVENT DESCRIPTION
   without its trailing "Link to event page: <url>" (plain text), else the
   card's teaser (HTML). An abstract matched by ``tba_abstract_patterns``
@@ -79,7 +82,7 @@ Parameters (``params``; an unknown key is an error that names it,
   so that the list and the details stay within the request budget of a
   host.
 * ``skip_title_patterns``: cards whose title matches one are no event
-  ("No SLAC Colloquium 11/23"); also checked against the detail title.
+  ("No SLAC Colloquium 11/23"); also checked against the title of the draft.
 * ``tba_title_patterns``, ``tba_abstract_patterns``: see above.
 """
 
@@ -480,17 +483,21 @@ def card_draft(
     )
     if params.native_id == "vevent_uid" and page is None:
         return None
-    title = detail.title or card.title or (facts.title if facts else None)
+    # Only a VEVENT proves that the page is the talk's: an address can answer with another page.
+    title = (detail.title if facts else None) or card.title or detail.title
+    title = title or (facts.title if facts else None)
     if any_match(params.skip_title_patterns, title):
         return None
     start, end = (facts.start, facts.end) if facts else card_times(card.date_text, reference)
     if start is None:
         return None
     tba, tba_speakers = _tba(params, title)
+    page_speakers = _line_speakers(detail.speaker)
     speakers = (
         make_speakers(card.speaker, card.affiliation)
-        or _line_speakers(detail.speaker)
+        or (page_speakers if facts else [])
         or tba_speakers
+        or page_speakers
     )
     abstract, abstract_html = _abstract(params, card, detail, facts)
     return EventDraft(

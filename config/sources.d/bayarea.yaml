@@ -182,9 +182,9 @@ sources:
       # stored events the source did not deliver are not counted as missing, and three
       # such runs in a row open a source-broken issue. A detail page that was fetched
       # but has no readable VEVENT UID (the site changed the link) does give its talk,
-      # under its URL key and with the times of the card: dropped, a talk still on the
-      # list would count as missing. The pipeline hands the stored uid on between the
-      # two keys when the speaker is known, and the adapter logs a warning.
+      # under its URL key and with the title and times of the card: dropped, a talk
+      # still on the list would count as missing. The pipeline hands the stored uid on
+      # between the two keys when the speaker is known, and the adapter logs a warning.
       #
       # Times: DTSTART and DTEND of the VEVENT. Resolve TZID=America/Los_Angeles with
       # zoneinfo and ignore the embedded VTIMEZONE: it has a STANDARD component only

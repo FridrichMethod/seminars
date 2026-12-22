@@ -263,6 +263,32 @@ class TestRecordedColloquium:
             assert stored(day, without) == first
         assert stored(5, pages) == first
 
+    @pytest.mark.parametrize("line", ["", '<div class="c-lede"><p>All of science</p></div>'])
+    def test_a_stored_talk_stays_itself_when_its_address_answers_with_another_page(
+        self, app_config: AppConfig, line: str
+    ) -> None:
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        pages = recorded_pages()
+        listing = pages[f"{SITE}/upcoming-events"]
+        other = listing.replace("</h1>", f"</h1>{line}", 1)
+        assert "Upcoming Events" in other
+        assert (other != listing) == bool(line)
+        redirected = dict(pages)
+        for name in ("how-spot-supernova-deep-underground", "talk-thomas-feurer"):
+            redirected[f"{SITE}/events/2026-10-22-{name}"] = other
+
+        def stored(day: int, served: dict[str, str]) -> list[tuple[Any, ...]]:
+            run_day(config, served, day)
+            return [
+                (event.uid, event.title, event.start, event.end, event.speakers, event.missing_runs)
+                for event in read_events_file(config.paths.events_file)
+            ]
+
+        first = stored(0, pages)
+        assert len(first) == 4
+        assert stored(1, redirected) == first
+        assert stored(2, pages) == first
+
 
 class TestColloquiumBetweenTerms:
     """The list when no colloquium is scheduled, and one the selectors no longer fit."""
@@ -724,6 +750,20 @@ class TestFields:
         assert one(list_page(card("Short")), {"/events/a-talk": page}).title == "The full title"
         page = detail_page("", vcalendar(summary="Summary"))
         assert one(list_page(card("")), {"/events/a-talk": page}).title == "Summary"
+
+    def test_the_card_wins_over_a_page_without_a_vevent(self) -> None:
+        page = detail_page("Upcoming Events", lede="Talks on all of science")
+        listing = list_page(card("The talk", speaker="Jane Doe"))
+        draft = one(listing, {"/events/a-talk": page})
+        assert (draft.title, speakers(draft)) == ("The talk", [("Jane Doe", None)])
+        draft = one(list_page(card("Talk by Jane Doe")), {"/events/a-talk": page})
+        assert (draft.title, speakers(draft)) == (TBA_TITLE, [("Jane Doe", None)])
+
+    def test_a_page_without_a_vevent_fills_what_the_card_leaves_out(self) -> None:
+        page = detail_page("The talk", lede="Jane Doe, Stanford University")
+        draft = one(list_page(card("")), {"/events/a-talk": page})
+        assert draft.title == "The talk"
+        assert speakers(draft) == [("Jane Doe", "Stanford University")]
 
     def test_the_speaker_line_of_the_detail_page(self) -> None:
         page = detail_page(calendar=vcalendar(), lede="Jane Doe, Stanford University")
