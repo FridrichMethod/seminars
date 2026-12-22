@@ -9,8 +9,11 @@ parameters) follow.
 from __future__ import annotations
 
 import base64
+import dataclasses
 import functools
+import html
 import logging
+import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -20,10 +23,15 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from factories import make_document, make_payload, make_source, make_window
-from fakes import FakeHttpClient
+from fakes import FakeClock, FakeHttpClient, FakeIssueClient
+from fakes_outputs import FakeEmitters
+from seminars.config import AppConfig
 from seminars.config.loader import load_sources
 from seminars.http import offline_client
-from seminars.models import TBA_TITLE, EventDraft, SourceConfig, TimeWindow
+from seminars.models import TBA_TITLE, EventDraft, RunReport, SourceConfig, TimeWindow
+from seminars.outputs.health import update_health
+from seminars.pipeline.run import RunOptions, run_pipeline
+from seminars.pipeline.store import read_events_file
 from seminars.sources import base
 from seminars.sources.base import ForeignHostError, ParseError
 from seminars.sources.custom import slac_drupal
@@ -35,6 +43,7 @@ from seminars.sources.custom.slac_drupal import (
     without_page_link,
 )
 from seminars.sources.generic.common import AdapterConfigError, load_params
+from test_pipeline_run import services
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -96,6 +105,38 @@ def run(
 def recorded() -> tuple[tuple[str, ...], tuple[EventDraft, ...]]:
     requests, drafts = run(configured()[COLLOQUIUM], offline_client(COLLOQUIUM))
     return tuple(requests), tuple(drafts)
+
+
+def recorded_pages() -> dict[str, str]:
+    """The pages a run of the SLAC Colloquium fetches, as recorded, by address."""
+    http = offline_client(COLLOQUIUM)
+    return {url: http.get(url).text for url in recorded()[0]}
+
+
+def calendar_path(calendar: str) -> str:
+    """The iCal link of the theme that holds ``calendar`` in a path instead of a data: URI."""
+    encoded = base64.urlsafe_b64encode(calendar.encode()).decode().rstrip("=")
+    return f"/addtocal-augment/ics/{encoded}/signature"
+
+
+def with_calendar_path(page: str) -> str:
+    """``page`` with the calendar of its data: URI in a path."""
+
+    def moved(link: re.Match[str]) -> str:
+        return f'href="{calendar_path(calendar_text(html.unescape(link[1])) or "")}"'
+
+    return re.sub(r'href="(data:text/calendar[^"]*)"', moved, page)
+
+
+def run_day(config: AppConfig, served: dict[str, str], day: int, **overrides: Any) -> RunReport:
+    """One run of the whole pipeline ``day`` days after the recording, over ``served``."""
+    return run_pipeline(
+        config,
+        services(FakeEmitters(), http_for=lambda _: FakeHttpClient(served), **overrides),
+        now=RECORDED + timedelta(days=day),
+        options=RunOptions(),
+        timer=FakeClock(),
+    )
 
 
 def by_title(drafts: Any, title: str) -> list[EventDraft]:
@@ -189,6 +230,104 @@ class TestRecordedColloquium:
             "2b677546-32fe-4ece-b4f9-18fa1af28886",
             "652094f3-b782-4e1e-bdc5-9bdc3c58b198",
         ]
+
+    def test_a_calendar_in_a_path_gives_the_same_talks(self) -> None:
+        pages = {url: with_calendar_path(page) for url, page in recorded_pages().items()}
+        assert sum("/addtocal-augment/ics/" in page for page in pages.values()) == 4
+        assert not any("data:text/calendar" in page for page in pages.values())
+        requests, drafts = run(configured()[COLLOQUIUM], FakeHttpClient(pages))
+        assert (tuple(requests), tuple(drafts)) == recorded()
+
+    def test_a_stored_talk_keeps_its_uid_while_its_vevent_is_gone(
+        self, app_config: AppConfig
+    ) -> None:
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        pages = recorded_pages()
+        without = dict(pages)
+        for name in ("how-spot-supernova-deep-underground", "talk-thomas-feurer"):
+            url = f"{SITE}/events/2026-10-22-{name}"
+            without[url] = pages[url].replace('href="data:text/calendar', 'href="/calendar')
+            assert without[url] != pages[url]
+
+        def stored(day: int, served: dict[str, str]) -> list[tuple[Any, ...]]:
+            run_day(config, served, day)
+            return [
+                (event.uid, event.start, event.end, event.sequence, event.missing_runs)
+                for event in read_events_file(config.paths.events_file)
+            ]
+
+        first = stored(0, pages)
+        assert len(first) == 4
+        # More runs than a stored event may be missing for.
+        for day in range(1, 5):
+            assert stored(day, without) == first
+        assert stored(5, pages) == first
+
+    @pytest.mark.parametrize("line", ["", '<div class="c-lede"><p>All of science</p></div>'])
+    def test_a_stored_talk_stays_itself_when_its_address_answers_with_another_page(
+        self, app_config: AppConfig, line: str
+    ) -> None:
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        pages = recorded_pages()
+        listing = pages[f"{SITE}/upcoming-events"]
+        other = listing.replace("</h1>", f"</h1>{line}", 1)
+        assert "Upcoming Events" in other
+        assert (other != listing) == bool(line)
+        redirected = dict(pages)
+        for name in ("how-spot-supernova-deep-underground", "talk-thomas-feurer"):
+            redirected[f"{SITE}/events/2026-10-22-{name}"] = other
+
+        def stored(day: int, served: dict[str, str]) -> list[tuple[Any, ...]]:
+            run_day(config, served, day)
+            return [
+                (event.uid, event.title, event.start, event.end, event.speakers, event.missing_runs)
+                for event in read_events_file(config.paths.events_file)
+            ]
+
+        first = stored(0, pages)
+        assert len(first) == 4
+        assert stored(1, redirected) == first
+        assert stored(2, pages) == first
+
+
+class TestColloquiumBetweenTerms:
+    """The list when no colloquium is scheduled, and one the selectors no longer fit."""
+
+    LIST = f"{SITE}/upcoming-events"
+
+    def issues_after(self, app_config: AppConfig, listing: str) -> tuple[RunReport, list[str]]:
+        """The last of four runs over ``listing`` after a good one, and the open issues."""
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        issues = FakeIssueClient()
+        good = recorded_pages()
+        reports = [
+            run_day(config, served, day, update_health=update_health, issues=issues)
+            for day, served in enumerate([good, *[{**good, self.LIST: listing}] * 4])
+        ]
+        return reports[-1], [issue.title for issue in issues.issues if issue.state == "open"]
+
+    def test_a_list_without_items_is_healthy(self, app_config: AppConfig) -> None:
+        listing = offline_client(THEORY).get("https://theory.slac.stanford.edu/events").text
+        assert "No items to display." in listing
+        report, issues = self.issues_after(app_config, listing)
+        assert (report.sources[0].status, report.sources[0].drafts) == ("empty", 0)
+        assert issues == []
+
+    def test_a_list_of_placeholders_is_healthy(self, app_config: AppConfig) -> None:
+        listing, count = re.subn(
+            r'(c-arrow-link"><span>)[^<]*', r"\1No SLAC Colloquium", recorded_pages()[self.LIST]
+        )
+        assert count == 5
+        report, issues = self.issues_after(app_config, listing)
+        assert (report.sources[0].status, report.sources[0].drafts) == ("empty", 0)
+        assert issues == []
+
+    def test_cards_whose_title_was_renamed_are_broken(self, app_config: AppConfig) -> None:
+        listing = recorded_pages()[self.LIST].replace("c-card__title", "c-card__heading")
+        report, issues = self.issues_after(app_config, listing)
+        assert report.sources[0].status == "failed"
+        assert "no card" in (report.sources[0].error or "")
+        assert issues == [f"Source broken: {COLLOQUIUM}"]
 
 
 class TestRecordedTheoryGroup:
@@ -525,11 +664,25 @@ class TestIdentityAndDropping:
             ),
         ],
     )
-    def test_a_card_without_a_usable_vevent_is_dropped(self, page: str) -> None:
+    def test_a_fetched_page_without_a_usable_vevent_still_gives_the_talk(
+        self, page: str, caplog: pytest.LogCaptureFixture
+    ) -> None:
         listing = list_page(card(), card("Other", "/events/other"))
         details = {"/events/a-talk": page, "/events/other": detail_page("Other", vcalendar())}
-        _, drafts = run(example_source(), site(listing, details))
-        assert [draft.title for draft in drafts] == ["Other"]
+        with caplog.at_level(logging.WARNING):
+            _, drafts = run(example_source(), site(listing, details))
+        assert [(draft.title, draft.native_id) for draft in drafts] == [
+            ("A talk", None),
+            ("Other", "uid-1"),
+        ]
+        talk = drafts[0]
+        assert talk.url == f"{EXAMPLE}/events/a-talk"
+        assert isinstance(talk.start, datetime)
+        assert talk.start.replace(tzinfo=PACIFIC) == datetime(2026, 11, 16, 16, 0, tzinfo=PACIFIC)
+        assert [record.getMessage() for record in caplog.records] == [
+            "source bayarea-example: 1 detail page(s) without a readable VEVENT UID; "
+            "their talks are known by the address of the page"
+        ]
 
     def test_without_native_id_a_card_without_vevent_still_counts(self) -> None:
         draft = one(list_page(card()), {"/events/a-talk": detail_page()}, native_id=None)
@@ -597,6 +750,20 @@ class TestFields:
         assert one(list_page(card("Short")), {"/events/a-talk": page}).title == "The full title"
         page = detail_page("", vcalendar(summary="Summary"))
         assert one(list_page(card("")), {"/events/a-talk": page}).title == "Summary"
+
+    def test_the_card_wins_over_a_page_without_a_vevent(self) -> None:
+        page = detail_page("Upcoming Events", lede="Talks on all of science")
+        listing = list_page(card("The talk", speaker="Jane Doe"))
+        draft = one(listing, {"/events/a-talk": page})
+        assert (draft.title, speakers(draft)) == ("The talk", [("Jane Doe", None)])
+        draft = one(list_page(card("Talk by Jane Doe")), {"/events/a-talk": page})
+        assert (draft.title, speakers(draft)) == (TBA_TITLE, [("Jane Doe", None)])
+
+    def test_a_page_without_a_vevent_fills_what_the_card_leaves_out(self) -> None:
+        page = detail_page("The talk", lede="Jane Doe, Stanford University")
+        draft = one(list_page(card("")), {"/events/a-talk": page})
+        assert draft.title == "The talk"
+        assert speakers(draft) == [("Jane Doe", "Stanford University")]
 
     def test_the_speaker_line_of_the_detail_page(self) -> None:
         page = detail_page(calendar=vcalendar(), lede="Jane Doe, Stanford University")
@@ -670,6 +837,10 @@ class TestFields:
             ("data:text/calendar;charset=utf8,BEGIN%3AVCALENDAR%0D%0A", "BEGIN:VCALENDAR\r\n"),
             ("DATA:TEXT/CALENDAR,A%20B", "A B"),
             ("data:text/calendar;base64," + base64.b64encode(b"BEGIN").decode(), "BEGIN"),
+            ("/addtocal-augment/ics/w7_Dvj8_Pn5-fg/signature", "\u00ff\u00fe??>~~~"),
+            ("/addtocal-augment/ics/QkVHSU4", "BEGIN"),
+            ("/addtocal-augment/ics/abcde/signature", None),
+            ("/addtocal/ics/QkVHSU4/signature", None),
             ("data:text/calendar", None),
             ("data:text/html,<p>x</p>", None),
             ("https://example.org/event.ics", None),
@@ -764,6 +935,11 @@ class TestPages:
         assert requests == [LIST]
         assert drafts == []
 
+    def test_cards_without_a_title_and_a_link_are_not_understood(self) -> None:
+        listing = list_page(card(), card("Other")).replace("c-card__title", "c-card__heading")
+        with pytest.raises(ParseError, match=r"no card on .* has a title or a link"):
+            run(example_source(), site(listing, {}))
+
     def test_a_payload_without_list_page(self) -> None:
         source = example_source()
         document = make_document(url=LIST, text=list_page(card()), label="detail")
@@ -783,6 +959,7 @@ class TestParams:
             ({"native_id": "uid"}, r"params\.native_id"),
             ({"detail": None}, "native_id vevent_uid needs detail.ical_link"),
             ({"detail": {"title": "h1"}}, "native_id vevent_uid needs detail.ical_link"),
+            ({"allow_empty": True, "list": {"card": "div"}}, r"allow_empty needs list\.empty"),
             ({"max_detail_pages": 20}, r"params\.max_detail_pages"),
             ({"tba_title_patterns": ["(?P<title>.+)"]}, "unknown named group"),
             ({"skip_title_patterns": ["("]}, r"params\.skip_title_patterns"),

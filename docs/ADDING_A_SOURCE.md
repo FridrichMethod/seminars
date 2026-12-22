@@ -244,9 +244,11 @@ This writes `tests/fixtures/<id>/manifest.json` and one body file per address.
 - Fixtures are verbatim snapshots and keep whatever characters the site sent.
 - `record` follows the `ignore_robots` of the configured source of `--source-id`, as a
   run does.
-- An offline run happens at the latest recording time of all fixtures. A new
-  recording moves it, so update `RUN_TIME` in
-  `tests/test_pipeline_offline_integration.py` and the talks that test picks.
+- `seminars run --offline` happens at the latest recording time of all fixtures, so a
+  new recording moves it. `tests/test_pipeline_offline_integration.py` runs at a fixed
+  time of its own and needs no change for a new recording.
+- A new source changes the number of sources that both READMEs state
+  (`tests/test_release_documents.py` checks it): update it there.
 
 Every option, and how the client waits for other processes that use the same host,
 is described in [tests/fixtures/README.md](../tests/fixtures/README.md).

@@ -3,8 +3,10 @@
 SLAC's own sites (the SLAC Colloquium, the Theory Group) run a Drupal theme
 that is neither Stanford template: no JSON:API, no RSS, and on the list only
 a date as text. Each detail page, though, embeds an "iCal" link whose href
-is a ``data:text/calendar`` URI with one VEVENT (UID, SUMMARY, DTSTART and
-DTEND with a TZID, DESCRIPTION).
+holds a calendar with one VEVENT (UID, SUMMARY, DTSTART and DTEND with a
+TZID, DESCRIPTION): a path of the site with the calendar in base64url and a
+signature (``/addtocal-augment/ics/<calendar>/<signature>``), or a
+``data:text/calendar`` URI. The link itself is never requested.
 
 ``fetch`` requests the list page(s) of the source (``url`` / ``urls``) and,
 when ``params.detail`` is configured, the detail page of every card that
@@ -20,7 +22,7 @@ the source does not name.
 ``parse`` turns every kept card into a draft:
 
 * times: DTSTART / DTEND of the VEVENT. Their TZID is resolved with
-  ``zoneinfo``, never with the VTIMEZONE of the URI, which has a STANDARD
+  ``zoneinfo``, never with the VTIMEZONE of the link, which has a STANDARD
   part only (-0800 all year) and would put every summer talk an hour off;
   a TZID that ``zoneinfo`` does not know gives a floating local time. A
   value without a TZID of its own (UTC) is kept as it is.
@@ -28,15 +30,21 @@ the source does not name.
   November 16, 2026", a middle dot, "4:00 p.m." an en dash "5:00 p.m. PT";
   the zone is the source's), or a date only (an all-day event).
 * ``native_id``: the VEVENT UID with ``native_id: vevent_uid``. A card
-  without one (no detail page, no iCal link, a URI that is no calendar) is
-  then dropped for this run, never emitted under another key. Without the
-  key the native id stays empty (the key is the detail URL).
+  whose detail page was not fetched is then dropped for this run, never
+  emitted under another key. A fetched page without a readable UID (no
+  iCal link, a link that holds no calendar) still gives its talk, with an
+  empty native id: a listed talk does not vanish when the site changes its
+  links, and a warning counts such pages. Without ``native_id`` the native
+  id stays empty (the key is the detail URL).
 * ``title``: of the detail page, else of the card, else the SUMMARY. A
   title matched by ``tba_title_patterns`` is "TBA"; the groups ``speaker``
   and ``affiliation`` of the pattern name the speaker when nothing else
   does ("Talk by Jane Doe").
 * speakers: the card's speaker and affiliation; else the detail page's
   speaker line ("Name" or "Name, Affiliation"); else the TBA title.
+* A page without a readable VEVENT may be another page (a redirect to the
+  list): its title and speaker line then count only after the title of the
+  card and the speaker a TBA title names.
 * abstract: the detail page's (as HTML), else the VEVENT DESCRIPTION
   without its trailing "Link to event page: <url>" (plain text), else the
   card's teaser (HTML). An abstract matched by ``tba_abstract_patterns``
@@ -48,8 +56,9 @@ the source does not name.
 
 A list page without any card is a ``ParseError``, unless ``list.empty``
 matches on it (the "No items to display." block of the theme): then it
-holds no event. A card without a start is skipped, as is a draft that
-fails validation.
+holds no event. A list page none of whose cards has a title or a link is a
+``ParseError`` too: the selectors no longer fit it. A card without a start
+is skipped, as is a draft that fails validation.
 
 Parameters (``params``; an unknown key is an error that names it,
 ``extra_hosts`` is read by the shared host check):
@@ -59,17 +68,21 @@ Parameters (``params``; an unknown key is an error that names it,
   ``affiliation``, ``abstract``, ``date_text`` and ``location`` (SVG icons
   are left out of these two). ``empty``: an element of the page that says
   the list is empty.
+* ``allow_empty`` (default false; needs ``list.empty``): with ``true``, a
+  run that finds no event is healthy
+  (``seminars.outputs.health.allows_empty``), so a series that pauses
+  between terms opens no ``source-broken`` issue.
 * ``default_location``: the place of a card that names none.
 * ``detail``: CSS selectors of a detail page. ``exclude``: blocks to
   remove first (the theme shows the cards of three OTHER events below the
-  event, with the classes of the list); ``ical_link``: the link with the
-  ``data:text/calendar`` URI; ``title``, ``speaker``, ``abstract``.
+  event, with the classes of the list); ``ical_link``: the link that holds
+  the calendar; ``title``, ``speaker``, ``abstract``.
 * ``native_id``: ``vevent_uid`` (needs ``detail.ical_link``), see above.
 * ``max_detail_pages``: most detail pages per run (1 to 19, default 10),
   so that the list and the details stay within the request budget of a
   host.
 * ``skip_title_patterns``: cards whose title matches one are no event
-  ("No SLAC Colloquium 11/23"); also checked against the detail title.
+  ("No SLAC Colloquium 11/23"); also checked against the title of the draft.
 * ``tba_title_patterns``, ``tba_abstract_patterns``: see above.
 """
 
@@ -134,6 +147,7 @@ logger = logging.getLogger(__name__)
 DATE_TIME_SEPARATOR: Final = "\u00b7"  # the middle dot between date and time on a card
 PAGE_LINK_LABEL: Final = "Link to event page:"  # how the theme ends a VEVENT DESCRIPTION
 CALENDAR_URI: Final = "data:text/calendar"
+CALENDAR_PATH: Final = "/addtocal-augment/ics/"  # then the calendar, "/" and a signature
 TBA_GROUPS: Final = frozenset({"speaker", "affiliation"})
 
 Moment = datetime | date
@@ -170,6 +184,7 @@ class SlacDrupalParams(Model):
     cards: ListSelectors = Field(alias="list")
     detail: DetailSelectors | None = None
     native_id: Literal["vevent_uid"] | None = None
+    allow_empty: bool = False
     max_detail_pages: Annotated[int, Field(ge=1, le=19)] = 10
     default_location: PlaceName | None = None
     skip_title_patterns: list[Pattern] = []
@@ -188,6 +203,12 @@ class SlacDrupalParams(Model):
     def _native_id_needs_the_ical_link(self) -> SlacDrupalParams:
         if self.native_id == "vevent_uid" and (self.detail is None or not self.detail.ical_link):
             raise ValueError("native_id vevent_uid needs detail.ical_link")
+        return self
+
+    @model_validator(mode="after")
+    def _allow_empty_needs_the_empty_marker(self) -> SlacDrupalParams:
+        if self.allow_empty and self.cards.empty is None:
+            raise ValueError("allow_empty needs list.empty (an element of the empty list)")
         return self
 
 
@@ -273,7 +294,18 @@ class Detail:
 
 
 def calendar_text(uri: str | None) -> str | None:
-    """The text of a ``data:text/calendar`` URI (percent-encoded or base64), else ``None``."""
+    """The text of the calendar that an iCal link holds, else ``None``.
+
+    The link is a ``CALENDAR_PATH`` (base64url without padding) or a
+    ``data:text/calendar`` URI (percent-encoded or base64).
+    """
+    if uri is not None and uri.startswith(CALENDAR_PATH):
+        encoded = uri.removeprefix(CALENDAR_PATH).partition("/")[0]
+        try:
+            calendar = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+        except (binascii.Error, ValueError):
+            return None
+        return calendar.decode("utf-8", "replace")
     if uri is None or not uri.strip().lower().startswith(CALENDAR_URI):
         return None
     header, separator, data = uri.strip().partition(",")
@@ -339,7 +371,7 @@ def _tzid(vevent: icalendar.Component, name: str) -> str | None:
 def _zoned(moment: DraftTime, tzid: str | None) -> DraftTime:
     """``moment`` as wall time in the zone ``tzid`` names, looked up with ``zoneinfo``.
 
-    The VTIMEZONE of the URI is never used: a TZID that ``zoneinfo`` does not
+    The VTIMEZONE of the link is never used: a TZID that ``zoneinfo`` does not
     know, or cannot look up (a name too long for a file name), leaves a
     floating wall time (in the source's timezone).
     """
@@ -449,19 +481,23 @@ def card_draft(
         if detail.vevent is not None and page is not None
         else None
     )
-    if params.native_id == "vevent_uid" and (facts is None or facts.native_id is None):
+    if params.native_id == "vevent_uid" and page is None:
         return None
-    title = detail.title or card.title or (facts.title if facts else None)
+    # Only a VEVENT proves that the page is the talk's: an address can answer with another page.
+    title = (detail.title if facts else None) or card.title or detail.title
+    title = title or (facts.title if facts else None)
     if any_match(params.skip_title_patterns, title):
         return None
     start, end = (facts.start, facts.end) if facts else card_times(card.date_text, reference)
     if start is None:
         return None
     tba, tba_speakers = _tba(params, title)
+    page_speakers = _line_speakers(detail.speaker)
     speakers = (
         make_speakers(card.speaker, card.affiliation)
-        or _line_speakers(detail.speaker)
+        or (page_speakers if facts else [])
         or tba_speakers
+        or page_speakers
     )
     abstract, abstract_html = _abstract(params, card, detail, facts)
     return EventDraft(
@@ -559,6 +595,13 @@ class SlacDrupalAdapter:
                     drafts.append(draft)
         if dropped:
             logger.info("source %s: %d card(s) gave no draft", source.id, dropped)
+        if params.native_id and (unread := sum(draft.native_id is None for draft in drafts)):
+            logger.warning(
+                "source %s: %d detail page(s) without a readable VEVENT UID; "
+                "their talks are known by the address of the page",
+                source.id,
+                unread,
+            )
         return drafts
 
     @staticmethod
@@ -572,5 +615,10 @@ class SlacDrupalAdapter:
             raise ParseError(
                 f"source {source.id}: list.card {params.cards.card!r} matches nothing on "
                 f"{ascii_printable(document.url)}"
+            )
+        if cards and not any(card.title or card.link for card in cards):
+            raise ParseError(
+                f"source {source.id}: no card on {ascii_printable(document.url)} has a title "
+                "or a link"
             )
         return cards
