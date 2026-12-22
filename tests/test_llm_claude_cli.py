@@ -323,13 +323,24 @@ class TestResults:
         with pytest.raises(LLMInvalidOutputError, match="no result"):
             ask(provider(FakeRunner(CliResult(0, stdout, ""))))
 
-    @pytest.mark.parametrize("subtype", ["error_max_budget_usd", "error_max_turns"])
+    @pytest.mark.parametrize(
+        "subtype",
+        ["error_max_budget_usd", "error_max_turns", "error_max_structured_output_retries"],
+    )
     def test_a_run_that_hit_a_limit_is_invalid_output_not_a_provider_failure(
         self, subtype: str
     ) -> None:
         reply = success(subtype=subtype, is_error=True, result="")
         with pytest.raises(LLMInvalidOutputError, match="limit"):
             ask(provider(FakeRunner(reply)))
+
+    def test_a_refusal_is_invalid_output_not_a_provider_failure(self) -> None:
+        # The words are those of a model that may not be used; the stop reason decides.
+        text = "The model is not available for this request."
+        runner = FakeRunner(failed(text, stop_reason="refusal"))
+        with pytest.raises(LLMInvalidOutputError, match="declined"):
+            ask(provider(runner))
+        assert len(runner.calls) == 1
 
 
 class TestFailures:

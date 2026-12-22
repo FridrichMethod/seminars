@@ -155,7 +155,9 @@ ANSWER_TOOL: Final = "StructuredOutput"
 _MUST_BE_EMPTY: Final = ("mcp_servers", "slash_commands", "skills")
 """Lists of the start event, next to ``tools``, that the flags have to leave empty."""
 
-_LIMIT_SUBTYPES: Final = frozenset({"error_max_budget_usd", "error_max_turns"})
+_LIMIT_SUBTYPES: Final = frozenset(
+    {"error_max_budget_usd", "error_max_turns", "error_max_structured_output_retries"}
+)
 
 
 class _ModelUnavailableError(Exception):
@@ -429,8 +431,11 @@ class ClaudeCliProvider(ProviderBase):
         if document.get("is_error") or document.get("subtype") != "success":
             if document.get("subtype") in _LIMIT_SUBTYPES:
                 raise LLMInvalidOutputError(
-                    "the request hit the budget or turn limit of the CLI", provider=self.name
+                    "the request hit the budget, turn or retry limit of the CLI",
+                    provider=self.name,
                 )
+            if document.get("stop_reason") == "refusal":
+                raise LLMInvalidOutputError("the model declined the request", provider=self.name)
             text = f"{document.get('result', '')}\n{result.stderr}"
             if model is not None and is_model_problem(text):
                 raise _ModelUnavailableError
