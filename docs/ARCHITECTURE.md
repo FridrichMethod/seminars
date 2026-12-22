@@ -174,8 +174,8 @@ registry of meetings kept by hand beside them:
 The extraction method is chosen in this order: a structured API, a feed, JSON-LD in the
 page, an HTML list read with CSS selectors, and only then the LLM page extractor. The two
 templates of Stanford Sites differ: one offers Drupal JSON:API (`/jsonapi/node/hs_event`),
-the other an RSS feed that serves as the index, with the other fields from the list page
-or the detail pages.
+the other no API. There the list page is the index, an RSS feed of the next 10 events adds
+their native ids, and the detail pages add fields that the list lacks.
 
 An adapter has two steps: `fetch` does all the I/O through the `HttpClient` it is given,
 and `parse` is a pure function of what was fetched. The generic adapters (`localist`,

@@ -513,7 +513,7 @@ sources:
           the passcode itself into the body.
         - The status vocabulary of this site has the terms live, canceled and Published.
 
-  # --- template B: Stanford Sites standard template, RSS index plus list page --------
+  # --- template B: Stanford Sites standard template, list page plus RSS feed ---------
 
   - <<: *site
     id: sites-bioengineering

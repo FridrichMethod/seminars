@@ -145,7 +145,8 @@ fixture 的参考时间。每个阶段都拿到这个时间，没有一个阶段
 
 抽取方法按这个顺序选：结构化 API、feed、页面里的 JSON-LD、用 CSS 选择器读的 HTML 列表，最后才是
 LLM 页面抽取器。Stanford Sites 的两种模板不一样：一种提供 Drupal JSON:API（`/jsonapi/node/hs_event`），
-另一种提供一个当作索引用的 RSS feed，其余字段来自列表页或详情页。
+另一种没有 API：列表页是索引，一个只列出最近 10 个活动的 RSS feed 补上它们在数据源里的编号，
+详情页补上列表页没有的字段。
 
 一个 adapter 分两步：`fetch` 通过给它的 `HttpClient` 完成全部 I/O，`parse` 是抓取结果的纯函数。
 通用 adapter（`localist`、`drupal_jsonapi`、`ics`、`rss`、`jsonld`、`html_list`、`llm_page`）
