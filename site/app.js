@@ -117,12 +117,13 @@ const FAILED = Object.freeze({ kind: "failed" });
 
 // The page state; every change replaces the object. Until the talks are there, the
 // filters are those of the address, kept as they are (a bookmarked or shared link), and
-// a change made in the meantime is added to them; once the talks arrive, the filters are
-// checked against what exists. The selection (uids in the order they were ticked) lives
-// here only: neither the address nor the storage of the browser holds it, so a reload
-// starts empty; a talk that has ended leaves it when the list is drawn again. ``listed``
-// holds the uids of the talks the list shows; ``barPassed`` whether the selection bar is
-// scrolled past, wholly above the screen.
+// a change made in the meantime is added to them; once the talks arrive, the fields and
+// institutions are checked against what exists, and the organizer is kept (``known`` of
+// the model). The selection (uids in the order they were ticked) lives here only: neither
+// the address nor the storage of the browser holds it, so a reload starts empty; a talk
+// that has ended leaves it when the list is drawn again. ``listed`` holds the uids of the
+// talks the list shows; ``barPassed`` whether the selection bar is scrolled past, wholly
+// above the screen.
 let view = Object.freeze({
   model: null,
   failed: false,
@@ -157,6 +158,9 @@ function prepareModel(payload, now) {
       institutions: children("site.institutions.").filter((id) => institutions.has(id)),
       hosts: hosts.sort((a, b) => a.localeCompare(b)),
     }),
+    // What the filters of an address are checked against. Any organizer is kept: one whose
+    // talks are over cannot be told from one that never was.
+    known: Object.freeze({ fields, institutions: children("site.institutions."), hosts: null }),
   });
 }
 
@@ -212,9 +216,23 @@ function choicesWhileLoading(filters) {
   return { fields: [], institutions: [], hosts: filters.host === "" ? [] : [filters.host] };
 }
 
+/**
+ * What the controls offer once the talks are there: the choices with upcoming talks, and
+ * the institutions and the organizer of the filters, so that each can be seen and undone.
+ */
+function offered({ choices, known }, { institutions, host }) {
+  return {
+    ...choices,
+    institutions: known.institutions.filter(
+      (id) => choices.institutions.includes(id) || institutions.includes(id),
+    ),
+    hosts: host === "" || choices.hosts.includes(host) ? choices.hosts : [host, ...choices.hosts],
+  };
+}
+
 function buildControls() {
   const { model, filters } = view;
-  const choices = model?.choices ?? choicesWhileLoading(filters);
+  const choices = model === null ? choicesWhileLoading(filters) : offered(model, filters);
   replaceChildren(
     ui.fields,
     choices.fields.map((id) =>
@@ -306,9 +324,16 @@ function followHistory() {
     replaceQuery(lang);
   }
   const address = filtersFromQuery(search, ANY_CHOICES);
-  const filters = view.model === null ? address : withinChoices(address, view.model.choices);
+  const filters = view.model === null ? address : withinChoices(address, view.model.known);
   if (queryFromFilters(filters, "").toString() !== queryFromFilters(view.filters, "").toString()) {
     setFilters(filters);
+    // The controls may lack a value that only this entry holds (a language switch builds
+    // them anew). Otherwise they stay, and the focus with them.
+    const pressed = ui.institutions.querySelectorAll('[aria-pressed="true"]').length;
+    if (ui.host.value !== filters.host || pressed !== filters.institutions.length) {
+      buildControls();
+      syncControls();
+    }
   }
 }
 
@@ -999,7 +1024,7 @@ async function main() {
       ...view,
       model,
       failed: false,
-      filters: withinChoices(view.filters, model.choices),
+      filters: withinChoices(view.filters, model.known),
     });
   } catch (error) {
     reportError(error);
