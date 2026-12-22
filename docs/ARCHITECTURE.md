@@ -249,7 +249,9 @@ detail page, and two listings of one source that name different speakers are nev
 talk. A merged event keeps the uid seen first, the best title (not "TBA", not the bare
 name of the series), the longest abstract, all speakers and keys, and the details of the
 host's own listing over those of an aggregator (the campus calendar,
-researchseminars.org). A merged event with a meeting among its listings is a meeting: it
+researchseminars.org). When the host's listing links only a page that a source is fetched
+from, the address comes from another listing that has a better one. A merged event with a
+meeting among its listings is a meeting: it
 takes the type of that meeting and, when the leading listing is no meeting, its times; an
 all-day listing with more days gives its days, so a meeting keeps them against a
 calendar's listing of its first day. Its title comes from a listing that covers as many

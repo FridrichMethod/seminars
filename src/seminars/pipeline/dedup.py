@@ -133,7 +133,9 @@ becomes one event:
   the one whose source key sorts first leads; that is the order the title
   rule falls back on too. The uid plays no part in it, since the next run
   hands every listing of the talk the merged uid, and the merged event
-  must stay what it was;
+  must stay what it was. An address that a source is fetched from gives
+  way to the first one in that order that is none: a calendar without a
+  page per talk links itself, and another listing links the talk;
 * a group with a meeting is a meeting. Its type is that of the first
   meeting in the order above, and when the lead is no meeting, the times
   are that meeting's as well: a calendar gives the hours of a symposium,
@@ -716,7 +718,9 @@ def _timing(events: Sequence[Event]) -> Event:
     return max(longer, key=_days) if longer else timing
 
 
-def _merge(group: Sequence[Candidate], aggregators: Collection[str]) -> Candidate:
+def _merge(
+    group: Sequence[Candidate], aggregators: Collection[str], listing_urls: Collection[str]
+) -> Candidate:
     """One candidate for a group; a group of one comes back in canonical form."""
 
     def rank(candidate: Candidate) -> tuple[bool, tuple[str, ...], str, str]:
@@ -730,6 +734,7 @@ def _merge(group: Sequence[Candidate], aggregators: Collection[str]) -> Candidat
     members = sorted(group, key=rank)
     events = [member.event for member in members]
     lead = events[0]
+    paged = next((e for e in events if canonical_url(str(e.url)) not in listing_urls), lead)
     timing = _timing(events)
     meeting = next((event for event in events if event.is_meeting), lead)
     abstracts = [event.abstract for event in events if event.abstract]
@@ -760,6 +765,7 @@ def _merge(group: Sequence[Candidate], aggregators: Collection[str]) -> Candidat
         location=_first([event.location for event in events]),
         is_online=any(event.is_online for event in events),
         stream_url=_first([event.stream_url for event in events]),
+        url=paged.url,
         abstract=min(abstracts, key=lambda text: (-len(text), text), default=None),
         source_urls=[url for event in events for url in event.source_urls],
         source_ids=[key for event in events for key in event.source_ids],
@@ -1046,7 +1052,7 @@ def dedupe(
     final = {candidate.event.uid: candidate.event.uid for candidate in current}
     while True:
         groups = _group(current, settings, listing_urls)
-        merged = [_merge(group, aggregators) for group in groups]
+        merged = [_merge(group, aggregators, listing_urls) for group in groups]
         step = {
             member.event.uid: result.event.uid
             for group, result in zip(groups, merged, strict=True)
