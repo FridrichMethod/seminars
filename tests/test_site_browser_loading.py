@@ -3,8 +3,9 @@
 A bookmarked or shared link holds filters in its address. Until the talks arrive the
 address is the state of the page: the controls show its filters, and a change made in
 the meantime (typing, a select, the picks box) is added to them instead of replacing
-them, also before the messages are in. Once the talks are there the filters are
-checked against what exists.
+them, also before the messages are in. Once the talks are there the fields and the
+institutions are checked against what exists; the organizer is kept, since one whose
+talks are over cannot be told from one that never was.
 
 The file is held back by a route of the test and released when the test says so; the
 page clock is paused as in test_site_browser_search.py. The server, the browser and the
@@ -167,9 +168,13 @@ class TestWhileTheTalksLoad:
         state.arrive()
         assert state.pressed("#field-chips") == ["cs"]
         assert state.pressed("#institution-chips") == []
-        assert page.locator("#host").input_value() == ""
+        # Any organizer is kept: one whose talks are over is not in the file either.
+        assert page.locator("#host").input_value() == "Nobody"
         assert state.current.shown() == []
         page.locator("#picks").uncheck()
+        assert state.current.query() == {"field": ["cs"], "host": ["Nobody"]}
+        assert state.current.shown() == []
+        page.locator("#host").select_option("")
         assert state.current.query() == {"field": ["cs"]}
         assert state.current.shown() == ["sample-xss", "sample-online", "sample-defense"]
         page.locator("#clear").click()
@@ -193,3 +198,29 @@ class TestWhileTheTalksLoad:
         assert state.current.shown() == ["sample-pick"]
         assert state.current.query() == {"field": ["ai-ml"], "q": ["protein"], "picks": ["1"]}
         state.current.assert_clean()
+
+    @pytest.mark.parametrize("held_back", ["locales/en.json", "events.json"])
+    def test_back_before_the_page_is_ready_shows_what_can_be_named(
+        self, session: Callable[..., Session], held_back: str
+    ) -> None:
+        # Without the messages the selects stay empty; with them the organizer is shown.
+        translated = held_back == "events.json"
+        current = session().open("index.html?inst=slac&host=SLAC")
+        page = current.page
+        page.locator("#subscribe-link").click()  # adds an entry to the history
+        page.locator("#clear").click()
+        state = Loading(current=current, held=[])
+        page.route(f"**/{held_back}", lambda request_route: state.held.append(request_route))
+        with page.expect_request(f"**/{held_back}"):
+            page.reload()
+        if translated:
+            page.wait_for_function(TRANSLATED)
+        page.go_back()
+        assert current.query() == {"inst": ["slac"], "host": ["SLAC"]}
+        assert (page.locator("#kind option").count() > 0) is translated
+        assert page.locator("#host").input_value() == ("SLAC" if translated else "")
+        state.arrive()
+        assert page.locator("#host").input_value() == "SLAC"
+        assert state.pressed("#institution-chips") == ["slac"]
+        assert current.shown() == ["sample-all-day", "sample-tentative-physics"]
+        current.assert_clean()
