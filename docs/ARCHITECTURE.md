@@ -271,7 +271,9 @@ disabled or removed source leaves at once; one that has started or is cancelled 
 is; one whose sources were all read in full counts a missing run, and it is removed once it
 has missed 3 such runs without coming back. A source that failed, came back empty or was not read in full says nothing
 about its events, so a broken site never deletes talks. When one source of a merged event
-fails, the stored event stands in for its missing listing. A meeting merged from its whole
+fails, the stored event stands in for its missing listing. It does so too once the talk has
+started and one of its sources, read in full, no longer lists it: pages drop talks once
+they are over. A meeting merged from its whole
 days and the hours of some of them keeps its stored times while either source fails, and
 its days, type and title for as long as the runs deliver only hours within fewer of its
 days: a new title of that listing, or hours moved within the days, are not followed, and

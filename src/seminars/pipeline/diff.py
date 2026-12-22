@@ -39,7 +39,11 @@ The stored events and the events of the run are compared by uid:
   or the whole days of a meeting stored with its hours, and adds no day
   to it (``seminars.pipeline.dedup.within_meeting_days``): it is the
   meeting as one of its sources lists it. When the source is back, its
-  listing and the others make the event again;
+  listing and the others make the event again. The same holds for a talk
+  that has started, both by its stored start and by that of the run, when
+  a source that was read in full no longer lists it: pages drop talks once
+  they are over. A listing that the run delivered as another event is not
+  missing;
 * a stored event that the run did not deliver is handled by what is known
   about it:
 
@@ -211,10 +215,11 @@ def _asserted(stored: Event, fresh: Event) -> dict[str, Any]:
     return changes
 
 
-def _stand_in(stored: Event, fresh: Event, silent: set[str], now: datetime) -> tuple[Event, bool]:
+def _stand_in(
+    stored: Event, fresh: Event, missing: Sequence[str], now: datetime
+) -> tuple[Event, bool]:
     """The stored event in place of a partial listing (see the module docstring)."""
-    kept = [key for key in stored.source_ids if _source_of(key) in silent]
-    keys = sorted({*fresh.source_ids, *kept})
+    keys = sorted({*fresh.source_ids, *missing})
     changes = _asserted(stored, fresh)
     event = stored.evolve(source_ids=keys, missing_runs=0, **changes)
     if not changes:
@@ -223,19 +228,27 @@ def _stand_in(stored: Event, fresh: Event, silent: set[str], now: datetime) -> t
 
 
 def _delivered(
-    stored: Event | None, fresh: Event, now: datetime, sources: _Sources
+    stored: Event | None, fresh: Event, now: datetime, sources: _Sources, listed: Collection[str]
 ) -> tuple[Event, bool]:
-    """The event of the run as it is stored after the run; True when it changed."""
+    """The event of the run as it is stored after the run; True when it changed.
+
+    ``listed`` are the source keys of every event of the run.
+    """
     if stored is None:
         return fresh.evolve(first_seen=now, last_changed=now, sequence=0, missing_runs=0), False
     present = {_source_of(key) for key in fresh.source_ids}
-    silent = {
-        _source_of(key)
+    started = stored.start < now and fresh.start < now
+    missing = [
+        key
         for key in stored.source_ids
-        if _source_of(key) not in present and sources.silent(_source_of(key))
-    }
-    if silent:
-        return _stand_in(stored, fresh, silent, now)
+        if _source_of(key) not in present
+        and (
+            sources.silent(_source_of(key))
+            or (started and key not in listed and not sources.retired(key))
+        )
+    ]
+    if missing:
+        return _stand_in(stored, fresh, missing, now)
     return _bookkept(stored, fresh, now)
 
 
@@ -266,8 +279,9 @@ def reconcile(
         frozenset(healthy_sources), None if enabled_sources is None else frozenset(enabled_sources)
     )
     stored_by_uid = {event.uid: event for event in previous}
+    listed = {key for event in fresh for key in event.source_ids}
     delivered = [
-        _delivered(stored_by_uid.get(event.uid), event, moment, sources) for event in fresh
+        _delivered(stored_by_uid.get(event.uid), event, moment, sources, listed) for event in fresh
     ]
     fresh_uids = {event.uid for event in fresh}
     kept = [event for event, _ in delivered]
