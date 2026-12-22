@@ -2,9 +2,10 @@
 
 Nothing is faked here: the configured sources, the real adapters, normalization,
 classification and the output writers run over tests/fixtures, as
-``seminars run --offline --no-llm`` does. The run happens at the latest recording
-time of all fixtures, ``RUN_TIME``, so the talks of the afternoon of 11 November have
-already taken place.
+``seminars run --offline --no-llm`` does. Only its time is fixed: at ``RUN_TIME`` the
+talks of the afternoon of 11 November have already taken place, and those the tests
+pick below are still to come. The command itself takes the latest recording time of
+all fixtures, which moves with every new recording.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from seminars.models import FIELD_IDS, Event, read_events
 from seminars.pipeline.meetings import has_not_ended_before
 
 RUN_TIME = datetime(2026, 11, 18, 9, 58, 33, tzinfo=UTC)
-"""The latest recording time of the fixtures: the "now" of an offline run."""
+"""The "now" of the run, whatever is recorded later: the talks below are picked for it."""
 
 PAST_AFTERNOON = {
     "Physical Chemistry Seminar: Professor Connor Coley, MIT": "sites-chemistry",
@@ -52,6 +53,7 @@ def run_offline(root: Path) -> str:
         for name in ("LLM_PROVIDERS", "GITHUB_ACTIONS", "GITHUB_REPOSITORY"):
             patch.delenv(name, raising=False)
         patch.setenv("SEMINARS_HTTP_CACHE_DIR", str(root.parent / "http-cache"))
+        patch.setattr("seminars.pipeline.clock.reference_time", lambda _: RUN_TIME)
         patch.chdir(root)
         result = CliRunner().invoke(cli.app, ["run", "--offline", "--no-llm"])
     assert result.exit_code == 0, result.output
@@ -79,8 +81,10 @@ def stored(root: Path) -> list[Event]:
     return read_events(root / "data" / "events.json")
 
 
-def test_the_run_time_is_the_latest_recording() -> None:
-    assert reference_time(REPO_ROOT / "tests" / "fixtures") == RUN_TIME
+def test_the_run_time_is_not_after_the_latest_recording() -> None:
+    latest = reference_time(REPO_ROOT / "tests" / "fixtures")
+    assert latest is not None
+    assert latest >= RUN_TIME
 
 
 def test_the_run_happens_at_that_time_and_no_source_fails(offline_run: tuple[str, Path]) -> None:
