@@ -306,7 +306,10 @@ a row (pages it could not fetch, a listing far smaller than usual) gets a
 `source-broken` issue, which is closed once the source is read in full again. A
 listing far smaller than usual counts as incomplete for up to 28 runs; after that
 its smaller size is taken as the usual one, the stored talks it no longer lists
-count as missing, and the issue is closed with a comment that says so.
+count as missing, and the issue is closed with a comment that says so. For a source
+that lists only upcoming talks and has none between two terms, set
+`params.allow_empty: true`: a page that works and lists nothing is then healthy, so set
+it on that source alone, never in a block that several sources share.
 
 ## 6. The charset rule
 

@@ -18,8 +18,8 @@
 # selector in it was checked on the recordings of all four sources (KIPAC 3 pages of
 # 20 cards, PULSE 3, GLAM 8, Q-FARM 20 cards). How a card maps to a draft (location,
 # else the address with its lines joined by ", "; date-only times for all-day events;
-# links with external_link_class) is as described under that block. What differs from
-# it, for all four sources:
+# links with external_link_class) is as described under that block. The same as there,
+# with what is known of these four sources:
 #
 # - The list page is the primary record (list_page.primary). These lists run months
 #   ahead (KIPAC to May 2027, Q-FARM to June 2027), while the feed holds only the next
@@ -28,17 +28,25 @@
 #   not the feed has an item for it; a feed item without a card is dropped (Q-FARM
 #   lists a stray copy of one talk). A card and a feed item still join on title and
 #   start, but the feed adds nothing that the card lacks.
-# - Identity: feed.native_id is "none", so the key of an event is the source plus its
-#   detail URL (site root plus the href of the card), the one key that every card has.
-#   With the feed guid as native id only the next 10 items would have one, and every
-#   later event would change its key on the day it enters the feed. The URL key has a
-#   risk of its own: the URL alias follows the title ("/events/cmp-seminar/coming-
-#   soon-4"), so a site that renews the alias when a TBA title is filled in changes
-#   the key; start time and speaker stay the same then.
 # - Paging (list_page.pager, max_list_pages per source): fetch the list, then the page
 #   that the "Load More Events" link names (?page=1, ?page=2, ...), and stop at the
 #   first page that has no such link, has no card, or whose last card starts at or
-#   after the window end, or after max_list_pages pages.
+#   after the window end. A list that needs more than max_list_pages pages fails the
+#   source, so the number is one that no list reaches in normal operation.
+#
+# What differs from that block, for all four sources:
+#
+# - Identity: feed.native_id is "none", so the key of an event is the source plus its
+#   detail URL (site root plus the href of the card), the one key that every card has.
+#   With the feed guid as native id only the next 10 items would have one, and every
+#   later event would change its key on the day it enters the feed. The stanford-sites
+#   block keeps the guid, because the stored events of its sources have it as their
+#   key; the uid is handed on when an event enters or leaves the feed. The URL key has
+#   a risk of its own: the URL alias follows the title ("/events/cmp-seminar/coming-
+#   soon-4"), so a site that renews the alias when a TBA title is filled in changes
+#   the key; start time and speaker stay the same then.
+# - The pager selector is not limited to the block of upcoming events: no recorded page
+#   of these sites has another pager.
 # - detail_page.fetch is "never": no detail page of these sites was recorded, and a
 #   card has everything but the abstract.
 # - Per source: event_type_names, card_fields (which part of a card holds which field;
@@ -456,8 +464,9 @@ sources:
     params:
       <<: *su-event-params
       # 3 pages cover the window of 2026-11-11: page 0 ends on 2026-12-11, page 1 on
-      # 2027-02-25, page 2 runs to 2027-05-13, past the window end (2027-03-12).
-      max_list_pages: 3
+      # 2027-02-25, page 2 runs to 2027-05-13, past the window end (2027-03-12). The
+      # limit leaves room for a fuller calendar.
+      max_list_pages: 5
       series_from: type
       event_type_names:
         Astrophysics Colloquium: colloquium
@@ -523,6 +532,7 @@ sources:
     series: Photon Science Seminar
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       max_list_pages: 2
       series_from: type
       event_type_names: {Photon Science Seminars: seminar}
@@ -712,6 +722,7 @@ sources:
     default_fields: [physics]
     default_event_type: seminar
     params:
+      allow_empty: true  # no event in the window between two terms
       # The request scheme, field list and mapping of the template A sources in
       # config/sources.d/stanford-sites.yaml ("x-hs-jsonapi-params"), repeated here
       # because YAML anchors do not reach across files. One addition: the speaker's

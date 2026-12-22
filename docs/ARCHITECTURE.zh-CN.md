@@ -145,7 +145,8 @@ fixture 的参考时间。每个阶段都拿到这个时间，没有一个阶段
 
 抽取方法按这个顺序选：结构化 API、feed、页面里的 JSON-LD、用 CSS 选择器读的 HTML 列表，最后才是
 LLM 页面抽取器。Stanford Sites 的两种模板不一样：一种提供 Drupal JSON:API（`/jsonapi/node/hs_event`），
-另一种提供一个当作索引用的 RSS feed，其余字段来自列表页或详情页。
+另一种没有 API：列表页是索引，一个只列出最近 10 个活动的 RSS feed 补上它们在数据源里的编号，
+详情页补上列表页没有的字段。
 
 一个 adapter 分两步：`fetch` 通过给它的 `HttpClient` 完成全部 I/O，`parse` 是抓取结果的纯函数。
 通用 adapter（`localist`、`drupal_jsonapi`、`ics`、`rss`、`jsonld`、`html_list`、`llm_page`）
@@ -181,8 +182,9 @@ source key，取自数据源能提供的最好的标识：
 得到一个只由 key 本身推出的 uid。报告没变而 key 变了的时候（改期或讲者名字换了写法之后的日期 key、
 改名的页面），已存储的 uid 交接给新的 key，所以 uid 不变。一个页面地址里没有年份的条目变成会议或者
 不再是会议、它的 key 因此在这个页面和它的日期之间换过去或换回来时也是这样（比如一个按日期列出的
-一天的 workshop 有了具体时刻）：同一个数据源、同一个本地日期、相似的标题会把 uid 交接下去。feed 里的
-UID 是 `<uid>@seminars.fridrichmethod.github.io`。
+一天的 workshop 有了具体时刻）：同一个数据源、同一个本地日期、相似的标题会把 uid 交接下去。网站的 feed 只列出
+列表里最近的 10 个报告，所以一个报告会得到或失去数据源的编号；这时同一个数据源、同一个页面、同一个
+开始时间、相似的标题也会把 uid 交接下去。feed 里的 UID 是 `<uid>@seminars.fridrichmethod.github.io`。
 
 两个条目算同一个报告（`pipeline/dedup.py`），条件是它们有相同的 uid 或 key；或者开始时间相差不超过
 15 分钟，并且标题相似（token set ratio 至少 85）、有共同的讲者、一方的标题写出了另一方的讲者，或者

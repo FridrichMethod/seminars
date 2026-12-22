@@ -174,8 +174,8 @@ registry of meetings kept by hand beside them:
 The extraction method is chosen in this order: a structured API, a feed, JSON-LD in the
 page, an HTML list read with CSS selectors, and only then the LLM page extractor. The two
 templates of Stanford Sites differ: one offers Drupal JSON:API (`/jsonapi/node/hs_event`),
-the other an RSS feed that serves as the index, with the other fields from the list page
-or the detail pages.
+the other no API. There the list page is the index, an RSS feed of the next 10 events adds
+their native ids, and the detail pages add fields that the list lacks.
 
 An adapter has two steps: `fetch` does all the I/O through the `HttpClient` it is given,
 and `parse` is a pure function of what was fetched. The generic adapters (`localist`,
@@ -222,7 +222,9 @@ talk stays (a day key after a move or a new speaker spelling, a renamed page), t
 uid is handed on to the new key, so the uid stays. The same holds when a listing whose page
 names no year becomes or stops being a meeting and its key moves between that page and its
 day, as for a one-day workshop listed by its date that gets its hours: the same source, the
-same local day and similar titles hand the uid on. In the feeds the UID is
+same local day and similar titles hand the uid on. It also holds for a talk that gains or
+loses its native id because the feed of its site names only the next 10 talks of the list:
+the same source, page and start and similar titles hand the uid on. In the feeds the UID is
 `<uid>@seminars.fridrichmethod.github.io`.
 
 Two listings are one talk (`pipeline/dedup.py`) when they share a uid or a key, or when

@@ -17,8 +17,9 @@ from factories import make_window
 from fakes import FakeHttpClient
 from seminars.config import load_settings, load_sources
 from seminars.http import offline_client
-from seminars.models import TBA_TITLE, EventDraft, FetchedDocument, SourceConfig
+from seminars.models import TBA_TITLE, Candidate, EventDraft, FetchedDocument, SourceConfig
 from seminars.pipeline.collect import SOURCE_FETCH_LIMIT_SECONDS
+from seminars.pipeline.dedup import adopt_stored_uids
 from seminars.pipeline.normalize import NormalizeContext, Normalized, normalize_drafts
 from seminars.sources.base import get_adapter
 from seminars.sources.generic import rss
@@ -213,13 +214,14 @@ class TestAimiMeetingHorizon:
         assert len(drafts) == 7
 
     def test_the_fetch_stays_within_the_budgets_at_the_crawl_delay_of_the_site(self) -> None:
-        # The feed, the list and at most max_pages detail pages, 30 s apart: well under the
-        # time one source may take.
+        # The feed, at most max_list_pages list pages and max_pages detail pages, 30 s
+        # apart: well under the time one source may take.
         source = SOURCES["sites-aimi"]
         assert source.research is not None
         delay = source.research.crawl_delay
         assert delay == 30
-        most = 2 + source.params["detail_page"]["max_pages"]
+        params = source.params
+        most = 1 + params["max_list_pages"] + params["detail_page"]["max_pages"]
         assert most <= SETTINGS.http.max_requests_per_host
         assert most * delay < SOURCE_FETCH_LIMIT_SECONDS / 3
 
@@ -247,7 +249,9 @@ class TestAimiMeetingHorizon:
 
 
 class TestMse:
-    """MSE Colloquium: the speaker is the title; the detail page adds nothing."""
+    """MSE Colloquium: the title names the speaker until the talk title is out."""
+
+    LECTURE = "William D. Nix Lecture 2027"
 
     def test_the_feed_and_the_list_only(self) -> None:
         requests, drafts = run("sites-mse")
@@ -282,10 +286,40 @@ class TestMse:
     def test_the_distinguished_lecture_in_summer_time(self) -> None:
         _, drafts = run("sites-mse")
         talk = on(drafts, datetime(2027, 4, 2, 8, 30, tzinfo=PDT))
-        assert talk.title == "William D. Nix Lecture 2027"
+        assert talk.title == self.LECTURE
         assert talk.event_type_hint == "lecture"
         assert talk.abstract == "Distinguished Speaker Subra Suresh"
         assert talk.series is None
+
+    def test_a_talk_beyond_the_feed_is_read_from_the_list_and_keeps_its_uid(self) -> None:
+        # The feed holds the next 10 events only, so the last one of the list leaves it
+        # when a nearer event is announced, and is back in it when that one is over.
+        source = SOURCES["sites-mse"]
+        now = datetime(2026, 12, 21, tzinfo=UTC)
+        context = NormalizeContext(settings=SETTINGS, now=now, window=SETTINGS.window_at(now))
+        feed = fixture_text("sites-mse", "events-all-rss.xml")
+        last = feed[feed.rindex("<item>") : feed.rindex("</item>") + len("</item>")]
+        assert self.LECTURE in last
+
+        def read(text: str) -> list[Candidate]:
+            http = FakeHttpClient()
+            http.add(f"{MSE}/events/all/rss", text, content_type="application/rss+xml")
+            http.add(f"{MSE}/events", fixture_text("sites-mse", "events.html"))
+            adapter = get_adapter(source.adapter)
+            drafts = adapter.parse(adapter.fetch(http, source, window=context.window), source)
+            assert len(drafts) == 4
+            return list(normalize_drafts(drafts, source, context).candidates)
+
+        in_feed, pushed_out = read(feed), read(feed.replace(last, ""))
+        assert [c.event.title for c in in_feed] == ["MSE Colloquium: Max Saccone", self.LECTURE]
+        assert [c.event.title for c in pushed_out] == [c.event.title for c in in_feed]
+        assert pushed_out[1].event.source_ids == [
+            f"sites-mse:url:{MSE}/events/lecture-reading/william-d-nix-lecture-2027"
+        ]
+        for before, after in ((in_feed, pushed_out), (pushed_out, in_feed)):
+            stored = [candidate.event for candidate in before]
+            adopted = adopt_stored_uids(after, stored, settings=SETTINGS.dedup)
+            assert [c.event.uid for c in adopted] == [event.uid for event in stored]
 
     def test_a_colloquium_whose_speaker_is_not_known_yet_has_no_title_and_nobody(self) -> None:
         source = SOURCES["sites-mse"]
@@ -304,6 +338,35 @@ class TestMse:
         assert talk.title == TBA_TITLE
         assert talk.series == "MSE Colloquium"
         assert talk.speakers == []
+
+    def test_a_colloquium_whose_talk_title_is_announced_keeps_its_speaker(self) -> None:
+        # The talk title takes the place of "MSE Colloquium: <speaker>" shortly before the
+        # talk; the speaker and the affiliation move to the lines below it.
+        source = SOURCES["sites-mse"]
+        name = "MSE Colloquium: Robert Hovden</a>"
+        title = "Melting of Charge Density Waves</a>"
+        below = (
+            '</h3><div class="event-list-item__subheadline">Robert Hovden</div>'
+            '<div class="event-list_item__dek">Associate Professor - University of Michigan</div>'
+        )
+        feed = fixture_text("sites-mse", "events-all-rss.xml")
+        page = fixture_text("sites-mse", "events.html")
+        assert (feed.count(name), page.count(f"{name}</h3>")) == (1, 1)
+        http = FakeHttpClient()
+        http.add(
+            f"{MSE}/events/all/rss",
+            feed.replace(name, title),
+            content_type="application/rss+xml",
+        )
+        http.add(f"{MSE}/events", page.replace(f"{name}</h3>", title + below))
+        adapter = get_adapter(source.adapter)
+        drafts = adapter.parse(adapter.fetch(http, source, window=make_window(NOW)), source)
+        talk = on(drafts, datetime(2026, 11, 18, 11, 30, tzinfo=PST))
+        assert talk.title == "Melting of Charge Density Waves"
+        assert people(talk) == [("Robert Hovden", "Associate Professor - University of Michigan")]
+        assert talk.abstract is None
+        assert talk.event_type_hint == "colloquium"
+        assert talk.native_id == "e6b761bd-76ed-4b32-b2c8-317aac29c65b"
 
     def test_the_page_of_a_colloquium_has_nothing_the_card_lacks(self) -> None:
         params = rss.RssParams.model_validate(

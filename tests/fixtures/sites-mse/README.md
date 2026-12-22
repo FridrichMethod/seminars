@@ -25,14 +25,19 @@ the selectors are in `params` of the source in `config/sources.d/stanford-sites.
   2027-04-02 (type `Lecture / Reading`, subheadline `Distinguished Speaker Subra
   Suresh`), outside the run window.
 - A colloquium is titled `MSE Colloquium: <speaker>` and has the type
-  `MSE Colloquium`; the site never shows a talk title. Before the speaker is known the
-  title is `MSE Colloquium: Speaker TBA` and the page address ends in
+  `MSE Colloquium`. A day or two before the talk the site replaces that title with the
+  talk title and names the speaker in the subheadline and the affiliation in the dek
+  (seen in production, not in this recording: `Melting of Charge Density Waves`,
+  `Robert Hovden`, `Associate Professor - University of Michigan`). Before the speaker
+  is known the title is `MSE Colloquium: Speaker TBA` and the page address ends in
   `mse-colloquium-speaker-tba-<n>`. Once the speaker is announced, the title and the
   address change and the old address redirects to the new one, while the feed guid
   stays: the colloquium of 2026-12-02 had the address `.../mse-colloquium-speaker-tba-10`
   earlier on 2026-11-12 and `.../mse-colloquium-yanjie-shao` at the recording, both
-  with guid `97cf11be-6cc1-4034-85bd-0f898c6c55a0`. The source key of an rss draft is
-  the guid, so the rename does not change the uid.
+  with guid `97cf11be-6cc1-4034-85bd-0f898c6c55a0`. The source key of an event in the
+  feed is the guid, so the rename does not change its uid. The key of a colloquium
+  beyond the 10 items of the feed is its page, so it gets a new uid when its speaker
+  is announced.
 - Every card has an address (`p.address` with `<br>` between the lines), no
   alternative location.
 - The detail page of a colloquium (`detail-native.html`) repeats the card: title,
