@@ -95,9 +95,13 @@ ABSTRACT_CHARS: Final = 600
 
 MAX_SPEAKERS: Final = 4
 MAX_CATEGORIES: Final = 12
-BASE_MAX_TOKENS: Final = 256
+BASE_MAX_TOKENS: Final = 2048
 TOKENS_PER_EVENT: Final = 64
-"""Output budget of a request: a fixed part plus this much for every event in it."""
+"""Output budget of a request: a fixed part plus this much for every event in it.
+
+What a model thinks before it answers counts toward the budget, hence the
+large fixed part. It is a ceiling, not a price: only generated tokens are billed.
+"""
 
 SYSTEM_PROMPT: Final = """\
 You classify announcements of academic events for a calendar of research seminars.

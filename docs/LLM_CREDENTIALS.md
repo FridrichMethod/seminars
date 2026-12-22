@@ -335,11 +335,11 @@ it. Before the first request of a run, the backend asks `claude` for its version
 the recorded one, the client has to pass a check:
 
 * The backend sends the probe request, which holds no page text, with the flags above and
-  `--output-format stream-json --verbose`, and reads the event that the client prints when it
-  starts.
-* The client passes when that event lists no tool but `StructuredOutput` (which returns the
-  answer) and no MCP server, slash command or skill, and when the probe is answered. A list
-  that is missing counts as a failure.
+  `--output-format stream-json --verbose`, and reads the start event of the client, which it
+  can print again with new values.
+* The client passes when every start event lists no tool but `StructuredOutput` (which returns
+  the answer) and no MCP server, slash command or skill, and when the probe is answered. A
+  list that is missing counts as a failure.
 * A client that does not pass never gets page text. `claude-verified` is used for the rest of
   the run if it is the recorded version, and the run report and the log say why. Without it
   the provider has failed, and the chain moves on.

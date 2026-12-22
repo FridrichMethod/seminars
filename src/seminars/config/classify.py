@@ -82,7 +82,8 @@ class Taxonomy(Model):
       say. Such an event gets no fields and is excluded with reason
       ``out_of_scope``, without an LLM call. For units whose events are never
       academic talks although they share a school with ones that are (the
-      continuing medical education courses of the School of Medicine).
+      continuing medical education courses of the School of Medicine) or read
+      like one (a wellness webinar).
     """
 
     fields: Annotated[

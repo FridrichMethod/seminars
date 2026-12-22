@@ -274,7 +274,7 @@ from seminars.httpurl import (
     parse_url,
     split_url,
 )
-from seminars.httpwire import Exchange, Wire, system_own_address, system_resolver
+from seminars.httpwire import AttemptFailed, Exchange, Wire, system_own_address, system_resolver
 from seminars.models import FetchedDocument
 from seminars.robots import ALLOW_ALL, ROBOTS_PATH, RobotsPolicy, parse_robots
 from seminars.textrules import ascii_safe
@@ -710,7 +710,9 @@ class PoliteClient:
             reason = "robots.txt redirects to a host whose request budget is used up; host skipped"
             raise self._block_origin(state, origin, reason) from error
         except HttpRequestError as error:
-            reason = "robots.txt is unreachable; host skipped"
+            failure = error.__cause__
+            cause = failure.reason if isinstance(failure, AttemptFailed) else "too slow"
+            reason = f"robots.txt is unreachable ({cause}); host skipped"
             raise self._block_origin(state, origin, reason) from error
         except UnsupportedContentTypeError as error:
             reason = "robots.txt is not a text file; host skipped"

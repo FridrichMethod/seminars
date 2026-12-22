@@ -3,8 +3,9 @@
 A talk that a source knows by its day or by the address of its page gets a
 new key when it moves to another day, when its speaker's name is spelled
 anew, when a generic title gives way to the real one, when its TBA page
-is renamed or when a listing whose page names no year becomes or stops
-being a meeting. The candidate under the new key takes the uid of the
+is renamed, when a listing whose page names no year becomes or stops
+being a meeting, or when its place in the feed that gives the native ids
+comes or goes. The candidate under the new key takes the uid of the
 stored event (``seminars.pipeline.dedup.adopt_stored_uids``).
 """
 
@@ -490,3 +491,94 @@ class TestPageOrDay:
             source_ids=[day_key(self.DAY, "geoflow-workshop-afternoon", self.SOURCE)],
         )
         assert self.adopt(self.by_page("old"), morning, afternoon) == ["new1", "new2"]
+
+
+class TestPlaceInTheFeed:
+    """A listing keeps its uid when it gains or loses the native id its feed gives it.
+
+    The list of a site shows every coming talk and its feed names only the
+    next ones: a talk has a native id while it is in the feed and is known
+    by its page before that, or again when nearer talks push it out.
+    """
+
+    PAGE = "https://mse.example.edu/events/lecture-reading/nix-lecture-2027"
+    SOURCE = "sites-mse"
+
+    def listed(self, title: str, **overrides: Any) -> dict[str, Any]:
+        """The talk as a card that no item of the feed joins: its page is its key."""
+        values: dict[str, Any] = {
+            "title": title,
+            "speakers": [],
+            "url": self.PAGE,
+            "source_urls": [self.PAGE],
+            "source_ids": [f"{self.SOURCE}:url:{self.PAGE}"],
+        }
+        return {**values, **overrides}
+
+    def in_feed(self, title: str, **overrides: Any) -> dict[str, Any]:
+        """The same card joined with its feed item, whose guid is its key."""
+        return self.listed(title, **{"source_ids": [f"{self.SOURCE}:guid-1"], **overrides})
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            ("William D. Nix Lecture 2027", "William D. Nix Lecture 2027"),
+            ("TBA", "TBA"),
+            ("Quantum codes", "Quantum codes that are locally testable"),
+        ],
+    )
+    def test_a_talk_that_leaves_or_enters_the_feed_keeps_its_uid(self, old: str, new: str) -> None:
+        pushed_out = fresh("new", **self.listed(new))
+        assert adopt([pushed_out], [stored("old", **self.in_feed(old))]) == ["old"]
+        entered = fresh("new", **self.in_feed(new))
+        assert adopt([entered], [stored("old", **self.listed(old))]) == ["old"]
+
+    def test_a_meeting_whose_page_names_no_year_keeps_its_uid(self) -> None:
+        # Out of the feed its key is its day, not its page (``ids.draft_key``).
+        page = "https://aimi.example.edu/events/aimi-symposium"
+        in_feed = self.in_feed(
+            "AIMI Symposium",
+            event_type="conference",
+            all_day=True,
+            start=datetime(2027, 5, 17, tzinfo=PACIFIC),
+            end=datetime(2027, 5, 20, tzinfo=PACIFIC),
+            url=page,
+            source_urls=[page],
+        )
+        by_day = {**in_feed, "source_ids": [f"{self.SOURCE}:day:2027-05-17:aimi-symposium"]}
+        assert adopt([fresh("new", **by_day)], [stored("old", **in_feed)]) == ["old"]
+        assert adopt([fresh("new", **in_feed)], [stored("old", **by_day)]) == ["old"]
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"title": "Dark matter searches"},
+            {"title": "TBA"},
+            {"start": START + timedelta(minutes=5)},
+            {"url": f"{PAGE}-0"},
+            {"source_ids": [f"{SOURCE}:guid-2"]},
+        ],
+        ids=["another title", "no title", "another start", "another page", "another native id"],
+    )
+    def test_the_page_alone_does_not_make_another_talk_the_same(
+        self, change: dict[str, Any]
+    ) -> None:
+        # A site can give the address of a talk it took down to another one.
+        orphan = stored("old", **self.in_feed("Quantum codes"))
+        other = fresh("new", **{**self.listed("Quantum codes"), **change})
+        assert adopt([other], [orphan]) == ["new"]
+
+    def test_another_talk_that_enters_the_feed_at_that_address_is_not_the_same(self) -> None:
+        orphan = stored("old", **self.listed("TBA"))
+        other = fresh("new", **self.in_feed("Dark matter searches"))
+        assert adopt([other], [orphan]) == ["new"]
+        ann = stored("old", **self.listed("Quantum codes", speakers=people("Ann Smith")))
+        bob = fresh("new", **self.in_feed("Quantum codes", speakers=people("Bob Jones")))
+        assert adopt([bob], [ann]) == ["new"]
+
+    def test_a_page_that_two_talks_share_does_not_tell_which_one_it_is(self) -> None:
+        orphans = [
+            stored("old", **self.in_feed("TBA")),
+            stored("other", **self.in_feed("TBA", source_ids=[f"{self.SOURCE}:guid-2"])),
+        ]
+        assert adopt([fresh("new", **self.listed("TBA"))], orphans) == ["new"]

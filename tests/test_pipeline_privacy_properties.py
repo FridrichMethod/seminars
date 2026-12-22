@@ -172,7 +172,7 @@ def best_times(
     work: Callable[[str], object],
     build: Callable[[int], str],
     *,
-    clock: Callable[[], float] = time.perf_counter,
+    clock: Callable[[], float] = time.process_time,
 ) -> tuple[float, float]:
     """The best time of ``work`` on ``build(1)`` and on ``build(LENGTH_FACTOR)``.
 

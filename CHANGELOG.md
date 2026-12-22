@@ -16,6 +16,63 @@ All notable changes of this project are recorded in this file. The format follow
   that much later. A version that is not the recorded one gets page text only after a probe
   has shown that it starts with no tool, MCP server, slash command or skill; otherwise the
   recorded version is used, with a warning in the run report.
+- The weekly digest is posted on Sunday (Pacific time) for the week that starts the next
+  day, with a catch-up on Monday: GitHub starts scheduled runs hours late, and the digest
+  came out after most of Monday's talks.
+- Sources that list nothing between two terms (`sites-mrc`, `sites-systemx`,
+  `sites-biochemistry`, `bayarea-litp`, `bayarea-pulse`, `bayarea-slac-colloquium`) no
+  longer open a `source-broken` issue for it. The `rss`, `drupal_jsonapi` and
+  `slac_drupal` adapters accept `allow_empty` for this.
+- The wellness classes of Stanford BeWell are out of scope and leave the feeds.
+- On the Chinese page the badge of a workshop is the word that the kind filter and the
+  calendar use for workshops, and a seminar has a word of its own.
+- The offline integration test runs at a fixed time, so a new recording no longer breaks it.
+
+### Fixed
+
+- **SLAC Colloquium**: the site changed the form of its iCal link, and every listed talk was
+  dropped without a warning. The new link is read, and a talk whose page has no readable
+  calendar entry stays in the feeds with the date and time of the list.
+- **Stanford department sites** are read from their event list instead of a feed that holds
+  only the next 10 events. Later events are listed, and an event that nearer ones push out
+  of the feed keeps its uid and is no longer removed.
+- An `rss` source whose list is longer than `max_list_pages` fails with a message instead of
+  losing its last talks. `bayarea-kipac` may read 5 pages.
+- An ICME seminar series whose detail page cannot be fetched is no longer published as one
+  all-day event of many weeks.
+- An MSE colloquium keeps its speaker when its talk title is announced, and a hyphenated
+  speaker name of a physics colloquium is no longer cut at its hyphen. CSB lectures titled
+  "Name, PhD, Affiliation" name their speaker and affiliation.
+- A merged talk that is over keeps its title, speakers, fields and place when one of its
+  pages drops it. A new time and a cancellation still go through.
+- A merged event links the page of the talk when one of its listings has it, instead of the
+  calendar page that a source is fetched from.
+- An event whose description opens with a cancellation notice, or whose title starts with a
+  bare "CANCELED", is published as cancelled.
+- A run in which every source that is fetched failed is recorded as failed again (exit
+  status 1), so the catch-up run starts and the workflow fails; the registry of meetings,
+  which fetches nothing, hid such an outage.
+- A campus calendar talk that is tagged Conference/Symposium but has no end time is a talk,
+  not a conference, and the word "entanglement" alone no longer means physics.
+- A Stanford HAI conference of several days keeps its venue and speakers while it is running.
+- An all-day event with an old or mistyped start year no longer leaves the talks of every
+  feed without the rules of daylight saving time.
+- The error of a source whose robots.txt cannot be reached names the cause.
+- An answer that the model declines or that Claude Code cannot bring into the requested form
+  costs only its own event, not `claude-cli` for the rest of the run. The check of a new
+  Claude Code version reads every start event, and when the recorded version fails as well,
+  the report says why the newest one was rejected. A tagging request leaves room for a
+  model that thinks before it answers.
+- `scripts/set-llm-credential.sh` accepts `--model`, `--base-url` and `--providers` in shells
+  with a locale such as en_US.UTF-8, where it refused every value.
+- Web site: the filters stay inside their panel on screens of about 640 to 690 px and 960 to
+  1050 px, the focus ring of the language switch is shown whole, and a link to an institution
+  or organizer without upcoming events shows an empty list instead of every event.
+
+### Security
+
+- The recorded feed of the SLAC Experimental seminar no longer holds the password of its Zoom
+  meeting, and a test looks for such passwords in all recordings.
 
 ## v0.4.0 - 2026-11-18
 

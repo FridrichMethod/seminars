@@ -212,8 +212,10 @@ uv run python -m seminars.fixtures check --source-id custom-example-lab
 - 不要手动改 manifest，也不要把 `.scratch/` 里的文件复制进 fixture 目录：要用 record 录制。
 - fixture 是原样的快照，保留网站发来的所有字符。
 - `record` 和运行时一样，遵循 `--source-id` 对应数据源配置里的 `ignore_robots`。
-- 离线运行的时间是所有 fixture 里最晚的录制时间。新的录制会把它往后移，所以要同时更新
-  `tests/test_pipeline_offline_integration.py` 里的 `RUN_TIME` 和该测试选用的报告。
+- `seminars run --offline` 的运行时间是所有 fixture 里最晚的录制时间，新的录制会把它往后移。
+  `tests/test_pipeline_offline_integration.py` 用自己的固定时间运行，新的录制不需要改它。
+- 新数据源会改变两份 README 里写的数据源数量（`tests/test_release_documents.py` 会检查），
+  要在那里一并更新。
 
 所有选项，以及客户端如何等待同时访问同一个 host 的其他进程，见
 [tests/fixtures/README.md](../tests/fixtures/README.md)。
@@ -267,6 +269,8 @@ uv run seminars sources check custom-example-lab
 或者以前列出过报告、现在连续三次没有报告，或者连续三次没有完整读取（有页面无法获取，或者列表远小于平时），
 就会开一个 `source-broken` issue；数据源再次完整读取时，issue 自动关闭。列表远小于平时的情况最多按不完整
 算 28 次运行；之后把较小的规模当作通常规模，它不再列出的已存报告开始计为缺失，issue 关闭时附上一条说明这一点的评论。
+只列出将来的报告、两个学期之间没有报告的数据源，设 `params.allow_empty: true`：页面正常但没有报告的运行就算健康；
+因此只在这一个数据源上设，不要写进几个数据源共用的块。
 
 ## 6. 字符集规则
 

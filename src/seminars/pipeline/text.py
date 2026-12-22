@@ -27,6 +27,8 @@ from seminars.textrules import clean_text
 ELLIPSIS: Final = "..."
 RAW_FACTOR: Final = 8
 """How much raw text, markup included, a field may hold per character of its limit."""
+MAX_NOTICE: Final = 100
+"""A longer first line of an abstract is not read as a cancellation notice."""
 
 _BLOCK_TAGS: Final = (
     "address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header"
@@ -121,12 +123,14 @@ def _status_patterns(words: str) -> tuple[re.Pattern[str], ...]:
         re.compile(rf"^\s*{word}{_AFTER_PREFIX}", re.IGNORECASE),
         re.compile(rf"\s*[\[(]\s*{word}\s*[\])]\s*$", re.IGNORECASE),
         re.compile(rf"{_BEFORE_SUFFIX}{word}\s*!*\s*$", re.IGNORECASE),
-        re.compile(rf"^\s*{word}\s*!*\s*$", re.IGNORECASE),
+        re.compile(rf"^\s*{word}\s*[.!]*\s*$", re.IGNORECASE),
     )
 
 
+_BARE_CANCELLED: Final = re.compile(r"^(?=.*[a-z])CANCELL?ED\s+")
+"""The word in capitals before a title that is not in capitals, with nothing between them."""
 _STATUS_MARKERS: Final[tuple[tuple[EventStatus, tuple[re.Pattern[str], ...]], ...]] = (
-    ("cancelled", _status_patterns("cancell?ed|postponed")),
+    ("cancelled", (*_status_patterns("cancell?ed|postponed"), _BARE_CANCELLED)),
     ("tentative", _status_patterns("tentative")),
 )
 
@@ -278,8 +282,10 @@ def split_status(title: str) -> tuple[str, EventStatus | None]:
     Recognised are "cancelled", "canceled" and "postponed" (both mean the
     talk does not take place at this time) and "tentative", as a prefix or
     a suffix set off by punctuation or brackets, or as the whole title.
-    The word inside a sentence ("Cancelled flights and how to avoid them")
-    is left alone. A title that was nothing but the marker becomes "TBA".
+    "CANCELED" in capitals before a title in ordinary letters needs no
+    punctuation ("CANCELED Workshop at the Farm"). The word inside a
+    sentence ("Cancelled flights and how to avoid them") is left alone. A
+    title that was nothing but the marker becomes "TBA".
     """
     for status, patterns in _STATUS_MARKERS:
         for pattern in patterns:
@@ -287,6 +293,17 @@ def split_status(title: str) -> tuple[str, EventStatus | None]:
             if count:
                 return stripped.strip() or TBA_TITLE, status
     return title, None
+
+
+def opens_with_cancellation(abstract: str | None) -> bool:
+    """Whether the first line of ``abstract`` is a cancellation notice and nothing else.
+
+    "THIS EVENT HAS BEEN CANCELLED." on a line of its own is about the
+    talk; a sentence that says more ("The Nov 5 session has been
+    cancelled.") can be about anything.
+    """
+    line = (abstract or "").partition("\n")[0]
+    return len(line) <= MAX_NOTICE and split_status(line) == (TBA_TITLE, "cancelled")
 
 
 def tidy_name(name: str) -> str:

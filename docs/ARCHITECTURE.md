@@ -149,7 +149,7 @@ Exit status of `seminars run`, which the update workflow acts on:
 | Status | Meaning | What the workflow does |
 |---|---|---|
 | 0 | the run succeeded, or a scheduled run found today's work done | commit, build and deploy (nothing when skipped) |
-| 1 | every source failed, or an output writer failed (`ok: false` recorded) | commit only health and the records of the run, deploy, fail the workflow run |
+| 1 | every source that is fetched failed (the registry reads only `config/`), or an output writer failed (`ok: false` recorded) | commit only health and the records of the run, deploy, fail the workflow run |
 | 1 | the run could not start or stopped on an error nothing caught | commit and deploy nothing |
 | 2 | a usage error of the command line | commit and deploy nothing |
 | 3 | an output check found a secret or a character that breaks the charset rule | commit and deploy nothing |
@@ -174,8 +174,8 @@ registry of meetings kept by hand beside them:
 The extraction method is chosen in this order: a structured API, a feed, JSON-LD in the
 page, an HTML list read with CSS selectors, and only then the LLM page extractor. The two
 templates of Stanford Sites differ: one offers Drupal JSON:API (`/jsonapi/node/hs_event`),
-the other an RSS feed that serves as the index, with the other fields from the list page
-or the detail pages.
+the other no API. There the list page is the index, an RSS feed of the next 10 events adds
+their native ids, and the detail pages add fields that the list lacks.
 
 An adapter has two steps: `fetch` does all the I/O through the `HttpClient` it is given,
 and `parse` is a pure function of what was fetched. The generic adapters (`localist`,
@@ -222,7 +222,9 @@ talk stays (a day key after a move or a new speaker spelling, a renamed page), t
 uid is handed on to the new key, so the uid stays. The same holds when a listing whose page
 names no year becomes or stops being a meeting and its key moves between that page and its
 day, as for a one-day workshop listed by its date that gets its hours: the same source, the
-same local day and similar titles hand the uid on. In the feeds the UID is
+same local day and similar titles hand the uid on. It also holds for a talk that gains or
+loses its native id because the feed of its site names only the next 10 talks of the list:
+the same source, page and start and similar titles hand the uid on. In the feeds the UID is
 `<uid>@seminars.fridrichmethod.github.io`.
 
 Two listings are one talk (`pipeline/dedup.py`) when they share a uid or a key, or when
@@ -249,7 +251,9 @@ detail page, and two listings of one source that name different speakers are nev
 talk. A merged event keeps the uid seen first, the best title (not "TBA", not the bare
 name of the series), the longest abstract, all speakers and keys, and the details of the
 host's own listing over those of an aggregator (the campus calendar,
-researchseminars.org). A merged event with a meeting among its listings is a meeting: it
+researchseminars.org). When the host's listing links only a page that a source is fetched
+from, the address comes from another listing that has a better one. A merged event with a
+meeting among its listings is a meeting: it
 takes the type of that meeting and, when the leading listing is no meeting, its times; an
 all-day listing with more days gives its days, so a meeting keeps them against a
 calendar's listing of its first day. Its title comes from a listing that covers as many
@@ -271,7 +275,9 @@ disabled or removed source leaves at once; one that has started or is cancelled 
 is; one whose sources were all read in full counts a missing run, and it is removed once it
 has missed 3 such runs without coming back. A source that failed, came back empty or was not read in full says nothing
 about its events, so a broken site never deletes talks. When one source of a merged event
-fails, the stored event stands in for its missing listing. A meeting merged from its whole
+fails, the stored event stands in for its missing listing. It does so too once the talk has
+started and one of its sources, read in full, no longer lists it: pages drop talks once
+they are over. A meeting merged from its whole
 days and the hours of some of them keeps its stored times while either source fails, and
 its days, type and title for as long as the runs deliver only hours within fewer of its
 days: a new title of that listing, or hours moved within the days, are not followed, and
@@ -461,9 +467,12 @@ The LLM credentials reach only the step that runs the pipeline and the smoke ste
 project is installed by a step of its own before a step that holds a credential, and the
 job that can push runs no project code.
 
-**`digest.yml`**: Monday at 07:07 Pacific time, a catch-up on Tuesday, and by hand (with
-`dry_run` to print the digest instead). One job with `contents: read` and `issues: write`;
-it reads the committed data, fetches nothing and uses no LLM.
+**`digest.yml`**: Sunday at 07:07 Pacific time, a catch-up on Monday, and by hand (with
+`dry_run` to print the digest instead). GitHub may start a scheduled run hours late, so the
+digest is posted the day before its week: every run on a Sunday, by hand too, takes the week
+that starts the next day, and a run on any other day takes the week of that day. One job
+with `contents: read` and `issues: write`; it reads the committed data, fetches nothing and
+uses no LLM.
 
 ## Known limits
 
@@ -479,10 +488,12 @@ it reads the committed data, fetches nothing and uses no LLM.
   campus calendar, which is collected anyway (and, for Computer Science, advising
   sessions). Talks outside the seven fields (for example
   earth and planetary sciences, humanities) are out of scope by design.
-- **Hosts that GitHub's runners may not reach.** The robots.txt of the DBDS workshop and of the
-  NLP seminar can time out from GitHub's runners while it answers from Stanford's network.
-  An unreachable robots.txt makes the source fail for that run; after 3 such runs the source
-  gets a `source-broken` issue.
+- **Hosts that GitHub's runners may not reach.** The NLP seminar is in practice not collected,
+  because GitHub's runners do not reach its robots.txt, and the DBDS workshop and the Topos
+  colloquium of researchseminars.org fail on some runs for the same reason; the robots.txt of
+  the NLP seminar and of the DBDS workshop answers from Stanford's network. An unreachable
+  robots.txt makes the source fail for that run; after 3 such runs the source gets a
+  `source-broken` issue.
 - **Speakers and affiliations from free text** favour precision: a missing speaker is
   preferred to a wrong one. The forms that are read, and the narrow cases that give no
   speaker or a wrong one, are listed in the docstring of `pipeline/title_speakers.py` and in
@@ -499,6 +510,9 @@ it reads the committed data, fetches nothing and uses no LLM.
   of one speaker change at once, a calendar can show it twice for up to two days.
 - **A talk that comes back.** A talk that left the feeds and returns keeps its uid but starts
   again at `SEQUENCE:0`; calendar programs refresh a subscribed event by its UID.
+- **A page address that is used again.** When a site gives the address that a "TBA" page had
+  to another talk, that talk takes over the uid; the first talk gets a new uid, or is not
+  archived if it is over and no longer listed.
 - **Heuristics with documented edges.** The privacy rules remove some text that is no address
   (a module path at a `.org` host) and keep a few that may be one; the de-duplication rules
   can merge two talks of one source at one time for a run while one of them names no

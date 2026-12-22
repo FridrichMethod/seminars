@@ -187,9 +187,9 @@ class TestConfiguration:
         with pytest.raises(ConfigError, match="out_of_scope_categories"):
             build_event_filter(taxonomy, SETTINGS)
 
-    def test_the_shipped_taxonomy_leaves_out_the_continuing_education_courses(self) -> None:
+    def test_the_shipped_taxonomy_leaves_out_the_units_that_hold_no_talks(self) -> None:
         taxonomy = load_taxonomy(REPO_ROOT / "config" / "taxonomy.yaml")
-        assert taxonomy.out_of_scope_categories == [CME]
+        assert taxonomy.out_of_scope_categories == [CME, "Stanford BeWell"]
 
     def test_the_shipped_label_is_not_also_a_department(self) -> None:
         """A label that is out of scope must not also promise a field."""

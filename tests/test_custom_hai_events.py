@@ -351,6 +351,18 @@ class TestMeetingHorizon:
         assert phystat.start >= talks_end
         assert [event.title for event in events if event.start >= talks_end] == [self.PHYSTAT_TITLE]
 
+    @pytest.mark.parametrize(("day", "running"), [(24, True), (25, True), (26, True), (27, False)])
+    def test_the_page_of_a_running_conference_is_requested(self, day: int, running: bool) -> None:
+        pages = {
+            LIST_URL: fixture("events-ba2e38a4.html"),
+            PHYSTAT: fixture("events-2027-conference-on-physics-and-ai-5bb7efe8.html"),
+        }
+        now = datetime(2027, 5, day, 20, tzinfo=UTC)
+        http = serve(pages, now)
+        phystat = by_title(run(SOURCE, http, now), self.PHYSTAT_TITLE)
+        assert http.requests == [LIST_URL, *([PHYSTAT] if running else [])]
+        assert ("Simonyi Conference Center" in (phystat.location or "")) is running
+
     def test_without_the_meeting_horizon_phystat_is_dropped(self) -> None:
         with_horizon = self.normalized(SOURCE)
         without = self.normalized(SOURCE.evolve(meeting_horizon=False))

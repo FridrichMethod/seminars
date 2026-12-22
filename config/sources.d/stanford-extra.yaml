@@ -283,8 +283,9 @@ sources:
           # "CSB Cutting Lecture Series: Ronald T Raines (MIT)"
           - '\A[^:\n]*(?:Seminar|Lecture|Series|Defense|Discussion)\s*:\s+(?:Dr\.\s+)?(?!(?:TBA|TBD)\b)(?P<speaker>[A-Z][^,():\n]*?)\s+\((?P<affiliation>[^()\n]+)\)\s*\Z'
           # "CSB Special Seminar: Jeanne Hardy, PhD", "CSB Thesis Defense: Rebecca Chan, Li
-          # Lab", "CSB Cutting Lecture Series: Dr. Wallace Marshall, UCSF"
-          - '\A[^:\n]*(?:Seminar|Lecture|Series|Defense|Discussion)\s*:\s+(?:Dr\.\s+)?(?!(?:TBA|TBD)\b)(?P<speaker>[A-Z][^,():\n]*?)(?:,\s*(?:Ph\.?\s?D\.?|M\.?D\.?)|,\s*(?P<affiliation>[^,\n]+?))?\s*\Z'
+          # Lab", "CSB Cutting Lecture Series: Dr. Wallace Marshall, UCSF", "CSB Cutting
+          # Lecture Series: Irene Chiolo, PhD, USC"
+          - '\A[^:\n]*(?:Seminar|Lecture|Series|Defense|Discussion)\s*:\s+(?:Dr\.\s+)?(?!(?:TBA|TBD)\b)(?P<speaker>[A-Z][^,():\n]*?)(?:,\s*(?:Ph\.?\s?D\.?|M\.?D\.?))*(?:,\s*(?P<affiliation>[^,\n]+?))?\s*\Z'
         DESCRIPTION:
           # "Speaker: Olivia Crocker - Wysocka Lab", also without "Speaker:"; "Speaker: TBA"
           # names nobody (as "TBA" or "TBD" in a title does not).

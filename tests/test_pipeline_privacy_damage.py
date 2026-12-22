@@ -131,9 +131,9 @@ class TestSpelledAddresses:
         ],
     )
     def test_hostile_text_is_scrubbed_in_linear_time(self, text: str) -> None:
-        started = time.perf_counter()
+        started = time.process_time()
         scrub_private(text)
-        assert time.perf_counter() - started < 1.0
+        assert time.process_time() - started < 1.0
 
 
 class TestWordsAfterAPasswordLabel:

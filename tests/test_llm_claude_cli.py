@@ -101,6 +101,11 @@ def checked(result: CliResult | None = None, **start: Any) -> CliResult:
     return CliResult(result.returncode, "\n".join([*events, result.stdout]), result.stderr)
 
 
+def started_twice(**start: Any) -> CliResult:
+    """``checked`` after a clean start event: only the second one has what ``start`` says."""
+    return CliResult(0, f"{json.dumps(CLEAN_START)}\n{checked(**start).stdout}", "")
+
+
 def provider(runner: FakeRunner, **overrides: Any) -> ClaudeCliProvider:
     """The backend with the version of ``runner`` as the recorded one, so nothing is checked."""
     options: dict[str, Any] = {
@@ -323,13 +328,24 @@ class TestResults:
         with pytest.raises(LLMInvalidOutputError, match="no result"):
             ask(provider(FakeRunner(CliResult(0, stdout, ""))))
 
-    @pytest.mark.parametrize("subtype", ["error_max_budget_usd", "error_max_turns"])
+    @pytest.mark.parametrize(
+        "subtype",
+        ["error_max_budget_usd", "error_max_turns", "error_max_structured_output_retries"],
+    )
     def test_a_run_that_hit_a_limit_is_invalid_output_not_a_provider_failure(
         self, subtype: str
     ) -> None:
         reply = success(subtype=subtype, is_error=True, result="")
         with pytest.raises(LLMInvalidOutputError, match="limit"):
             ask(provider(FakeRunner(reply)))
+
+    def test_a_refusal_is_invalid_output_not_a_provider_failure(self) -> None:
+        # The words are those of a model that may not be used; the stop reason decides.
+        text = "The model is not available for this request."
+        runner = FakeRunner(failed(text, stop_reason="refusal"))
+        with pytest.raises(LLMInvalidOutputError, match="declined"):
+            ask(provider(runner))
+        assert len(runner.calls) == 1
 
 
 class TestFailures:
@@ -497,6 +513,8 @@ class TestClientCheck:
             (checked(slash_commands=["compact"]), "1 slash_commands on"),
             (checked(skills=["run"], tools=["Read"]), "1 tools on; 1 skills on"),
             (checked(tools=None), "no list of tools"),
+            (started_twice(tools=["Bash", "StructuredOutput"]), "1 tools on"),
+            (started_twice(skills=None), "no list of skills"),
             (checked(failed("Invalid API key"), tools=["Bash"]), "1 tools on"),
             (success({"ok": True}), "did not say which tools are on"),
             (checked(success({"ok": "maybe"})), "no valid answer"),
@@ -522,6 +540,27 @@ class TestClientCheck:
         assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == (warning,)
         assert commands(runner) == ["claude", VERIFIED_EXECUTABLE, VERIFIED_EXECUTABLE]
         assert [request.stdin for request in runner.calls] == [PROBE_USER, USER, USER]
+
+    @pytest.mark.parametrize(
+        ("reply", "expected", "reason"),
+        [
+            (CliResult(1, "", "error"), LLMProviderError, "(exit status 1)"),
+            (failed("x", api_error_status=401), LLMAuthError, "(HTTP 401)"),
+            (CliTimeoutError(), LLMTimeoutError, "(120 s)"),
+        ],
+    )
+    def test_a_failure_of_the_fallback_says_why_the_newest_version_is_not_used(
+        self, reply: CliResult | Exception, expected: type[LLMProviderError], reason: str
+    ) -> None:
+        runner = newer(checked(tools=["Bash"]), reply)
+        with pytest.raises(LLMProviderError) as caught:
+            ask(provider(runner, verified_version=RECORDED))
+        assert type(caught.value) is expected
+        assert caught.value.provider == "claude-cli"
+        message = str(caught.value)
+        assert message.count("claude-cli: ") == 1
+        assert f"{reason}; Claude Code 2.2.0 did not pass the check: " in message
+        assert message.endswith("(1 tools on); the verified version 2.1.322 is used")
 
     @pytest.mark.parametrize("fallback", [None, "2.1.321", NEWER])
     def test_without_the_recorded_version_the_request_fails(self, fallback: str | None) -> None:

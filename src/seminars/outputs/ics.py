@@ -17,7 +17,7 @@ A calendar holds
   feed (English locale, ``feeds.<id>.*``), the time zone and the refresh
   interval of the settings;
 * one VTIMEZONE for the zone of the settings. It lists the changes of the
-  UTC offset in the years the events of the run fall in, each in a
+  UTC offset in the years the timed events of the run fall in, each in a
   sub-component of its own whose DTSTART is the local time at which it
   happens (no RDATE, which some readers misread), so every feed of a run
   has the same definition and no calendar is without a component;
@@ -407,8 +407,11 @@ def _vtimezone(ctx: _Context, first_year: int, last_year: int) -> icalendar.Time
 
 
 def _years(events: Sequence[Event], ctx: _Context) -> tuple[int, int]:
-    """First and last year the time zone definition has to cover."""
-    spans = [_span(event, ctx) for event in events]
+    """First and last year the time zone definition has to cover.
+
+    Only timed events count: an all-day event is written with DATE values.
+    """
+    spans = [_span(event, ctx) for event in events if not event.all_day]
     if not spans:
         return EMPTY_RUN_YEAR, EMPTY_RUN_YEAR
     first = min(start.year for start, _ in spans)

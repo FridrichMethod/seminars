@@ -376,6 +376,9 @@ class TestRecordedCsbCalendar:
                 ("Wallace Marshall", "UCSF"),
             ),
             ("CSB Faculty Candidate Seminar: Matthew King, Ph.D.", ("Matthew King", None)),
+            ("CSB Cutting Lecture Series: Irene Chiolo, PhD, USC", ("Irene Chiolo", "USC")),
+            ("CSB Special Seminar: Jane Doe, MD, PhD", ("Jane Doe", None)),
+            ("CSB Special Seminar: Jane Doe, MD, PhD, UCSF", ("Jane Doe", "UCSF")),
             ("CSB Thesis Defense: Rebecca Chan, Li Lab", ("Rebecca Chan", "Li Lab")),
             ("CSB Thesis Defense: Jo-Hsi Huang", ("Jo-Hsi Huang", None)),
             (

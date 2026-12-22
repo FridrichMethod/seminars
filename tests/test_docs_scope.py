@@ -90,12 +90,13 @@ def test_subscribers_learn_about_overlapping_feeds_and_the_end_of_a_talk() -> No
     assert f"{days} \u5929\u540e" in chinese
 
 
-def test_the_digest_is_described_as_the_week_it_is_posted_in() -> None:
+def test_the_digest_is_described_as_the_week_after_the_sunday_it_is_posted_on() -> None:
     english = section("README.md", "### Weekly digest")
     chinese = section("README.zh-CN.md", "### \u6bcf\u5468\u6458\u8981")
-    assert "of that week (Monday to Sunday)" in english
-    assert "\u672c\u5468\uff08\u5468\u4e00\u5230\u5468\u65e5\uff09" in chinese
-    assert "\u4e0b\u4e00\u5468" not in chinese
+    assert "of the week that starts the next day (Monday to Sunday)" in english
+    assert (
+        "\u7b2c\u4e8c\u5929\u5f00\u59cb\u7684\u4e00\u5468\uff08\u5468\u4e00\u5230\u5468\u65e5\uff09"
+    ) in chinese
 
 
 @pytest.mark.parametrize("lang", DOWNLOAD_SECTIONS)

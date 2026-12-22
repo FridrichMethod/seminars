@@ -30,7 +30,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 
@@ -44,6 +44,7 @@ pytestmark = pytest.mark.browser
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_DIR = REPO_ROOT / "tests" / "fixtures" / "_site"
 NOW = "2026-11-10T20:00:00Z"  # 12:00 in Stanford, the day the sample payloads were generated
+BIOHUB_OVER = "2026-12-04T20:00:00Z"  # the day after the one sample talk of Biohub
 TIMEZONE = "America/Los_Angeles"
 DESKTOP = {"width": 1280, "height": 900}
 PHONE = {"width": 360, "height": 740}
@@ -591,7 +592,8 @@ class TestFilters:
             ("kind=meetings", ["sample-all-day"]),
             ("kind=talks", [uid for uid in UPCOMING if uid != "sample-all-day"]),
             ("kind=meetings&inst=stanford", []),
-            ("field=nope&inst=mars&range=forever&host=Nobody&picks=yes&kind=all", UPCOMING),
+            ("field=nope&inst=mars&range=forever&picks=yes&kind=all", UPCOMING),
+            ("inst=mars&host=Nobody", []),
             ("kind=conferences", UPCOMING),
         ],
     )
@@ -683,6 +685,58 @@ class TestFilters:
         assert current.shown() == UPCOMING
         assert page.locator("#host").input_value() == ""
         assert chips.locator("button[aria-pressed=true]").count() == 0
+        current.assert_clean()
+
+    @pytest.mark.parametrize(("name", "value"), [("inst", "biohub"), ("host", "CZ Biohub")])
+    def test_a_filter_of_the_address_without_upcoming_talks_is_kept(
+        self, session: Callable[..., Session], name: str, value: str
+    ) -> None:
+        # The one talk of Biohub is over: the link to its talks lists none, not every talk.
+        current = session(now=BIOHUB_OVER).open(f"index.html?{urlencode({name: value})}")
+        page = current.page
+        pressed = page.locator("#institution-chips button[aria-pressed=true]")
+        shown = {
+            "inst": pressed.evaluate_all("es => es.map((e) => e.dataset.value).join()"),
+            "host": page.locator("#host").input_value(),
+        }
+        assert shown == {"inst": "", "host": "", name: value}
+        assert current.shown() == []
+        assert page.locator("#events .notice").text_content() == catalog("en")["site.results.empty"]
+        page.locator("#kind").select_option("talks")
+        assert current.query() == {name: [value], "kind": ["talks"]}
+        page.locator("#clear").click()
+        assert current.shown() == ["sample-arc", "sample-defense"]
+        assert current.query() == {}
+        current.assert_clean()
+
+    def test_back_shows_a_filter_the_controls_were_built_without(
+        self, session: Callable[..., Session]
+    ) -> None:
+        current = session(now=BIOHUB_OVER).open("index.html?inst=biohub&host=CZ+Biohub")
+        page = current.page
+        page.locator("#subscribe-link").click()  # adds an entry to the history
+        page.locator("#clear").click()
+        page.locator('.lang-switch button[lang="zh-CN"]').click()  # builds the controls anew
+        assert page.locator('#institution-chips button[data-value="biohub"]').count() == 0
+        page.go_back()
+        assert current.shown() == []
+        biohub = page.locator('#institution-chips button[data-value="biohub"]')
+        assert biohub.get_attribute("aria-pressed") == "true"
+        assert page.locator("#host").input_value() == "CZ Biohub"
+        current.assert_clean()
+
+    def test_back_leaves_the_focus_on_a_chip(self, session: Callable[..., Session]) -> None:
+        current = session().open("index.html?field=cs")
+        page = current.page
+        page.locator("#subscribe-link").click()  # adds an entry to the history
+        chip = page.locator('#institution-chips button[data-value="slac"]')
+        chip.focus()
+        page.keyboard.press("Enter")
+        assert current.query() == {"field": ["cs"], "inst": ["slac"]}
+        page.go_back()
+        assert current.query() == {"field": ["cs"]}
+        assert chip.get_attribute("aria-pressed") == "false"
+        assert chip.evaluate("(e) => e === document.activeElement")
         current.assert_clean()
 
     def test_today_without_talks_shows_the_empty_notice(
@@ -830,6 +884,14 @@ FACT_COLUMNS = """() => [...document.querySelectorAll(".facts")].map((list) => {
   return { labels: lefts("DT"), values: lefts("DD") };
 })"""
 
+# The filter controls that reach past the right edge of their panel.
+BEYOND_PANEL = """() => {
+  const edge = document.querySelector(".filters").getBoundingClientRect().right;
+  return [...document.querySelectorAll(".filters :is(input, select, button)")]
+    .filter((control) => control.getBoundingClientRect().right > edge)
+    .map((control) => control.id || control.dataset.value);
+}"""
+
 PAGES = ["index.html", "index.html?lang=zh", "status.html", "status.html?lang=zh"]
 
 # Text set wider than the fonts of this machine set it: a machine with other fonts (the
@@ -910,6 +972,25 @@ class TestLayout:
         assert talks is not None
         assert panel is not None
         assert panel["x"] >= talks["x"] + talks["width"]
+        result = current.page.evaluate(OVERFLOW)
+        assert result["scroll"] <= result["width"]
+        current.assert_clean()
+
+    @pytest.mark.parametrize("width", [650, 960])
+    def test_a_long_organizer_name_keeps_the_filters_in_their_panel(
+        self, session: Callable[..., Session], width: int
+    ) -> None:
+        # The organizer select asks for the width of its longest name. The widths are those
+        # with the least room for it: just above the phone layout, and the narrowest screen
+        # that puts the subscription panel beside the list.
+        name = "Association for the Study of Organizers with Names of Eighty Characters or Longer"
+        payload = sample("events.json")
+        payload["events"][-1]["host_org"] = name
+        current = session(viewport={"width": width, "height": 900})
+        serve_json(current, "events.json", payload)
+        current.open("index.html")
+        assert name in current.page.locator("#host option").all_text_contents()
+        assert current.page.evaluate(BEYOND_PANEL) == []
         result = current.page.evaluate(OVERFLOW)
         assert result["scroll"] <= result["width"]
         current.assert_clean()

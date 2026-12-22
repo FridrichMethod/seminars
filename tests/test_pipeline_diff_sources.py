@@ -7,6 +7,9 @@
   failed, came back empty, was not part of the run, or delivered only
   part of its listing) says nothing: an event that it shares with
   another source keeps what it showed until the source is back.
+* A source that was read in full and no longer lists a talk counts while
+  the talk lies ahead. Once the talk is over, pages drop it: a merged
+  event then keeps what it showed.
 """
 
 from __future__ import annotations
@@ -211,6 +214,64 @@ class TestAMergedEventWhileOneSourceIsDown:
         (event,) = result.events
         assert (event.title, str(event.url), result.changed) == ("TBA", STATS, 1)
         assert event.sequence == 3
+
+
+class TestASourceThatWasNotReadInFull:
+    def test_what_it_lists_is_updated_as_usual(self) -> None:
+        result = run([stored(title="TBA")], [stored(title="Knots")], healthy=frozenset())
+        (event,) = result.events
+        assert (event.title, event.sequence, result.changed) == ("Knots", 3, 1)
+
+
+class TestAMergedTalkThatIsOver:
+    START = REFERENCE_NOW - timedelta(days=2)
+
+    def over(self, **overrides: Any) -> Event:
+        return merged(**{"start": self.START, "end": None, **overrides})
+
+    def still_listed(self, **overrides: Any) -> Event:
+        return stats_only(**{"start": self.START, "end": None, **overrides})
+
+    def test_it_keeps_what_it_showed_when_one_page_drops_it(self) -> None:
+        events = [self.over()]
+        for number in range(3):
+            result = run(events, [self.still_listed()], now=later(number))
+            assert (result.events, result.changed) == ((self.over(),), 0)
+            events = list(result.events)
+
+    def test_a_cancellation_still_goes_through(self) -> None:
+        result = run([self.over()], [self.still_listed(status="cancelled")])
+        (event,) = result.events
+        assert (event.status, event.title) == ("cancelled", "Probability Seminar")
+        assert (event.sequence, result.changed) == (3, 1)
+
+    def test_a_talk_moved_ahead_is_followed_in_full(self) -> None:
+        fresh = self.still_listed(start=later(7), title="Rescheduled: a new talk")
+        result = run([self.over()], [fresh])
+        (event,) = result.events
+        assert (event.start, event.title, event.location) == (later(7), fresh.title, None)
+        assert (event.source_ids, event.sequence) == (["sites-stats:9"], 3)
+
+    def test_a_talk_that_was_still_ahead_is_followed_in_full(self) -> None:
+        """Its listing was not dropped because it was over, so the other page is right."""
+        result = run([self.over(start=later(7))], [self.still_listed()])
+        (event,) = result.events
+        assert (event.start, event.title) == (self.START, "TBA")
+        assert (event.source_ids, event.sequence) == (["sites-stats:9"], 3)
+
+    def test_a_removed_source_is_dropped(self) -> None:
+        before = self.over(source_ids=["sites-gone:e1", "sites-stats:9"])
+        result = run([before], [self.still_listed()])
+        (event,) = result.events
+        assert (event.title, event.source_ids, result.changed) == ("TBA", ["sites-stats:9"], 1)
+
+    def test_a_listing_that_is_another_event_now_is_not_kept(self) -> None:
+        # The run took the merge apart: the listing of the other page has a uid of its own.
+        other = stored("e2", source_ids=["sites-math:e1"], start=self.START, end=None)
+        result = run([self.over()], [self.still_listed(), other])
+        first, second = result.events
+        assert (first.uid, first.title, first.source_ids) == ("e1", "TBA", ["sites-stats:9"])
+        assert (second.uid, second.source_ids) == ("e2", ["sites-math:e1"])
 
 
 class TestDisabledOrRemovedSources:

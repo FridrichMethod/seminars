@@ -183,7 +183,7 @@ def events_of(root: Path) -> list[dict[str, Any]]:
 
 class TestRunOffline:
     def test_an_offline_run_goes_from_fixtures_to_files(self, project: Path, fakes: Fakes) -> None:
-        result = invoke("run", "--offline")
+        result = invoke("run", "--offline", env=GITHUB_ENV)
         assert result.exit_code == 0, result.output
         lines = result.output.splitlines()
         assert lines[0] == f"run: offline at {REFERENCE_NOW.isoformat()}"
@@ -482,6 +482,24 @@ class TestRunProblems:
         assert asked == []
         assert invoke("run", "--offline", "--llm", "claude-cli").exit_code == 0
         assert asked[0]["LLM_PROVIDERS"] == "claude-cli"
+
+    def test_a_live_run_asks_the_llm_unless_told_not_to(
+        self, project: Path, fakes: Fakes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        asked: list[str] = []
+        original = fakes.load
+
+        def load(key: str) -> Any:
+            if key == "llm_client":
+                return lambda config, env: asked.append(key)
+            return original(key)
+
+        go_live(monkeypatch, at=REFERENCE_NOW)
+        monkeypatch.setattr(wiring, "load", load)
+        assert invoke("run", "--no-llm").exit_code == 0
+        assert asked == []
+        assert invoke("run").exit_code == 0
+        assert asked == ["llm_client"]
 
     def test_a_live_run_opens_issues_when_github_is_configured(
         self, project: Path, fakes: Fakes, monkeypatch: pytest.MonkeyPatch

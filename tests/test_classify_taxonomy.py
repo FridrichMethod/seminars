@@ -540,6 +540,14 @@ def test_a_vetoed_field_is_left_to_the_llm(tagger: FieldTagger) -> None:
     assert 'med: vetoed by "history of medicine"' in decision.reasons
 
 
+def test_entanglement_alone_is_left_to_the_llm(tagger: FieldTagger) -> None:
+    title = "From Disentanglement to Re-Entanglement: Integrating the Living Archaeological Record"
+    decision = tagger.tag(campus(title))
+    assert decision.fields == []
+    assert decision.needs_llm
+    assert tagger.tag(campus("Quantum entanglement in black holes")).fields == ["physics"]
+
+
 def test_department_sources_keep_their_field_whatever_the_title(tagger: FieldTagger) -> None:
     decision = tagger.tag(campus("Holiday reading list", default_fields=["chem"]))
     assert decision.fields == ["chem"]

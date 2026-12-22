@@ -275,16 +275,16 @@ def test_daily_update_runs_at_0423_and_catches_up_six_hours_later() -> None:
     assert entries == [["23", "4", "*", "*", "*"], ["23", "10", "*", "*", "*"]]
 
 
-def test_digest_runs_monday_morning_and_catches_up_on_tuesday() -> None:
+def test_digest_runs_sunday_morning_and_catches_up_on_monday() -> None:
     entries = [cron_fields(entry) for entry in schedule_of("digest.yml")]
-    assert entries == [["7", "7", "*", "*", "1"], ["7", "7", "*", "*", "2"]]
+    assert entries == [["7", "7", "*", "*", "0"], ["7", "7", "*", "*", "1"]]
 
 
 @pytest.mark.parametrize(
     ("name", "fallbacks"),
     [
         ("update.yml", ["'23 12 * * *'", "'23 18 * * *'"]),
-        ("digest.yml", ["'7 15 * * 1'", "'7 15 * * 2'"]),
+        ("digest.yml", ["'7 15 * * 0'", "'7 15 * * 1'"]),
     ],
 )
 def test_the_utc_fallback_of_each_schedule_is_written_down(name: str, fallbacks: list[str]) -> None:

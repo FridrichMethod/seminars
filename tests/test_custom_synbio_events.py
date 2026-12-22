@@ -292,9 +292,9 @@ class TestHandWrittenPages:
     def test_a_block_of_many_paragraphs_takes_linear_time(self) -> None:
         # The block used to be rebuilt for every paragraph: about 6 s for this page.
         text = page(block("big", "Big", WHEN, *(["x"] * 50_000)))
-        started = time.perf_counter()
+        started = time.process_time()
         [talk] = parse(text)
-        assert time.perf_counter() - started < 1.5
+        assert time.process_time() - started < 1.5
         assert talk.title == "Big"
         assert (talk.abstract or "").count("x") == 50_000
 

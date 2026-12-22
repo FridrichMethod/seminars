@@ -17,6 +17,7 @@ from seminars.pipeline.text import (
     is_empty_abstract,
     is_tba,
     one_line,
+    opens_with_cancellation,
     paragraphs,
     split_status,
     strip_markup,
@@ -230,6 +231,13 @@ class TestTitles:
             ("Knots: tentative", ("Knots", "tentative")),
             ("Cancelled", ("TBA", "cancelled")),
             ("This event has been cancelled", ("TBA", "cancelled")),
+            ("THIS EVENT HAS BEEN CANCELLED.", ("TBA", "cancelled")),
+            (
+                "CANCELED Wreath Making Workshop at the Farm",
+                ("Wreath Making Workshop at the Farm", "cancelled"),
+            ),
+            ("CANCELLED FLIGHTS AND HOW TO AVOID THEM", (None, None)),
+            ("POSTPONED to Jan 12: Knots", (None, None)),
             ("Cancelled flights and how to avoid them", (None, None)),
             ("Self-cancelled noise", (None, None)),
             ("Noise that is self-cancelled", (None, None)),
@@ -239,6 +247,31 @@ class TestTitles:
     def test_status_words(self, title: str, expected: tuple[str | None, str | None]) -> None:
         text, status = expected
         assert split_status(title) == (text or title, status)
+
+    @pytest.mark.parametrize(
+        ("abstract", "expected"),
+        [
+            ("THIS EVENT HAS BEEN CANCELLED.\nDate and Time: 10-11AM, Friday", True),
+            ("Canceled", True),
+            ("[POSTPONED]\nWe study knots.", True),
+            ("The Nov 5 session has been cancelled.\nWe study knots.", False),
+            ("This event has been cancelled in the past.", False),
+            ("If nobody registers, it will be cancelled.", False),
+            ("We study knots.\nThis event has been cancelled.", False),
+            ("Tentative", False),
+            ("", False),
+            (None, False),
+        ],
+    )
+    def test_a_cancellation_is_the_whole_first_line_of_an_abstract(
+        self, abstract: str | None, expected: bool
+    ) -> None:
+        assert opens_with_cancellation(abstract) is expected
+
+    def test_a_long_first_line_is_no_notice_and_costs_no_time(self) -> None:
+        started = time.perf_counter()
+        assert not opens_with_cancellation(":" * 4000)
+        assert time.perf_counter() - started < 1.0
 
 
 class TestNames:

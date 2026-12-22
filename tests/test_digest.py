@@ -991,13 +991,14 @@ class TestPublishing:
         ("now", "monday"),
         [
             (REFERENCE_NOW, "2026-11-09"),
-            (datetime(2026, 11, 16, 7, 59, tzinfo=UTC), "2026-11-09"),  # still Sunday in California
-            (datetime(2026, 11, 16, 8, 0, tzinfo=UTC), "2026-11-16"),
-            (at(11, 22, 23, 59), "2026-11-16"),
-            (at(11, 23, 0), "2026-11-23"),
+            (datetime(2026, 11, 15, 7, 59, tzinfo=UTC), "2026-11-09"),  # Saturday in California
+            (datetime(2026, 11, 15, 8, 0, tzinfo=UTC), "2026-11-16"),
+            (at(11, 16, 0), "2026-11-16"),
+            (at(11, 21, 23, 59), "2026-11-16"),
+            (at(11, 22, 0), "2026-11-23"),
         ],
     )
-    def test_the_week_is_the_local_week_that_contains_now(
+    def test_a_local_sunday_belongs_to_the_week_that_starts_the_next_day(
         self, now: datetime, monday: str, app_config: AppConfig
     ) -> None:
         outcome = self.publish(app_config, None, now)
@@ -1074,10 +1075,10 @@ class TestPublishing:
         fake_issues.seed(
             "Seminars - week of 2026-11-09", labels=["digest"], created_at=PREVIOUS_ISSUE
         )
-        first = self.publish(app_config, fake_issues)
+        first = self.publish(app_config, fake_issues, MONDAY_NOON - timedelta(days=1))
         calls = len(fake_issues.calls)
-        later = MONDAY_NOON + timedelta(days=1, hours=3)  # the catch-up run on Tuesday
-        second = self.publish(app_config, fake_issues, later, events=[make_event(title="Changed")])
+        # the catch-up run on Monday
+        second = self.publish(app_config, fake_issues, events=[make_event(title="Changed")])
         assert (first.action, second.action) == ("created", "exists")
         assert second.issue_number == first.issue_number
         assert second.closed_issues == []

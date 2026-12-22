@@ -4,8 +4,8 @@
 markdown document: the picks first, then one table per field, the
 conferences and workshops, the deadlines of the next days, the talks that
 were first seen since the previous issue, and the state of the sources.
-``publish_digest`` opens the issue for the week that contains ``now`` and
-closes the earlier ones.
+``publish_digest`` opens the issue for the week that contains ``now``, or on
+a Sunday for the week that starts the next day, and closes the earlier ones.
 
 Meetings (``Event.is_meeting``: a conference, an all-day workshop of two days
 or more, or a workshop with times of day of at least three hours) have a
@@ -700,19 +700,21 @@ def publish_digest(
     dry_run: bool = False,
     deadlines: Sequence[Deadline] = (),
 ) -> DigestOutcome:
-    """Open this week's digest issue and close the earlier ones.
+    """Open the digest issue of the week and close the earlier ones.
 
     The contract is ``seminars.contracts.DigestPublisher``. The week is the
-    Monday-to-Sunday week that contains ``now`` in the configured zone. The
-    newest other issue with the digest label gives the moment since which a
-    talk counts as new. When an issue with this week's title exists, whether
-    open or closed, nothing is changed. With ``dry_run`` or without a client
-    nothing is written either; the outcome then holds what would be posted.
+    Monday-to-Sunday week that contains the day after ``now`` in the
+    configured zone, so a Sunday belongs to the week that starts the next
+    day. The newest other issue with the digest label gives the moment since
+    which a talk counts as new. When an issue with this week's title exists,
+    whether open or closed, nothing is changed. With ``dry_run`` or without a
+    client nothing is written either; the outcome then holds what would be
+    posted.
     """
     if now.tzinfo is None:
         raise ValueError("now must be timezone-aware")
-    today = now.astimezone(ZoneInfo(config.settings.timezone)).date()
-    week_start = today - timedelta(days=today.weekday())
+    tomorrow = now.astimezone(ZoneInfo(config.settings.timezone)).date() + _ONE_DAY
+    week_start = tomorrow - timedelta(days=tomorrow.weekday())
     title = _issue_title(Locale.load(DEFAULT_LOCALE, config.paths.locales_dir), week_start)
     found = issues.find_by_label(LABEL_DIGEST.name, state="all") if issues is not None else []
     earlier = [issue for issue in found if issue.title != title]

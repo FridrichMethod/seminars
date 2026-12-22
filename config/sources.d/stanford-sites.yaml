@@ -31,12 +31,18 @@
 #
 # Template B, the Stanford Sites standard template (Drupal 11, class prefix "su-event-"):
 #   bioengineering, chemh, cheme, icme, cs, biochemistry, aimi, mse, systemx.
-#   JSON:API is closed (HTTP 502). /events/all/rss lists the upcoming events
-#   with a title, the start time, a link and a guid, nothing else. The list page /events
-#   shows the same events, in the same order, as cards with start, end, type and
-#   location. The rss adapter reads the feed ("url") and the list page ("urls") and joins
-#   the two on title and start time. Speaker and abstract exist only on the detail page
-#   of an event that the site itself hosts ("detail_page"); see the notes of each source.
+#   JSON:API is closed (HTTP 502). The list page /events shows every upcoming event as
+#   a card with start, end, type and location, 20 cards a page; /events/all/rss lists
+#   the next 10 of them, in the same order, with a title, the start time, a link and a
+#   guid, nothing else. The rss adapter reads the feed ("url") and the list ("urls"),
+#   joins the two on title and start time and makes one draft per card
+#   (list_page.primary). Speaker and abstract exist only on the detail page of an event
+#   that the site itself hosts ("detail_page"); see the notes of each source.
+#   Identity: a card that joins a feed item has the guid as its native id. A card beyond
+#   the 10 items has none, so its page is its key until it enters the feed; the uid is
+#   handed on when it does, and back when nearer events push it out
+#   (seminars.pipeline.dedup.adopt_stored_uids). Until then it has the risk of a key
+#   that is a page: the address changes when a title or a speaker is announced.
 #   The shared parameters are below (x-su-event-params); a source adds or replaces keys
 #   next to the merge for what its site does differently (colloquium_fields of
 #   sites-cheme, expand_schedule of sites-icme, title_patterns, detail_page and others);
@@ -162,6 +168,11 @@ x-su-event-params: &su-event-params
     subheadline: '.event-list-item__subheadline'
     dek: '.event-list_item__dek'
     join_on: [title, start]  # a card and a feed item are the same event when both agree
+    primary: true
+    # "Load More Events" of the upcoming events; the "Past Events" block of some sites
+    # has a pager of its own.
+    pager: 'div.view.stanford-events:not(.past-events-list-block) .js-pager__items a[href^="?page="]'
+  max_list_pages: 2  # 40 events before the end of the window, far more than a department lists
   detail_page: &su-detail-page
     # Only for a card whose link stays on the site. The link of a feed item always
     # points at the site, but for an event taken from somewhere else it redirects to
@@ -201,7 +212,7 @@ x-su-event-params: &su-event-params
     PhD Defense: defense
     Seminar: seminar
   # How the two documents map to a draft (verified on the fixtures of the template B sites):
-  #   native_id      feed <guid>
+  #   native_id      feed <guid>; none for a card that no feed item joins
   #   url            for a card whose link has external_link_class: that link, an
   #                  absolute URL on another host (events.stanford.edu, another
   #                  department, a PDF) and the address the feed <link> redirects to.
@@ -221,8 +232,8 @@ x-su-event-params: &su-event-params
   #                  to the location of a detail page.
   #   categories     the card's type
   #   status         neither document has one; normalization reads a cancellation in
-  #                  the title, as for every source (postponed means cancelled, see
-  #                  title_status_names of template A).
+  #                  the title or the first line of the abstract, as for every source
+  #                  (postponed means cancelled, see title_status_names of template A).
   #   detail page    root also holds, below the event, a "more events" block
   #                  (detail_page.exclude) with the cards of OTHER events
   #                  (article.su-event-list-item: 3 on biochemistry, 1 on cheme and
@@ -298,6 +309,7 @@ sources:
     default_event_type: lecture
     params:
       <<: *hs-jsonapi-params
+      allow_empty: true  # few lectures, and none in the window between two terms
       event_type_names: {Lectures: lecture}
     research:
       verified: 2026-11-11
@@ -428,9 +440,11 @@ sources:
         Lecture: lecture
       # Optional hints, match all 10 titles of the fixtures. A cancellation marker
       # in front ("Canceled:", "CANCELED") or at the end ("- CANCELED") stays outside
-      # the groups; the status itself comes from the status term and the title.
+      # the groups; the status itself comes from the status term and the title. The hyphen
+      # after the speaker has a space on one side or a quote after it, so the first name in
+      # 'Zheng-Tian Lu- "Identifying Old Ice ..."' is not cut.
       title_patterns:
-        - '^(?:Canceled:\s*)?(?:CANCELL?ED\s+)?(?P<series>Applied Physics/Physics Colloquium):\s*(?P<speaker>.+?)\s*-\s*"?\s*(?P<title>.+?)\s*"?\s*(?:-\s*CANCELL?ED)?\s*$'
+        - '^(?:Canceled:\s*)?(?:CANCELL?ED\s+)?(?P<series>Applied Physics/Physics Colloquium):\s*(?P<speaker>.+?)(?:\s+-\s*|\s*-\s+|-(?="))"?\s*(?P<title>.+?)\s*"?\s*(?:-\s*CANCELL?ED)?\s*$'
         - '^(?:DEPARTMENT OF PHYSICS DISSERTATION DEFENSE|Thesis Defense):\s*(?P<speaker>.+?)\s*$'
     research:
       verified: 2026-11-11
@@ -499,7 +513,7 @@ sources:
           the passcode itself into the body.
         - The status vocabulary of this site has the terms live, canceled and Published.
 
-  # --- template B: Stanford Sites standard template, RSS index plus list page --------
+  # --- template B: Stanford Sites standard template, list page plus RSS feed ---------
 
   - <<: *site
     id: sites-bioengineering
@@ -716,6 +730,7 @@ sources:
     series: Frontiers in Biology
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       detail_page:
         fetch: never  # the detail page of this site has no body, only what the card has
       # The room is only in the free-text subheadline, "12/9/26, @MUNZER Auditorium,
@@ -760,8 +775,8 @@ sources:
     # The list announces the AIMI Symposium in May half a year ahead. Its title names a
     # symposium and its card is all day, so it is a meeting, kept up to a year ahead.
     # The longer fetch window asks for more detail pages, never more than
-    # detail_page.max_pages (6): with the feed and the list at most 8 requests, about 4
-    # minutes at Crawl-delay 30.
+    # detail_page.max_pages (6): with the feed and at most 2 list pages at most 9
+    # requests, about 4 and a half minutes at Crawl-delay 30.
     meeting_horizon: true
     params:
       <<: *su-event-params
@@ -826,8 +841,11 @@ sources:
         Workshop: workshop
         PhD Defense: defense
         Seminar: seminar
-      # Optional hints, match the 3 colloquia of the fixture. The title of a colloquium
-      # is "MSE Colloquium: <speaker>" and stays so (the site never shows a talk title);
+      # The title of a colloquium is "MSE Colloquium: <speaker>" until a day or two before
+      # the talk. Then it is the talk title, and the subheadline names the speaker and
+      # the dek the affiliation; both are empty until then.
+      colloquium_fields: {speaker: subheadline, affiliation: dek}
+      # Optional hints for the title before that, match the 3 colloquia of the fixture.
       # "MSE Colloquium: Speaker TBA", the usual state of the next colloquia, names
       # nobody and has no title yet, but it is still the colloquium (the first pattern).
       title_patterns:
@@ -847,7 +865,7 @@ sources:
         - MSE Colloquium
       notes:
         - 'The MSE Colloquium is every other Wednesday at 11:30 in the Mechanical Engineering Building (530-127); 3 colloquia and the William D. Nix Lecture (2027-04-02) were upcoming on 2026-11-12.'
-        - 'Speaker only, no talk title, in the title ("MSE Colloquium: Robert Hovden"); before the speaker is known "MSE Colloquium: Speaker TBA". The page address changes when the speaker is announced and the old one redirects, but the guid stays, so the uid does too.'
+        - 'Speaker only, no talk title, in the title ("MSE Colloquium: Robert Hovden"); before the speaker is known "MSE Colloquium: Speaker TBA". Shortly before the talk the title is the talk title ("Melting of Charge Density Waves"), the subheadline the speaker and the dek the affiliation. The page address changes when the speaker is announced and the old one redirects, but the guid stays, so the uid of a colloquium in the feed does too. A colloquium beyond the 10 items of the feed is known by its page and gets a new uid when its speaker is announced.'
         - 'The detail page of a colloquium repeats the card and has no body, so it is not fetched (detail_page.fetch is never).'
         - 'Overlap: none. localist.yaml maps the department Materials Science and Engineering to [chem, physics], but the Stanford Events calendar carries none of its colloquia (one MSE record in 135 days, the Claiborne Lecture of 2027-02-11); no other recording names one of these speakers.'
 
@@ -864,6 +882,7 @@ sources:
     default_event_type: seminar
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       detail_page:
         # The shared detail_page, plus the speaker. A seminar names its speaker only in
         # the body, in the first sentence under the heading "Speaker Bio:" ("Dr. Ir.

@@ -16,8 +16,9 @@ from fakes import FakeHttpClient
 from seminars.config import load_sources
 from seminars.http import offline_client
 from seminars.models import TBA_TITLE, EventDraft, SourceConfig
+from seminars.outputs.health import allows_empty
 from seminars.pipeline import times
-from seminars.sources.base import ForeignHostError, ParseError, get_adapter
+from seminars.sources.base import AdapterError, ForeignHostError, ParseError, get_adapter
 from seminars.sources.generic import rss as rss_module
 from seminars.sources.generic.common import AdapterConfigError
 from seminars.sources.generic.rss import RssAdapter, RssParams, feed_moment, load_params
@@ -72,6 +73,10 @@ class TestRecordedSources:
         drafts = run(SOURCES[source_id])
         assert drafts
         assert all(draft.source_id == source_id and draft.extraction == "feed" for draft in drafts)
+
+    def test_the_sources_that_may_list_nothing_between_terms(self) -> None:
+        quiet = {source_id for source_id in RSS_SOURCES if allows_empty(SOURCES[source_id])}
+        assert quiet == {"bayarea-pulse", "sites-biochemistry", "sites-systemx"}
 
     def test_bioengineering_cards_link_to_the_campus_calendar(self) -> None:
         http = offline_client("sites-bioengineering")
@@ -242,6 +247,15 @@ class TestRecordedSources:
         assert (series.start, series.end) == (date(2026, 9, 22), date(2026, 12, 1))
         assert series.location == "Stanford Campus, United States"
 
+    def test_icme_series_whose_detail_page_failed_is_not_one_event_of_ten_weeks(self) -> None:
+        source = SOURCES["sites-icme"]
+        adapter = get_adapter(source.adapter)
+        payload = adapter.fetch(offline_client(source.id), source, window=WINDOW)
+        documents = [doc for doc in payload.documents if doc.label != "detail"]
+        assert len(documents) == len(payload.documents) - 1
+        drafts = adapter.parse(payload.evolve(documents=documents), source)
+        assert [d.title for d in drafts] == ["ICME Research Symposium 2027"]
+
     def test_kipac_pages_through_the_list(self) -> None:
         http = offline_client("bayarea-kipac")
         drafts = run(SOURCES["bayarea-kipac"], http)
@@ -261,6 +275,18 @@ class TestRecordedSources:
         assert talk.event_type_hint == "colloquium"
         categories = {category for draft in drafts for category in draft.categories}
         assert not categories & {"Other", "AP/Physics Colloquium"}
+
+    def test_the_pager_of_the_department_sites_is_that_of_the_upcoming_events(self) -> None:
+        # The KIPAC recording has the template of the department sites and more cards than
+        # one page; on sites-systemx only the block of past events has a pager.
+        shared = SOURCES["sites-chemh"].params["list_page"]
+        http = offline_client("bayarea-kipac")
+        drafts = run(with_params(SOURCES["bayarea-kipac"], list_page=shared), http)
+        assert len(http.requests) == 4
+        assert drafts == run(SOURCES["bayarea-kipac"])
+        http = offline_client("sites-systemx")
+        run(with_params(SOURCES["sites-systemx"], detail_page={"fetch": "never"}), http)
+        assert len(http.requests) == 2
 
     def test_kipac_speakers_and_titles(self) -> None:
         drafts = run(SOURCES["bayarea-kipac"])
@@ -603,7 +629,35 @@ class TestListPages:
         assert [d.title for d in drafts] == ["A", "B", "C"]
         assert all(d.native_id is None for d in drafts)
 
-    def test_the_pager_stops_at_the_page_limit_and_at_repeated_links(self) -> None:
+    def test_a_list_longer_than_the_page_limit_fails_instead_of_losing_its_end(self) -> None:
+        # Read as a full list, the talks of the third page would count as missing.
+        source = list_source(list_page={"primary": True, "pager": "a.more"}, max_list_pages=2)
+        pages = {
+            FEED_URL: rss(),
+            LIST_URL: listing(card("A", "2026-11-16T16:30:00-08:00"), pager="?page=1"),
+        }
+        in_window = listing(card("B", "2026-12-16T16:30:00-08:00"), pager="?page=2")
+        http = serve(**pages, **{f"{LIST_URL}?page=1": in_window})
+        with pytest.raises(AdapterError, match=r"max_list_pages \(2\)"):
+            run(source, http)
+        assert http.requests == [FEED_URL, LIST_URL, f"{LIST_URL}?page=1"]
+        beyond = listing(card("B", "2027-06-16T16:30:00-07:00"), pager="?page=2")
+        last = listing(card("B", "2026-12-16T16:30:00-08:00"))
+        for page in (beyond, last):
+            drafts = run(source, serve(**pages, **{f"{LIST_URL}?page=1": page}))
+            assert [d.title for d in drafts] == ["A", "B"]
+
+    def test_allow_empty_lets_a_list_run_dry_but_not_a_feed_lose_its_items(self) -> None:
+        source = list_source(list_page={"primary": True}, allow_empty=True)
+        assert allows_empty(source)
+        assert run(source, serve(**{FEED_URL: rss(), LIST_URL: listing()})) == []
+        page = listing(card("A", "2026-11-16T16:30:00-08:00"))
+        with pytest.raises(ParseError, match="the feed lists nothing"):
+            run(source, serve(**{FEED_URL: rss(), LIST_URL: page}))
+        with pytest.raises(ParseError, match="not an RSS or Atom feed"):
+            run(source, serve(**{FEED_URL: "<html></html>", LIST_URL: listing()}))
+
+    def test_the_pager_stops_at_a_repeated_link(self) -> None:
         source = list_source(list_page={"primary": True, "pager": "a.more"}, max_list_pages=5)
         page = listing(card("A", "2026-11-16T16:30:00-08:00"), pager=LIST_URL)
         http = serve(**{FEED_URL: rss(), LIST_URL: page})
@@ -899,6 +953,72 @@ class TestSchedules:
         assert session_ids(SESSIONS[1:]) == {k: v for k, v in full.items() if k != "Session 1"}
         extra = ("Tuesday, November 3, 2026", "1:30pm - 2:45pm", "Session 0")
         assert session_ids((extra, *SESSIONS)) == {"Session 0": "g1/2026-11-03", **full}
+
+    @pytest.mark.parametrize(
+        ("pages", "css", "end", "drafts"),
+        [
+            ({}, "su-link", "2026-12-01", 0),
+            ({SERIES_DETAIL: "<html><body></body></html>"}, "su-link", "2026-12-01", 1),
+            ({}, "su-link", "2026-11-11", 1),
+            ({}, "su-link", None, 1),
+            ({}, "ext", "2026-12-01", 1),
+        ],
+        ids=["failed page", "no schedule", "two days", "one day", "event of another site"],
+    )
+    def test_a_series_is_left_out_only_when_its_page_could_not_be_fetched(
+        self, pages: dict[str, str], css: str, end: str | None, drafts: int
+    ) -> None:
+        source = list_source(
+            detail_page={"fetch": "native_only", "schedule": {"date": "h3", "item": "div.s"}},
+            expand_schedule=True,
+        )
+        feed = rss(item(title="Seminar Series", when="Tue, 10 Nov 2026 00:00:00 -0800", guid="g1"))
+        page = listing(card("Seminar Series", "2026-11-10", end, css=css))
+        http = serve(**{FEED_URL: feed, LIST_URL: page, **pages})
+        assert [d.title for d in run(source, http)] == ["Seminar Series"] * drafts
+
+    def test_a_series_whose_page_was_not_asked_for_keeps_its_draft(self) -> None:
+        # Nothing failed, so the source counts as read in full: leaving the card out
+        # would remove a stored event that the site still lists.
+        source = list_source(
+            list_page={"primary": True},
+            detail_page={
+                "fetch": "native_only",
+                "max_pages": 1,
+                "schedule": {"date": "h3", "item": "div.s"},
+            },
+            expand_schedule=True,
+        )
+        page = listing(
+            card("Workshop A", "2026-11-16", "2026-11-18", href="/events/a"),
+            card("Workshop B", "2026-11-19", "2026-11-21", href="/events/b"),  # over max_pages
+            card("Next Series", "2027-09-21", "2027-11-30", href="/events/c"),  # after the window
+        )
+        read = "https://dept.example.edu/events/a"
+        http = serve(**{FEED_URL: rss(), LIST_URL: page, read: "<html><body></body></html>"})
+        assert [d.title for d in run(source, http)] == ["Workshop A", "Workshop B", "Next Series"]
+        assert http.requests == [FEED_URL, LIST_URL, read]
+        failed = serve(**{FEED_URL: rss(), LIST_URL: page})
+        assert [d.title for d in run(source, failed)] == ["Workshop B", "Next Series"]
+
+    def test_the_pages_of_possible_series_come_first(self) -> None:
+        schedule = {"date": "h3", "item": "div.s", "headline": ".h"}
+        source = list_source(
+            list_page={"primary": True},
+            detail_page={"fetch": "native_only", "max_pages": 1, "schedule": schedule},
+            expand_schedule=True,
+        )
+        page = listing(
+            card("A talk", "2026-11-12T16:30:00-08:00", href="/events/a"),
+            card("Seminar Series", "2026-11-16", "2027-01-20", href="/events/seminar-series"),
+        )
+        detail = (
+            '<html><body><h3>Tuesday, November 17, 2026</h3><div class="s">'
+            '<span class="h">Session 1</span></div></body></html>'
+        )
+        http = serve(**{FEED_URL: rss(), LIST_URL: page, SERIES_DETAIL: detail})
+        assert [d.title for d in run(source, http)] == ["A talk", "Session 1"]
+        assert http.requests == [FEED_URL, LIST_URL, SERIES_DETAIL]
 
 
 class TestParams:

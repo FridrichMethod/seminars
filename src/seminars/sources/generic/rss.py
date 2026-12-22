@@ -15,9 +15,11 @@ The feed is the first URL of the source (``url``, else the first of
   ``detail_page.fetch`` asks for it, by the detail page of that card.
 * List first (``list_page.primary: true``): every card is a draft, whether
   or not a feed item joins it; feed items without a card are dropped. The
-  list is paged through ``list_page.pager`` (at most ``max_list_pages``
-  pages), stopping at the first page without a pager link or a card, or
-  whose last card starts at or after the end of the run window.
+  list is paged through ``list_page.pager``, stopping at the first page
+  without a pager link or a card, or whose last card starts at or after
+  the end of the run window. A list that needs more than
+  ``max_list_pages`` pages for that fails the source rather than
+  returning part of it.
 
 Keys of ``params`` (an unknown key is an error that names it;
 ``extra_hosts`` is read by the shared host check):
@@ -61,6 +63,16 @@ Keys of ``params`` (an unknown key is an error that names it;
   series, the description the speaker text); sessions whose headline
   matches one of ``skip_session_patterns`` ("No class") are left out. A
   session's native id is the series id and its day (``<guid>/2026-11-17``).
+  A native all-day card of more than two days can be such a series: its
+  detail page is fetched before those of the other cards, and when that
+  fails the card gives no draft, which would be one event of many weeks. A
+  card whose page is not asked for (beyond ``detail_page.max_pages`` or
+  outside the window) keeps its draft.
+* ``allow_empty`` (default false): with ``true``, a run in which the feed
+  and the list page show nothing is healthy
+  (``seminars.outputs.health.allows_empty``). For a site that lists only
+  upcoming events and has none between two terms; a feed without items
+  next to a list page that still has cards is a ``ParseError`` then.
 * ``max_list_pages`` (default 1), ``exclude_types`` (card types dropped),
   ``event_type_names`` (card type -> event type), ``series_from: type`` (the
   card type is the series).
@@ -95,7 +107,7 @@ import logging
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Annotated, Any, Final, Literal
 from zoneinfo import ZoneInfo
@@ -117,6 +129,7 @@ from seminars.models import (
     TimeWindow,
 )
 from seminars.sources.base import (
+    AdapterError,
     ForeignHostError,
     ParseError,
     absolute_url,
@@ -197,6 +210,7 @@ class RssParams(Model):
     detail_page: DetailPageParams = DetailPageParams()
     expand_schedule: bool = False
     skip_session_patterns: list[Pattern] = []
+    allow_empty: bool = False
     max_list_pages: Annotated[int, Field(ge=1, le=10)] = 1
     exclude_types: list[str] = []
     event_type_names: dict[str, EventType] = {}
@@ -455,8 +469,11 @@ def detail_targets(
 
     A native card that links to another host keeps its draft without a
     detail page; a list page redirected off the source's hosts is
-    ``ForeignHostError``.
+    ``ForeignHostError``. With ``expand_schedule`` the pages of cards that
+    can be a series (``may_be_series``) come first.
     """
+    if params.expand_schedule:
+        entries = sorted(entries, key=lambda entry: not may_be_series(source, entry.card))
     zone = ZoneInfo(source.timezone)
     wanted: list[str] = []
     for entry in entries:
@@ -571,6 +588,16 @@ def entry_times(
     return start, end
 
 
+def may_be_series(source: SourceConfig, card: Card | None) -> bool:
+    """Whether ``card`` is all day for more than two days, with a page on the source's hosts."""
+    if card is None or card.external or card.href is None or not on_source_host(source, card.href):
+        return False
+    start, end = card.start, card.end
+    if start is None or end is None or isinstance(start, datetime) or isinstance(end, datetime):
+        return False
+    return end - start > timedelta(days=1)
+
+
 def build_drafts(
     params: RssParams, source: SourceConfig, entry: Entry, detail: Detail
 ) -> list[EventDraft]:
@@ -680,11 +707,11 @@ class RssAdapter:
     def _fetch_list(
         http: HttpClient, source: SourceConfig, params: RssParams, url: str, window: TimeWindow
     ) -> list[FetchedDocument]:
-        """A list page and the pages its pager leads to (bounded by max_list_pages)."""
+        """A list page and the pages its pager leads to, at most max_list_pages in all."""
         assert params.list_page is not None
         pages = [get_document(http, source, url, "list")]
         zone = ZoneInfo(source.timezone)
-        while params.list_page.pager and len(pages) < params.max_list_pages:
+        while params.list_page.pager:
             page = pages[-1]
             cards = read_cards(params.list_page, page)
             if not cards or not starts_before(cards[-1].start, window.end, zone):
@@ -697,6 +724,11 @@ class RssAdapter:
                 break
             if not on_source_host(source, following):
                 raise ForeignHostError(source.id, following)
+            if len(pages) == params.max_list_pages:
+                raise AdapterError(
+                    f"source {source.id}: more than max_list_pages ({params.max_list_pages}) "
+                    "list pages before the end of the window"
+                )
             pages.append(get_document(http, source, following, "list"))
         return pages
 
@@ -711,15 +743,26 @@ class RssAdapter:
                 f"source {source.id}: list_page.item {params.list_page.item!r} matches nothing, "
                 f"although the feed lists {len(items)} items"
             )
+        if params.allow_empty and cards and not items:
+            raise ParseError(
+                f"source {source.id}: the feed lists nothing, "
+                f"although the list page shows {len(cards)} events"
+            )
         zone = ZoneInfo(source.timezone)
         reference = local_day(payload.fetched_at, zone)
         details = {
             document.url: read_detail(params.detail_page, document, reference)
             for document in payload.labelled("detail")
         }
+        failed: set[str] = set()  # only these count: a page nobody asked for is no failure
+        if params.expand_schedule and params.detail_page.fetch == "native_only":
+            failed = set(detail_targets(params, source, entries, payload.window)) - details.keys()
         drafts: list[EventDraft] = []
         for entry in entries:
             href = entry.card.href if entry.card else None
+            if href in failed and may_be_series(source, entry.card):
+                logger.warning("source %s: a series without its schedule was left out", source.id)
+                continue
             detail = details.get(href or "", Detail(texts={}))
             try:
                 drafts.extend(build_drafts(params, source, entry, detail))
