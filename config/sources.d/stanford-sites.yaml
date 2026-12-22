@@ -232,8 +232,8 @@ x-su-event-params: &su-event-params
   #                  to the location of a detail page.
   #   categories     the card's type
   #   status         neither document has one; normalization reads a cancellation in
-  #                  the title, as for every source (postponed means cancelled, see
-  #                  title_status_names of template A).
+  #                  the title or the first line of the abstract, as for every source
+  #                  (postponed means cancelled, see title_status_names of template A).
   #   detail page    root also holds, below the event, a "more events" block
   #                  (detail_page.exclude) with the cards of OTHER events
   #                  (article.su-event-list-item: 3 on biochemistry, 1 on cheme and
