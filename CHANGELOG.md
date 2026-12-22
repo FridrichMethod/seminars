@@ -10,11 +10,12 @@ All notable changes of this project are recorded in this file. The format follow
 
 - The `claude-cli` provider asks the newest Opus (alias `opus`) in place of Haiku. Stored
   answers stay valid; only new and changed events and pages are asked.
-- The update workflow installs the newest Claude Code, which decides what the alias means,
-  next to the version recorded in `config/llm.yaml` (2.1.354). A version that is not the
-  recorded one gets page text only after a probe has shown that it starts with no tool, MCP
-  server, slash command or skill; otherwise the recorded version is used, with a warning in
-  the run report.
+- The update workflow installs the newest Claude Code that has been public for 3 days, which
+  decides what the alias means, next to the version recorded in `config/llm.yaml` (2.1.354).
+  The delay leaves time to withdraw a release that was tampered with; a new Opus arrives
+  that much later. A version that is not the recorded one gets page text only after a probe
+  has shown that it starts with no tool, MCP server, slash command or skill; otherwise the
+  recorded version is used, with a warning in the run report.
 
 ## v0.4.0 - 2026-11-18
 

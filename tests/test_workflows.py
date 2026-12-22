@@ -30,6 +30,7 @@ import sys
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 from zoneinfo import ZoneInfo
@@ -834,7 +835,12 @@ exit 1
 """The placeholder command of the package, which fails without its install script."""
 
 STUB_DAY: Final = "2026-11-02"
+STUB_CUTOFF: Final = "2026-10-30T10:23:00Z"
 STUB_DATE: Final = f"""#!/bin/sh
+if [ "$*" = "--utc --date=3 days ago +%Y-%m-%dT%H:%M:%SZ" ] && [ -z "${{STUB_NO_CUTOFF:-}}" ]; then
+  echo {STUB_CUTOFF}
+  exit 0
+fi
 if [ "${{TZ:-}}" = "America/Los_Angeles" ] && [ "$*" = "+%F" ]; then
   echo {STUB_DAY}
   exit 0
@@ -842,7 +848,8 @@ fi
 echo "unexpected call: TZ=${{TZ:-}} date $*" >&2
 exit 1
 """
-"""A clock for the scripts: answers only the Pacific calendar day, and fails otherwise."""
+"""A clock for the scripts: answers only the Pacific calendar day and the cutoff for the newest
+Claude Code (not with STUB_NO_CUTOFF), and fails otherwise."""
 
 
 @dataclass(frozen=True)
@@ -1397,11 +1404,13 @@ def claude_config(work: Path, version: str | None) -> None:
 
 
 def install_calls(sandbox: Sandbox, name: str, version: str) -> list[str]:
-    """The npm calls that put ``version`` into a prefix of its own for the command ``name``."""
+    """The npm calls that put ``version`` into a prefix of its own for the command ``name``:
+    the newest version only up to the cutoff, a recorded one whatever its age."""
     prefix = sandbox.runner_temp / name
+    cutoff = f"--before={STUB_CUTOFF} " if version == "latest" else ""
     return [
         f"npm install --global --prefix {prefix} --ignore-scripts --no-audit --no-fund "
-        f"@anthropic-ai/claude-code@{version}",
+        f"{cutoff}@anthropic-ai/claude-code@{version}",
         f"npm root --global --prefix {prefix}",
     ]
 
@@ -1518,6 +1527,38 @@ def test_one_failed_install_leaves_the_other_version(
     assert result.stdout.count("::warning") == 1
     assert f"::warning::{warning}" in result.stdout
     assert [path.name for path in (sandbox.npm_prefix / "bin").iterdir()] == [installed]
+
+
+@needs_shell
+@pytest.mark.parametrize("job_id", ["fetch", "llm-smoke"])
+def test_without_a_cutoff_the_newest_claude_code_is_not_installed(
+    sandbox: Sandbox, job_id: str
+) -> None:
+    # "latest" without a cutoff would be a version of any age.
+    work = sandbox.root / "work"
+    claude_config(work, "2.1.322")
+    result = sandbox.run_step("update.yml", job_id, "claude", work, {"STUB_NO_CUTOFF": "1"})
+    assert result.status == 0, result.stdout
+    assert claude_calls(result) == [
+        "npm prefix --global",
+        *install_calls(sandbox, "claude-verified", "2.1.322"),
+        "native claude-verified --version",
+    ]
+    assert result.stdout.count("::warning") == 1
+    assert "::warning::The newest Claude Code could not be installed" in result.stdout
+
+
+@needs_shell
+@pytest.mark.skipif(sys.platform != "linux", reason="needs the date command of the runner")
+def test_the_real_date_command_understands_the_cutoff() -> None:
+    script = step("update.yml", "fetch", "claude")["run"]
+    found = re.search(r"\$\((date [^)]*)\)", script)
+    assert found is not None
+    done = subprocess.run(
+        ["bash", "-c", found[1]], capture_output=True, text=True, check=True, timeout=60
+    )
+    age = datetime.now(UTC) - datetime.strptime(done.stdout.strip(), "%Y-%m-%dT%H:%M:%S%z")
+    assert abs(age - timedelta(days=3)) < timedelta(minutes=5)
 
 
 @needs_shell

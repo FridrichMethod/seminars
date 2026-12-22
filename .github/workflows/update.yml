@@ -77,9 +77,11 @@
 #   dependencies. Its cache is off here, so no cache entry can feed this privileged
 #   workflow.
 # - actions/setup-node (v7.1.0): Node.js for the Claude Code CLI, installed only when
-#   CLAUDE_CODE_OAUTH_TOKEN is set. It is installed twice: the newest version, so that
-#   the model alias in config/llm.yaml means the newest model, and the version
-#   recorded there, the fallback when the newest one fails the check of the pipeline.
+#   CLAUDE_CODE_OAUTH_TOKEN is set. It is installed twice: the newest version that has
+#   been public for 3 days, so that the model alias in config/llm.yaml means the newest
+#   model, and the version recorded there, the fallback when the newest one fails the
+#   check of the pipeline. The delay leaves time to find and withdraw a release that
+#   was tampered with, because the CLI runs in jobs that hold secrets.
 #   npm runs no install script of any package (--ignore-scripts); the one script of
 #   the CLI package only puts the binary of its platform package in place of a
 #   placeholder, and the step links that binary itself. The LLM is optional, so when
@@ -165,18 +167,21 @@ jobs:
       - name: Install the newest Claude Code and the recorded version
         id: claude
         if: env.HAS_CLAUDE_TOKEN == 'true'
-        # "claude" is the newest version, "claude-verified" the one recorded in
-        # config/llm.yaml. The pipeline checks that the newest one starts without any
-        # tool before it gets page text, and uses the recorded one otherwise
-        # (seminars.llm.claude_cli). The LLM is optional: whatever goes wrong here is a
-        # warning, and the provider chain copes with a missing command. The runner is
-        # linux-x64, so the binary is the one of @anthropic-ai/claude-code-linux-x64. npm
-        # does not hoist the dependencies of a global package, so that platform package
-        # sits below the CLI package; the top of the global modules is the fallback.
+        # "claude" is the newest version that has been public for 3 days (npm --before
+        # takes the newest one up to the tag "latest" that is old enough),
+        # "claude-verified" the one recorded in config/llm.yaml, whatever its age. The
+        # pipeline checks that the newest one starts without any tool before it gets page
+        # text, and uses the recorded one otherwise (seminars.llm.claude_cli). Without a
+        # cutoff date only the recorded one is installed, never a "latest" of any age. The
+        # LLM is optional: whatever goes wrong here is a warning, and the provider chain
+        # copes with a missing command. The runner is linux-x64, so the binary is the one of
+        # @anthropic-ai/claude-code-linux-x64. npm does not hoist the dependencies of a
+        # global package, so that platform package sits below the CLI package; the top of
+        # the global modules is the fallback.
         run: |
-          install_claude() { # NAME VERSION: a prefix of its own, its binary on PATH as NAME
+          install_claude() { # NAME VERSION [NPM OPTION]: a prefix of its own, its binary on PATH as NAME
             local name="$1" version="$2" prefix="${RUNNER_TEMP:?}/$1" modules candidate
-            npm install --global --prefix "${prefix}" --ignore-scripts --no-audit --no-fund "@anthropic-ai/claude-code@${version}" || return 1
+            npm install --global --prefix "${prefix}" --ignore-scripts --no-audit --no-fund "${@:3}" "@anthropic-ai/claude-code@${version}" || return 1
             modules="$(npm root --global --prefix "${prefix}")" || return 1
             for candidate in \
               "${modules}/@anthropic-ai/claude-code/node_modules/@anthropic-ai/claude-code-linux-x64/claude" \
@@ -192,7 +197,7 @@ jobs:
             echo "::warning::npm does not work; Claude Code is not installed and the provider chain goes on without it."
             exit 0
           fi
-          if ! install_claude claude latest; then
+          if ! cutoff="$(date --utc --date='3 days ago' +%Y-%m-%dT%H:%M:%SZ)" || ! install_claude claude latest "--before=${cutoff}"; then
             echo "::warning::The newest Claude Code could not be installed; the recorded version is used if it can be installed."
           fi
           if ! version="$(uv run --locked python -c 'from pathlib import Path; from seminars.config import load_llm_config; print(load_llm_config(Path("config/llm.yaml")).cli_versions.get("claude-cli") or "")')"; then
@@ -479,18 +484,21 @@ jobs:
       - name: Install the newest Claude Code and the recorded version
         id: claude
         if: env.HAS_CLAUDE_TOKEN == 'true'
-        # "claude" is the newest version, "claude-verified" the one recorded in
-        # config/llm.yaml. The pipeline checks that the newest one starts without any
-        # tool before it gets page text, and uses the recorded one otherwise
-        # (seminars.llm.claude_cli). The LLM is optional: whatever goes wrong here is a
-        # warning, and the provider chain copes with a missing command. The runner is
-        # linux-x64, so the binary is the one of @anthropic-ai/claude-code-linux-x64. npm
-        # does not hoist the dependencies of a global package, so that platform package
-        # sits below the CLI package; the top of the global modules is the fallback.
+        # "claude" is the newest version that has been public for 3 days (npm --before
+        # takes the newest one up to the tag "latest" that is old enough),
+        # "claude-verified" the one recorded in config/llm.yaml, whatever its age. The
+        # pipeline checks that the newest one starts without any tool before it gets page
+        # text, and uses the recorded one otherwise (seminars.llm.claude_cli). Without a
+        # cutoff date only the recorded one is installed, never a "latest" of any age. The
+        # LLM is optional: whatever goes wrong here is a warning, and the provider chain
+        # copes with a missing command. The runner is linux-x64, so the binary is the one of
+        # @anthropic-ai/claude-code-linux-x64. npm does not hoist the dependencies of a
+        # global package, so that platform package sits below the CLI package; the top of
+        # the global modules is the fallback.
         run: |
-          install_claude() { # NAME VERSION: a prefix of its own, its binary on PATH as NAME
+          install_claude() { # NAME VERSION [NPM OPTION]: a prefix of its own, its binary on PATH as NAME
             local name="$1" version="$2" prefix="${RUNNER_TEMP:?}/$1" modules candidate
-            npm install --global --prefix "${prefix}" --ignore-scripts --no-audit --no-fund "@anthropic-ai/claude-code@${version}" || return 1
+            npm install --global --prefix "${prefix}" --ignore-scripts --no-audit --no-fund "${@:3}" "@anthropic-ai/claude-code@${version}" || return 1
             modules="$(npm root --global --prefix "${prefix}")" || return 1
             for candidate in \
               "${modules}/@anthropic-ai/claude-code/node_modules/@anthropic-ai/claude-code-linux-x64/claude" \
@@ -506,7 +514,7 @@ jobs:
             echo "::warning::npm does not work; Claude Code is not installed and the provider chain goes on without it."
             exit 0
           fi
-          if ! install_claude claude latest; then
+          if ! cutoff="$(date --utc --date='3 days ago' +%Y-%m-%dT%H:%M:%SZ)" || ! install_claude claude latest "--before=${cutoff}"; then
             echo "::warning::The newest Claude Code could not be installed; the recorded version is used if it can be installed."
           fi
           if ! version="$(uv run --locked python -c 'from pathlib import Path; from seminars.config import load_llm_config; print(load_llm_config(Path("config/llm.yaml")).cli_versions.get("claude-cli") or "")')"; then

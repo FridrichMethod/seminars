@@ -33,9 +33,11 @@ What each part is for:
 Which client is used
 --------------------
 
-CI installs the newest Claude Code as ``claude``, because the version of the
-client decides which model an alias such as ``opus`` means, and the recorded
-version as ``claude-verified``. What the flags above switch off can change
+CI installs the newest Claude Code that has been public for 3 days as
+``claude``, because the version of the client decides which model an alias
+such as ``opus`` means, and the recorded version as ``claude-verified``. The
+delay is the time to withdraw a release that was tampered with; the check
+below cannot find one. What the flags above switch off can change
 between versions, so before the first request of a run the backend asks
 ``claude`` for its version:
 

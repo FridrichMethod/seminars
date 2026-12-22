@@ -45,7 +45,7 @@ claude-cli -> codex-cli -> anthropic -> openai -> openai-compat -> none
 * 拿着 LLM secret 的 job 不能写 repo。`fetch` job 把 `data/` 交给 `commit` job，由它 push；这个 job 没有 LLM secret，不安装任何东西，也不运行项目代码，只运行 git。
 * 在拿着 secret 的步骤之前，先由一个不带 secret 的单独步骤安装锁定的依赖并构建项目（`uv sync --locked`）；构建后端的版本固定在 `pyproject.toml` 里。workflow 里的每个 action 都固定到某个 release 的 commit。
 * `LLM_PROVIDERS`、`LLM_MODEL_<PROVIDER>` 和 `LLM_BASE_URL` 是 repo 变量，不是 secret。
-* 只有 `CLAUDE_CODE_OAUTH_TOKEN` 存在时才安装 Claude Code，而且装两个版本：最新版叫 `claude`，`config/llm.yaml` 里 `cli_versions` 记录的版本叫 `claude-verified`（见“用哪个版本”）。npm 不运行任何安装脚本（`--ignore-scripts`）；包自己的脚本本来会用平台包（`@anthropic-ai/claude-code-linux-x64`）里的二进制文件替换一个占位命令，脚本被跳过后，由 workflow 自己把这个二进制文件链接过去。
+* 只有 `CLAUDE_CODE_OAUTH_TOKEN` 存在时才安装 Claude Code，而且装两个版本：公开满 3 天的最新版叫 `claude`，`config/llm.yaml` 里 `cli_versions` 记录的版本叫 `claude-verified`（见“用哪个版本”）。运行它的 job 里有 secret，这 3 天（`npm install --before`）留给别人发现并撤回被篡改的版本。npm 不运行任何安装脚本（`--ignore-scripts`）；包自己的脚本本来会用平台包（`@anthropic-ai/claude-code-linux-x64`）里的二进制文件替换一个占位命令，脚本被跳过后，由 workflow 自己把这个二进制文件链接过去。
 * 任何 workflow 里都没有 Codex 的步骤：不安装 Codex，也不把 Codex 的登录存成 secret。
 * 这些 workflow 只由 `schedule` 和 `workflow_dispatch` 触发，从不由 pull request 触发，所以 fork 的代码永远碰不到 secret。GitHub 原话："With the exception of `GITHUB_TOKEN`, secrets are not passed to the runner when a workflow is triggered from a forked repository."
 
@@ -206,13 +206,13 @@ claude -p --model <model> \
 
 #### 用哪个版本
 
-上面的命令行是用 `config/llm.yaml` 里记录的版本核对过的。CI 还会安装最新版，因为 `opus` 这个别名指哪个模型由 CLI 决定。每次运行发第一个请求之前，后端先问 `claude` 的版本号。如果不是记录的版本，就要先通过一次检查：
+上面的命令行是用 `config/llm.yaml` 里记录的版本核对过的。CI 还会安装公开满 3 天的最新版，因为 `opus` 这个别名指哪个模型由 CLI 决定；所以新的 Opus 要在认识它的 CLI 发布约 3 天后才会用上。每次运行发第一个请求之前，后端先问 `claude` 的版本号。如果不是记录的版本，就要先通过一次检查：
 
 * 后端用上面的参数加 `--output-format stream-json --verbose` 发一个探活请求，里面没有任何网页文字，然后读 CLI 启动时打印的事件。
 * 这个事件里除了 `StructuredOutput`（用来返回答案）没有别的工具，也没有 MCP server、slash command 和 skill，并且探活请求得到回答，才算通过。缺少其中任何一个列表都算不通过。
 * 没通过的 CLI 永远拿不到网页文字。如果 `claude-verified` 正是记录的版本，这次运行余下的请求都用它，原因写进运行报告和日志。没有它时，这个 provider 算失败，由后面的 provider 接手。
 
-这个检查能说明工具都关着，不能说明新版本没有别的变化。只有当这条警告每次运行都出现，或者记录的版本太旧、服务不再支持时，才需要改 `cli_versions` 里的数字。
+这个检查能说明工具都关着，不能说明新版本没有别的变化。只有当这条警告每次运行都出现，或者记录的版本太旧、服务不再支持时，才需要改 `cli_versions` 里的数字。记录的版本不管公开了多久都会安装，所以请记录一个公开至少 3 天的版本。
 
 ### codex-cli：Codex CLI 0.167.0
 
