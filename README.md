@@ -11,7 +11,8 @@ every day from public web pages and published in three forms:
   calendar of the deadlines of conferences and workshops;
 - a **static web site** with the upcoming talks, conferences and workshops, filters
   by field, source and kind, and full-text search;
-- a **weekly digest**, a GitHub issue opened every Monday morning (Pacific time).
+- a **weekly digest**, a GitHub issue opened on Sunday (Pacific time) for the week that
+  starts the next day.
 
 Everything runs on GitHub Actions and GitHub Pages; there is no server. The data is
 kept in this repository (`data/`), and every daily update is one commit.
@@ -78,11 +79,12 @@ update ran and how each source did.
 
 ### Weekly digest
 
-Every Monday morning a new issue with the label `digest` lists the talks of that week
-(Monday to Sunday), the conferences and workshops of the next eight weeks and the later
-ones added since the previous digest, the deadlines of the 21 days from that Monday, and
-the talks added since the previous digest; the previous digest issue is closed. A
-conference or workshop is listed in its own section only, marked when it is new or a pick.
+On Sunday (Pacific time) a new issue with the label `digest` lists the talks of the week
+that starts the next day (Monday to Sunday), the conferences and workshops of the next
+eight weeks and the later ones added since the previous digest, the deadlines of the 21
+days from that Monday, and the talks added since the previous digest; the previous digest
+issue is closed. A conference or workshop is listed in its own section only, marked when
+it is new or a pick.
 A deadline is listed with the time and the zone that the organizer's page states and a link
 to that page; when no deadline falls in those days, the digest has no section of them.
 
@@ -314,9 +316,10 @@ works. Problems with LLM credentials open an issue with the label `llm-auth`.
 
 ### The weekly digest
 
-The workflow `.github/workflows/digest.yml` runs on Monday at 07:07 Pacific time,
-with a catch-up on Tuesday at the same time. It reads the committed data, fetches
-nothing and uses no LLM. It never opens two digests for the same week.
+The workflow `.github/workflows/digest.yml` runs on Sunday at 07:07 Pacific time, for the
+week that starts the next day, with a catch-up on Monday at the same time; GitHub may
+start it hours late. It reads the committed data, fetches nothing and uses no LLM. It
+never opens two digests for the same week.
 
 ### LLM help (optional)
 

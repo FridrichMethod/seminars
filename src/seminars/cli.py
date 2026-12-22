@@ -532,6 +532,8 @@ def digest(
 ) -> None:
     """Open this week's digest issue (idempotent per week) and close the previous one.
 
+    A Sunday belongs to the week that starts the next day.
+
     The dry run is the only output of this program that is not ASCII: the
     digest is bilingual, and it is written as UTF-8.
     """

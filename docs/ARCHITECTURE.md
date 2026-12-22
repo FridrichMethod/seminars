@@ -460,9 +460,12 @@ The LLM credentials reach only the step that runs the pipeline and the smoke ste
 project is installed by a step of its own before a step that holds a credential, and the
 job that can push runs no project code.
 
-**`digest.yml`**: Monday at 07:07 Pacific time, a catch-up on Tuesday, and by hand (with
-`dry_run` to print the digest instead). One job with `contents: read` and `issues: write`;
-it reads the committed data, fetches nothing and uses no LLM.
+**`digest.yml`**: Sunday at 07:07 Pacific time, a catch-up on Monday, and by hand (with
+`dry_run` to print the digest instead). GitHub may start a scheduled run hours late, so the
+digest is posted the day before its week: every run on a Sunday, by hand too, takes the week
+that starts the next day, and a run on any other day takes the week of that day. One job
+with `contents: read` and `issues: write`; it reads the committed data, fetches nothing and
+uses no LLM.
 
 ## Known limits
 
