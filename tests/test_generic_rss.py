@@ -17,7 +17,7 @@ from seminars.config import load_sources
 from seminars.http import offline_client
 from seminars.models import TBA_TITLE, EventDraft, SourceConfig
 from seminars.pipeline import times
-from seminars.sources.base import ForeignHostError, ParseError, get_adapter
+from seminars.sources.base import AdapterError, ForeignHostError, ParseError, get_adapter
 from seminars.sources.generic import rss as rss_module
 from seminars.sources.generic.common import AdapterConfigError
 from seminars.sources.generic.rss import RssAdapter, RssParams, feed_moment, load_params
@@ -615,7 +615,25 @@ class TestListPages:
         assert [d.title for d in drafts] == ["A", "B", "C"]
         assert all(d.native_id is None for d in drafts)
 
-    def test_the_pager_stops_at_the_page_limit_and_at_repeated_links(self) -> None:
+    def test_a_list_longer_than_the_page_limit_fails_instead_of_losing_its_end(self) -> None:
+        # Read as a full list, the talks of the third page would count as missing.
+        source = list_source(list_page={"primary": True, "pager": "a.more"}, max_list_pages=2)
+        pages = {
+            FEED_URL: rss(),
+            LIST_URL: listing(card("A", "2026-11-16T16:30:00-08:00"), pager="?page=1"),
+        }
+        in_window = listing(card("B", "2026-12-16T16:30:00-08:00"), pager="?page=2")
+        http = serve(**pages, **{f"{LIST_URL}?page=1": in_window})
+        with pytest.raises(AdapterError, match=r"max_list_pages \(2\)"):
+            run(source, http)
+        assert http.requests == [FEED_URL, LIST_URL, f"{LIST_URL}?page=1"]
+        beyond = listing(card("B", "2027-06-16T16:30:00-07:00"), pager="?page=2")
+        last = listing(card("B", "2026-12-16T16:30:00-08:00"))
+        for page in (beyond, last):
+            drafts = run(source, serve(**pages, **{f"{LIST_URL}?page=1": page}))
+            assert [d.title for d in drafts] == ["A", "B"]
+
+    def test_the_pager_stops_at_a_repeated_link(self) -> None:
         source = list_source(list_page={"primary": True, "pager": "a.more"}, max_list_pages=5)
         page = listing(card("A", "2026-11-16T16:30:00-08:00"), pager=LIST_URL)
         http = serve(**{FEED_URL: rss(), LIST_URL: page})

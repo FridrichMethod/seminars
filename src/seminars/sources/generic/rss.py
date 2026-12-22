@@ -15,9 +15,11 @@ The feed is the first URL of the source (``url``, else the first of
   ``detail_page.fetch`` asks for it, by the detail page of that card.
 * List first (``list_page.primary: true``): every card is a draft, whether
   or not a feed item joins it; feed items without a card are dropped. The
-  list is paged through ``list_page.pager`` (at most ``max_list_pages``
-  pages), stopping at the first page without a pager link or a card, or
-  whose last card starts at or after the end of the run window.
+  list is paged through ``list_page.pager``, stopping at the first page
+  without a pager link or a card, or whose last card starts at or after
+  the end of the run window. A list that needs more than
+  ``max_list_pages`` pages for that fails the source rather than
+  returning part of it.
 
 Keys of ``params`` (an unknown key is an error that names it;
 ``extra_hosts`` is read by the shared host check):
@@ -117,6 +119,7 @@ from seminars.models import (
     TimeWindow,
 )
 from seminars.sources.base import (
+    AdapterError,
     ForeignHostError,
     ParseError,
     absolute_url,
@@ -680,11 +683,11 @@ class RssAdapter:
     def _fetch_list(
         http: HttpClient, source: SourceConfig, params: RssParams, url: str, window: TimeWindow
     ) -> list[FetchedDocument]:
-        """A list page and the pages its pager leads to (bounded by max_list_pages)."""
+        """A list page and the pages its pager leads to, at most max_list_pages in all."""
         assert params.list_page is not None
         pages = [get_document(http, source, url, "list")]
         zone = ZoneInfo(source.timezone)
-        while params.list_page.pager and len(pages) < params.max_list_pages:
+        while params.list_page.pager:
             page = pages[-1]
             cards = read_cards(params.list_page, page)
             if not cards or not starts_before(cards[-1].start, window.end, zone):
@@ -697,6 +700,11 @@ class RssAdapter:
                 break
             if not on_source_host(source, following):
                 raise ForeignHostError(source.id, following)
+            if len(pages) == params.max_list_pages:
+                raise AdapterError(
+                    f"source {source.id}: more than max_list_pages ({params.max_list_pages}) "
+                    "list pages before the end of the window"
+                )
             pages.append(get_document(http, source, following, "list"))
         return pages
 

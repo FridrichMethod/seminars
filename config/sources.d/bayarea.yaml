@@ -38,7 +38,8 @@
 # - Paging (list_page.pager, max_list_pages per source): fetch the list, then the page
 #   that the "Load More Events" link names (?page=1, ?page=2, ...), and stop at the
 #   first page that has no such link, has no card, or whose last card starts at or
-#   after the window end, or after max_list_pages pages.
+#   after the window end. A list that needs more than max_list_pages pages fails the
+#   source, so the number is one that no list reaches in normal operation.
 # - detail_page.fetch is "never": no detail page of these sites was recorded, and a
 #   card has everything but the abstract.
 # - Per source: event_type_names, card_fields (which part of a card holds which field;
@@ -448,8 +449,9 @@ sources:
     params:
       <<: *su-event-params
       # 3 pages cover the window of 2026-11-11: page 0 ends on 2026-12-11, page 1 on
-      # 2027-02-25, page 2 runs to 2027-05-13, past the window end (2027-03-12).
-      max_list_pages: 3
+      # 2027-02-25, page 2 runs to 2027-05-13, past the window end (2027-03-12). The
+      # limit leaves room for a fuller calendar.
+      max_list_pages: 5
       series_from: type
       event_type_names:
         Astrophysics Colloquium: colloquium
