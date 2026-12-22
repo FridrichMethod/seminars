@@ -1007,11 +1007,14 @@ departments:
 # of "departments" (ignoring case, accents and punctuation). An event that carries
 # one is excluded by the filter with reason out_of_scope, whatever its title, its
 # other categories or its source fields say, and never goes to the LLM. For units
-# that share a school with ones that hold talks, but whose events are not talks.
+# whose events are not talks, although they share a school with talks or read like
+# them.
 out_of_scope_categories:
   # Courses for practising clinicians (accredited CME), not academic talks; the
   # owner's choice of 2026-11-11. Their records also carry "School of Medicine".
   - Stanford Center for Continuing Medical Education
+  # Wellness classes for employees (nutrition, sleep, stress), not academic talks.
+  - Stanford BeWell
 
 # Filter phrases per exclusion reason (seminars.classify.filters). A phrase in the
 # title or the series excludes the event, unless the title or the series also
