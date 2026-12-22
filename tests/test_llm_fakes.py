@@ -33,7 +33,8 @@ class FakeRunner:
 
     ``--version`` and ``login status`` are answered from ``version`` and
     ``login`` without using up the script; set either to an exception to
-    make that command fail. The default login answer is what the codex
+    make that command fail. ``versions`` gives a command of its own name
+    another version. The default login answer is what the codex
     client really prints: one line on its standard error output. Every
     other request takes the next reply: a result, an exception to raise, or
     a function of the request (which can look at the files and the
@@ -43,6 +44,7 @@ class FakeRunner:
     def __init__(self, *replies: CliReply, version: str = "9.9.9") -> None:
         self.requests: list[CliRequest] = []
         self.version: str | Exception = version
+        self.versions: dict[str, str | Exception] = {}
         self.login: CliResult | Exception = CliResult(0, "", "Logged in using ChatGPT\n")
         self._script: deque[CliReply] = deque(replies)
 
@@ -58,9 +60,10 @@ class FakeRunner:
     def __call__(self, request: CliRequest) -> CliResult:
         self.requests.append(request)
         if request.argv[1:] == ("--version",):
-            if isinstance(self.version, Exception):
-                raise self.version
-            return CliResult(0, f"{self.version} (fake client)\n", "")
+            version = self.versions.get(request.argv[0], self.version)
+            if isinstance(version, Exception):
+                raise version
+            return CliResult(0, f"{version} (fake client)\n", "")
         if request.argv[1:] == ("login", "status"):
             if isinstance(self.login, Exception):
                 raise self.login

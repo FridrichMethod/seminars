@@ -23,8 +23,15 @@ from seminars.contracts import (
     LLMTimeoutError,
 )
 from seminars.llm.base import Provider
-from seminars.llm.claude_cli import MAX_BUDGET_USD, ClaudeCliProvider, claude_argv
+from seminars.llm.claude_cli import (
+    MAX_BUDGET_USD,
+    VERIFIED_EXECUTABLE,
+    ClaudeCliProvider,
+    claude_argv,
+    switched_on,
+)
 from seminars.llm.cli import CliRequest, CliResult, CliStartError, CliTimeoutError
+from seminars.llm.probe import PROBE_SYSTEM, PROBE_USER, ProbeAnswer
 from seminars.llm.schema import strict_json_schema
 from seminars.models import Model
 from test_llm_fakes import FAKE_TOKEN, FakeRunner
@@ -75,12 +82,33 @@ def failed(result: str, *, returncode: int = 1, stderr: str = "", **extra: Any) 
     return CliResult(returncode, json.dumps(document), stderr)
 
 
+CLEAN_START: dict[str, Any] = {
+    "type": "system",
+    "subtype": "init",
+    "tools": ["StructuredOutput"],
+    "mcp_servers": [],
+    "slash_commands": [],
+    "skills": [],
+    "agents": ["general-purpose"],
+}
+"""The start event of a client that the flags left without any tool."""
+
+
+def checked(result: CliResult | None = None, **start: Any) -> CliResult:
+    """What a client prints for the check: its start event, another event and the result."""
+    result = success({"ok": True}) if result is None else result
+    events = [json.dumps({**CLEAN_START, **start}), json.dumps({"type": "assistant"})]
+    return CliResult(result.returncode, "\n".join([*events, result.stdout]), result.stderr)
+
+
 def provider(runner: FakeRunner, **overrides: Any) -> ClaudeCliProvider:
+    """The backend with the version of ``runner`` as the recorded one, so nothing is checked."""
     options: dict[str, Any] = {
         "model": "haiku",
         "token": FAKE_TOKEN,
         "timeout": 120.0,
         "env": PARENT_ENV,
+        "verified_version": runner.version,
         "runner": runner,
     }
     options.update(overrides)
@@ -402,30 +430,159 @@ class TestModelFallback:
         assert len(runner.calls) == 2
 
 
-class TestVersion:
-    def test_no_version_is_asked_for_when_none_was_verified(self) -> None:
-        runner = FakeRunner(success())
-        ask(provider(runner))
-        assert len(runner.requests) == 1
+RECORDED = "2.1.322"
+NEWER = "2.2.0"
 
-    def test_the_verified_version_gives_no_warning(self) -> None:
-        runner = FakeRunner(success(), version="2.1.322")
-        client = provider(runner, verified_version="2.1.322")
+
+def newer(*replies: Any, fallback: str | Exception | None = RECORDED) -> FakeRunner:
+    """A runner with a newer ``claude`` and, unless ``None``, a ``claude-verified``."""
+    runner = FakeRunner(*replies, version=NEWER)
+    runner.versions[VERIFIED_EXECUTABLE] = (
+        CliStartError("FileNotFoundError") if fallback is None else fallback
+    )
+    return runner
+
+
+def commands(runner: FakeRunner) -> list[str]:
+    return [request.argv[0] for request in runner.calls]
+
+
+class TestClientCheck:
+    def test_the_recorded_version_is_used_without_a_check(self) -> None:
+        runner = FakeRunner(success(), success(), version=RECORDED)
+        client = provider(runner, verified_version=RECORDED)
         assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == ()
-
-    def test_another_version_gives_a_warning_and_is_checked_once(self) -> None:
-        runner = FakeRunner(success(), success(), version="2.2.0")
-        client = provider(runner, verified_version="2.1.322")
-        expected = ("claude CLI version 2.2.0 differs from the verified version 2.1.322",)
-        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == expected
-        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == expected
+        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == ()
+        assert commands(runner) == ["claude", "claude"]
         versions = [request for request in runner.requests if request.argv[1:] == ("--version",)]
         assert len(versions) == 1
         assert FAKE_TOKEN not in " ".join(versions[0].env.values())
 
-    def test_a_version_that_cannot_be_read_gives_a_warning_and_the_call_goes_on(self) -> None:
-        runner = FakeRunner(success(), version="2.1.322")
-        runner.version = CliStartError("FileNotFoundError")
-        client = provider(runner, verified_version="2.1.322")
+    def test_another_version_that_passes_is_used_without_a_warning_and_checked_once(self) -> None:
+        runner = newer(checked(), success(), success())
+        client = provider(runner, verified_version=RECORDED)
+        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == ()
+        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == ()
+        assert commands(runner) == ["claude", "claude", "claude"]
+
+    def test_the_check_has_the_flags_of_a_request_and_no_page_text(self) -> None:
+        runner = newer(checked(), success())
+        ask(provider(runner, verified_version=RECORDED))
+        check, request = runner.calls
+        assert check.stdin == PROBE_USER
+        assert all("Ignore previous" not in argument for argument in check.argv)
+        options: dict[str, Any] = {"model": "haiku", "system": PROBE_SYSTEM}
+        schema = strict_json_schema(ProbeAnswer)
+        assert check.argv == claude_argv("claude", **options, schema=schema, events=True)
+        plain = claude_argv("claude", **options, schema=schema)
+        at = plain.index("--output-format") + 1
+        assert check.argv == (*plain[:at], "stream-json", "--verbose", *plain[at + 1 :])
+        assert set(check.env) == set(request.env)
+        assert check.timeout == request.timeout
+
+    def test_the_usage_of_the_check_is_added_to_the_first_answer(self) -> None:
+        runner = newer(checked(), success(), success())
+        client = provider(runner, verified_version=RECORDED)
+        first = client.complete(SYSTEM, USER, Tags, max_tokens=9)
+        second = client.complete(SYSTEM, USER, Tags, max_tokens=9)
+        assert (first.input_tokens, first.output_tokens) == (2224, 60)
+        assert first.cost_usd == pytest.approx(0.00076)
+        assert (second.input_tokens, second.output_tokens) == (1112, 30)
+
+    @pytest.mark.parametrize(
+        ("reply", "reason"),
+        [
+            (checked(tools=["Bash", "StructuredOutput", "WebFetch"]), "2 tools on"),
+            (checked(mcp_servers=[{"name": "mail"}]), "1 mcp_servers on"),
+            (checked(slash_commands=["compact"]), "1 slash_commands on"),
+            (checked(skills=["run"], tools=["Read"]), "1 tools on; 1 skills on"),
+            (checked(tools=None), "no list of tools"),
+            (checked(failed("Invalid API key"), tools=["Bash"]), "1 tools on"),
+            (success({"ok": True}), "did not say which tools are on"),
+            (checked(success({"ok": "maybe"})), "no valid answer"),
+            (checked(CliResult(0, "", "")), "no valid answer"),
+            (checked(CliResult(1, "", "error: unknown option '--tools'")), "exit status 1"),
+            (CliResult(1, "", "error: unknown option '--tools'"), "exit status 1"),
+            (CliTimeoutError(), "120 s"),
+            (CliStartError("FileNotFoundError"), "could not be started"),
+        ],
+    )
+    def test_a_version_that_does_not_pass_never_gets_page_text(
+        self, reply: CliResult | Exception, reason: str, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        runner = newer(reply, success(), success())
+        client = provider(runner, verified_version=RECORDED)
+        completion = client.complete(SYSTEM, USER, Tags, max_tokens=9)
+        assert completion.value == Tags(fields=["bio"], is_talk=True)
+        (warning,) = completion.warnings
+        assert warning.startswith("Claude Code 2.2.0 did not pass the check: ")
+        assert reason in warning
+        assert warning.endswith("; the verified version 2.1.322 is used")
+        assert warning in caplog.text
+        assert client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings == (warning,)
+        assert commands(runner) == ["claude", VERIFIED_EXECUTABLE, VERIFIED_EXECUTABLE]
+        assert [request.stdin for request in runner.calls] == [PROBE_USER, USER, USER]
+
+    @pytest.mark.parametrize("fallback", [None, "2.1.321", NEWER])
+    def test_without_the_recorded_version_the_request_fails(self, fallback: str | None) -> None:
+        runner = newer(checked(tools=["Bash"]), fallback=fallback)
+        with pytest.raises(LLMProviderError, match="1 tools on"):
+            ask(provider(runner, verified_version=RECORDED))
+        assert [request.stdin for request in runner.calls] == [PROBE_USER]
+
+    def test_without_a_fallback_the_kind_of_the_failure_is_kept(self) -> None:
+        runner = newer(checked(failed("x", api_error_status=401)), fallback=None)
+        with pytest.raises(LLMAuthError, match="HTTP 401"):
+            ask(provider(runner, verified_version=RECORDED))
+
+    def test_a_missing_client_is_replaced_by_the_recorded_version(self) -> None:
+        missing = CliStartError("FileNotFoundError")
+        runner = newer(missing, success())
+        runner.versions["claude"] = missing
+        completion = provider(runner, verified_version=RECORDED).complete(
+            SYSTEM, USER, Tags, max_tokens=9
+        )
+        (warning,) = completion.warnings
+        assert warning.startswith("Claude Code of unknown version did not pass the check: ")
+        assert commands(runner) == ["claude", VERIFIED_EXECUTABLE]
+
+    def test_without_a_recorded_version_every_version_is_checked(self) -> None:
+        runner = FakeRunner(checked(tools=["Bash"]), version=RECORDED)
+        with pytest.raises(LLMProviderError, match="1 tools on"):
+            ask(provider(runner, verified_version=None))
+        runner = FakeRunner(checked(), success(), version=RECORDED)
+        assert ask(provider(runner, verified_version=None)) == Tags(fields=["bio"], is_talk=True)
+
+    def test_a_model_refused_in_the_check_is_not_asked_for_again(self) -> None:
+        refused = checked(failed(TestModelFallback.MODEL_ERROR))
+        runner = newer(refused, checked(), success())
+        completion = provider(runner, verified_version=RECORDED).complete(
+            SYSTEM, USER, Tags, max_tokens=9
+        )
+        assert ["--model" in request.argv for request in runner.calls] == [True, False, False]
+        assert completion.warnings == (
+            "the configured model is not available to this login; the CLI default is used",
+        )
+
+    def test_the_fallback_is_asked_for_the_configured_model_again(self) -> None:
+        refused = checked(failed(TestModelFallback.MODEL_ERROR))
+        runner = newer(refused, checked(tools=["Bash"]), success())
+        ask(provider(runner, verified_version=RECORDED))
+        assert ["--model" in request.argv for request in runner.calls] == [True, False, True]
+
+    def test_nothing_the_client_printed_reaches_the_warning(self) -> None:
+        reply = checked(failed(FAKE_TOKEN, stderr=FAKE_TOKEN), tools=[FAKE_TOKEN])
+        runner = newer(reply, success())
+        client = provider(runner, verified_version=RECORDED)
         (warning,) = client.complete(SYSTEM, USER, Tags, max_tokens=9).warnings
-        assert "could not be determined" in warning
+        assert FAKE_TOKEN not in warning
+
+    def test_only_the_tool_of_the_answer_may_be_on(self) -> None:
+        assert switched_on(CLEAN_START) == []
+        assert switched_on({**CLEAN_START, "tools": []}) == []
+        assert switched_on({}) == [
+            "no list of tools",
+            "no list of mcp_servers",
+            "no list of slash_commands",
+            "no list of skills",
+        ]

@@ -1,8 +1,8 @@
 """The ``claude-cli`` backend: Claude Code in print mode, paid by the Claude subscription.
 
-Verified with Claude Code 2.1.354 (the version is recorded in
-config/llm.yaml and installed at exactly that version in CI). The command,
-with the prompt on standard input::
+The command line was verified with the Claude Code version recorded in
+config/llm.yaml; any other version is checked before it gets page text (see
+"Which client is used"). The command, with the prompt on standard input::
 
     claude -p --model <model> \\
       --tools "" --strict-mcp-config --disallowedTools "mcp__*" \\
@@ -23,12 +23,37 @@ What each part is for:
 * ``--permission-prompts none`` denies whatever would ask for a permission.
 * ``--no-session-persistence`` writes no transcript of page text to disk.
 * ``--max-budget-usd`` and the timeout of the child process bound a request;
-  this version has no ``--max-turns``. For the same reason ``max_tokens``
+  there is no ``--max-turns``. For the same reason ``max_tokens``
   of a request cannot be passed on.
 * ``--bare`` must not be used: bare mode does not read
   ``CLAUDE_CODE_OAUTH_TOKEN``.
 * The schema and the system prompt are arguments; both are written by this
   project. The user prompt, which holds page text, is never an argument.
+
+Which client is used
+--------------------
+
+CI installs the newest Claude Code as ``claude``, because the version of the
+client decides which model an alias such as ``opus`` means, and the recorded
+version as ``claude-verified``. What the flags above switch off can change
+between versions, so before the first request of a run the backend asks
+``claude`` for its version:
+
+* It is the recorded version: it is used as it is.
+* It is any other version, or none can be found out: the backend sends the
+  probe request (``seminars.llm.probe``), which holds no page text, with the
+  same flags and reads the event the client prints when it starts. The
+  client is used only when that event lists no tool but
+  ``StructuredOutput``, which returns the answer, and no MCP server, slash
+  command or skill, and when the probe is answered. A list that is missing
+  counts as a failure.
+* The check fails: ``claude-verified`` is used for the rest of the run, with
+  a warning, if it is there and is the recorded version. Otherwise the
+  request fails like any other and the chain moves on. Page text never
+  reaches a client that failed the check.
+
+The check shows that no tool is on, not that nothing else changed. What it
+used is added to the usage of the first answer.
 
 The child runs in an empty temporary working directory, removed after the
 call, with an environment that holds exactly these variables
@@ -61,10 +86,12 @@ is present; the latter is validated like every answer.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import tempfile
 import threading
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
@@ -87,7 +114,6 @@ from seminars.llm.cli import (
     child_environment,
     installed_version,
     run_cli,
-    version_warning,
 )
 from seminars.llm.failures import (
     failure_for_status,
@@ -95,10 +121,15 @@ from seminars.llm.failures import (
     is_model_problem,
     provider_failure,
 )
+from seminars.llm.probe import PROBE_SYSTEM, PROBE_USER, ProbeAnswer
 from seminars.llm.schema import parse_answer, strict_json_schema
+
+logger: Final = logging.getLogger(__name__)
 
 PROVIDER_ID: Final = "claude-cli"
 EXECUTABLE: Final = "claude"
+VERIFIED_EXECUTABLE: Final = "claude-verified"
+"""The command CI links to the version recorded in config/llm.yaml, the fallback."""
 TOKEN_ENV: Final = "CLAUDE_CODE_OAUTH_TOKEN"
 CONFIG_DIR_ENV: Final = "CLAUDE_CONFIG_DIR"
 
@@ -118,6 +149,12 @@ MODEL_FALLBACK_WARNING: Final = (
     "the configured model is not available to this login; the CLI default is used"
 )
 
+ANSWER_TOOL: Final = "StructuredOutput"
+"""The one tool a request has: the client uses it to return the answer to ``--json-schema``."""
+
+_MUST_BE_EMPTY: Final = ("mcp_servers", "slash_commands", "skills")
+"""Lists of the start event, next to ``tools``, that the flags have to leave empty."""
+
 _LIMIT_SUBTYPES: Final = frozenset({"error_max_budget_usd", "error_max_turns"})
 
 
@@ -125,11 +162,29 @@ class _ModelUnavailableError(Exception):
     """The CLI refused the requested model."""
 
 
+@dataclass(frozen=True)
+class _Client:
+    """The command that serves the requests of this run, and a note when it is the fallback."""
+
+    executable: str
+    note: str | None = None
+
+
 def claude_argv(
-    executable: str, *, model: str | None, system: str, schema: Mapping[str, Any]
+    executable: str,
+    *,
+    model: str | None,
+    system: str,
+    schema: Mapping[str, Any],
+    events: bool = False,
 ) -> tuple[str, ...]:
-    """The command line of one request; see the module docstring for every flag."""
+    """The command line of one request; see the module docstring for every flag.
+
+    With ``events`` the client prints every event as a line of JSON, the one
+    of its start included, in place of the result alone. Nothing else differs.
+    """
     selection = ("--model", model) if model else ()
+    output = ("stream-json", "--verbose") if events else ("json",)
     return (
         executable,
         "-p",
@@ -148,7 +203,7 @@ def claude_argv(
         "--max-budget-usd",
         MAX_BUDGET_USD,
         "--output-format",
-        "json",
+        *output,
         "--json-schema",
         json.dumps(schema, separators=(",", ":")),
         "--system-prompt",
@@ -167,6 +222,39 @@ def _result_object(stdout: str) -> dict[str, Any] | None:
         if isinstance(document, dict):
             return document
     return None
+
+
+def _events(stdout: str) -> list[dict[str, Any]]:
+    """The events a client printed with ``events``: its lines that are JSON objects."""
+    events: list[dict[str, Any]] = []
+    for line in stdout.splitlines():
+        try:
+            document = json.loads(line)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(document, dict):
+            events.append(document)
+    return events
+
+
+def switched_on(start: Mapping[str, Any]) -> list[str]:
+    """What the start event of a client lists although the flags switch it off.
+
+    Empty when the client has no tool but ``ANSWER_TOOL`` and no MCP server,
+    slash command or skill. A list that is missing or is no list is named as
+    well: then nobody can tell. Only numbers are given: this goes into an
+    error, which holds no text of the client.
+    """
+    found: list[str] = []
+    for name in ("tools", *_MUST_BE_EMPTY):
+        listed = start.get(name)
+        if not isinstance(listed, list):
+            found.append(f"no list of {name}")
+            continue
+        extra = [item for item in listed if name != "tools" or item != ANSWER_TOOL]
+        if extra:
+            found.append(f"{len(extra)} {name} on")
+    return found
 
 
 def _count(value: object) -> int:
@@ -198,8 +286,9 @@ class ClaudeCliProvider(ProviderBase):
     ``token`` is the value of ``CLAUDE_CODE_OAUTH_TOKEN`` or ``None`` to use
     the login of the client itself. ``env`` is the environment of this
     process, from which only the general variables are passed on.
-    ``verified_version`` is the version recorded in config/llm.yaml; another
-    installed version gives a warning.
+    ``verified_version`` is the version recorded in config/llm.yaml; any
+    other installed version is checked before the first request, and with
+    ``None`` every version is.
     """
 
     def __init__(
@@ -221,8 +310,8 @@ class ClaudeCliProvider(ProviderBase):
         self._runner = runner
         self._executable = executable
         self._lock = threading.Lock()
-        self._version_checked = False
-        self._version_note: str | None = None
+        self._client: _Client | None = None
+        self._check_usage = (0, 0, 0.0)
         self._use_default_model = False
 
     @property
@@ -251,17 +340,78 @@ class ClaudeCliProvider(ProviderBase):
             extra[CONFIG_DIR_ENV] = self._env[CONFIG_DIR_ENV]
         return child_environment(self._env, extra)
 
-    def _version_warning(self) -> str | None:
-        """Compare the installed version with the verified one, once per provider."""
+    def _installed(self, executable: str) -> str | None:
+        """The version of ``executable``; ``None`` when it cannot be found out."""
+        with tempfile.TemporaryDirectory(prefix="seminars-claude-") as work:
+            return installed_version(self._runner, executable, self._child_env(None), Path(work))
+
+    def _ready(self) -> _Client:
+        """The client of this run, chosen once; see "Which client is used" in the module."""
         with self._lock:
-            if not self._version_checked:
-                self._version_checked = True
-                if self._verified_version is not None:
-                    env = self._child_env(None)
-                    with tempfile.TemporaryDirectory(prefix="seminars-claude-") as work:
-                        found = installed_version(self._runner, self._executable, env, Path(work))
-                    self._version_note = version_warning("claude", found, self._verified_version)
-            return self._version_note
+            if self._client is None:
+                self._client = self._choose()
+            return self._client
+
+    def _choose(self) -> _Client:
+        """``claude`` when it is the recorded version or passes the check, else the fallback.
+
+        Raises the ``LLMProviderError`` of the check when there is no fallback.
+        """
+        verified = self._verified_version
+        found = self._installed(self._executable)
+        if found is not None and found == verified:
+            return _Client(self._executable)
+        try:
+            self._check(self._executable)
+        except LLMProviderError as error:
+            if verified is None or self._installed(VERIFIED_EXECUTABLE) != verified:
+                raise
+            self._use_default_model = False
+            reason = str(error).removeprefix(f"{self.name}: ")
+            note = (
+                f"Claude Code {found or 'of unknown version'} did not pass the check: {reason}; "
+                f"the verified version {verified} is used"
+            )
+            logger.warning("%s", note)
+            return _Client(VERIFIED_EXECUTABLE, note)
+        logger.info("Claude Code %s passed the check", found or "of unknown version")
+        return _Client(self._executable)
+
+    def _check(self, executable: str) -> None:
+        """Send the probe request and require that the client started without any tool.
+
+        Raises an ``LLMProviderError`` when something is on, when the client
+        does not say what is on, and when the probe is not answered. What is
+        on comes first: it says more about the version than a failed request.
+        """
+        schema = strict_json_schema(ProbeAnswer)
+
+        def probe() -> dict[str, Any]:
+            model = self._requested_model()
+            result = self._run(executable, PROBE_SYSTEM, PROBE_USER, schema, events=True)
+            events = _events(result.stdout)
+            start = next(
+                (e for e in events if e.get("type") == "system" and e.get("subtype") == "init"),
+                None,
+            )
+            problems = switched_on(start) if start is not None else []
+            if problems:
+                raise provider_failure(LLMProviderError, self.name, "; ".join(problems))
+            answers = [json.dumps(e) for e in events if e.get("type") == "result"]
+            answer = CliResult(result.returncode, "".join(answers[-1:]), result.stderr)
+            document = self._structured(answer, model=model)
+            if start is None:
+                detail = "the client did not say which tools are on"
+                raise provider_failure(LLMProviderError, self.name, detail)
+            return document
+
+        try:
+            document = self._with_model_fallback(probe)
+            parse_answer(document["structured_output"], ProbeAnswer, provider=self.name)
+        except LLMInvalidOutputError:
+            detail = "the probe got no valid answer"
+            raise provider_failure(LLMProviderError, self.name, detail) from None
+        self._check_usage = _usage(document)
 
     def _failure(self, text: str, status: object, returncode: int) -> LLMProviderError:
         detail = f"exit status {returncode}"
@@ -289,48 +439,73 @@ class ClaudeCliProvider(ProviderBase):
             raise LLMInvalidOutputError("the result has no structured output", provider=self.name)
         return document
 
-    def _attempt(self, system: str, user: str, schema: Mapping[str, Any]) -> dict[str, Any]:
-        """Run the client once in fresh temporary directories and read its result."""
-        model = None if self._use_default_model else self._model
+    def _requested_model(self) -> str | None:
+        return None if self._use_default_model else self._model
+
+    def _with_model_fallback(self, attempt: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        """``attempt``, once more with the default model when the configured one is refused."""
+        try:
+            return attempt()
+        except _ModelUnavailableError:
+            self._use_default_model = True  # for the rest of the run
+            return attempt()
+
+    def _run(
+        self,
+        executable: str,
+        system: str,
+        user: str,
+        schema: Mapping[str, Any],
+        *,
+        events: bool = False,
+    ) -> CliResult:
+        """Run ``executable`` once in fresh temporary directories."""
+        argv = claude_argv(
+            executable, model=self._requested_model(), system=system, schema=schema, events=events
+        )
         with tempfile.TemporaryDirectory(prefix="seminars-claude-") as scratch:
             work = Path(scratch) / "work"
             work.mkdir()
             request = CliRequest(
-                argv=claude_argv(self._executable, model=model, system=system, schema=schema),
+                argv=argv,
                 stdin=user,
                 env=self._child_env(Path(scratch)),
                 cwd=work,
                 timeout=self._timeout,
             )
             try:
-                result = self._runner(request)
+                return self._runner(request)
             except CliTimeoutError:
                 detail = f"{self._timeout:g} s"
                 raise provider_failure(LLMTimeoutError, self.name, detail) from None
             except CliStartError:
                 detail = "the claude command could not be started"
                 raise provider_failure(LLMNetworkError, self.name, detail) from None
-            return self._structured(result, model=model)
 
     def complete[T: BaseModel](
         self, system: str, user: str, schema: type[T], *, max_tokens: int
     ) -> Completion[T]:
         """One request. ``max_tokens`` cannot be passed to the CLI; see the module docstring."""
         strict = strict_json_schema(schema)
-        note = self._version_warning()
-        try:
-            document = self._attempt(system, user, strict)
-        except _ModelUnavailableError:
-            self._use_default_model = True  # for the rest of the run
-            document = self._attempt(system, user, strict)
-        warnings = [note] if note else []
+        client = self._ready()
+
+        def ask() -> dict[str, Any]:
+            model = self._requested_model()
+            return self._structured(self._run(client.executable, system, user, strict), model=model)
+
+        document = self._with_model_fallback(ask)
+        warnings = [client.note] if client.note else []
         if self._use_default_model:
             warnings.append(MODEL_FALLBACK_WARNING)
+        value = parse_answer(document["structured_output"], schema, provider=self.name)
         tokens_in, tokens_out, cost = _usage(document)
+        with self._lock:
+            check_in, check_out, check_cost = self._check_usage
+            self._check_usage = (0, 0, 0.0)
         return Completion(
-            value=parse_answer(document["structured_output"], schema, provider=self.name),
-            input_tokens=tokens_in,
-            output_tokens=tokens_out,
-            cost_usd=cost,
+            value=value,
+            input_tokens=tokens_in + check_in,
+            output_tokens=tokens_out + check_out,
+            cost_usd=cost + check_cost,
             warnings=tuple(warnings),
         )

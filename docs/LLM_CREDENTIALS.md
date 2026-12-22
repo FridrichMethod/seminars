@@ -80,8 +80,9 @@ to the provider that needs them, and never logged, not even a prefix.
   `pyproject.toml`. Every action of the workflows is pinned to the commit of a release.
 * `LLM_PROVIDERS`, `LLM_MODEL_<PROVIDER>` and `LLM_BASE_URL` are repository variables, not
   secrets.
-* Claude Code is installed only when `CLAUDE_CODE_OAUTH_TOKEN` exists, at exactly the
-  version recorded under `cli_versions` in `config/llm.yaml`. npm runs no install script
+* Claude Code is installed only when `CLAUDE_CODE_OAUTH_TOKEN` exists, in two versions: the
+  newest one as `claude` and the one recorded under `cli_versions` in `config/llm.yaml` as
+  `claude-verified` (see "Which version is used"). npm runs no install script
   (`--ignore-scripts`); the workflow links the binary of the platform package
   (`@anthropic-ai/claude-code-linux-x64`) in place of the placeholder that the skipped
   script of the package would replace.
@@ -297,7 +298,7 @@ stays out, in particular:
 The tests start both CLIs, replaced by stand-ins, from an environment that holds all of
 these and compare what each child process gets with this table.
 
-### claude-cli: Claude Code 2.1.354
+### claude-cli: Claude Code
 
 ```
 claude -p --model <model> \
@@ -315,14 +316,34 @@ claude -p --model <model> \
   `--disable-slash-commands` loads no skills or commands.
 * `--permission-prompts none` denies anything that would ask for a permission.
 * `--no-session-persistence` keeps no transcript of the page text on disk.
-* `--max-budget-usd` and the timeout bound one request; version 2.1.354 has no
-  `--max-turns`.
+* `--max-budget-usd` and the timeout bound one request; there is no `--max-turns`.
 * `--bare` is not used: bare mode does not read `CLAUDE_CODE_OAUTH_TOKEN`.
 * With a token, `CLAUDE_CONFIG_DIR` points to a temporary directory that is removed after
   the request. `DISABLE_AUTOUPDATER=1` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` keep
   the CLI from updating itself or sending anything on the side.
 * An answer counts only when `is_error` is false, `subtype` is `success` and
   `structured_output` is present.
+
+#### Which version is used
+
+The command line was verified with the version recorded in `config/llm.yaml`. CI installs the
+newest version as well, because the client decides which model the alias `opus` means. Before
+the first request of a run, the backend asks `claude` for its version. If it is not the
+recorded one, the client has to pass a check:
+
+* The backend sends the probe request, which holds no page text, with the flags above and
+  `--output-format stream-json --verbose`, and reads the event that the client prints when it
+  starts.
+* The client passes when that event lists no tool but `StructuredOutput` (which returns the
+  answer) and no MCP server, slash command or skill, and when the probe is answered. A list
+  that is missing counts as a failure.
+* A client that does not pass never gets page text. `claude-verified` is used for the rest of
+  the run if it is the recorded version, and the run report and the log say why. Without it
+  the provider has failed, and the chain moves on.
+
+The check shows that no tool is on; it cannot show every other change of a new version. A new
+number under `cli_versions` is needed only when the warning stays from run to run, or when
+the recorded version is too old for the service.
 
 ### codex-cli: Codex CLI 0.167.0
 
