@@ -266,11 +266,11 @@
       "other": "其他"
     },
     "event_types": {
-      "seminar": "研讨会",
+      "seminar": "学术报告",
       "colloquium": "学术讲座",
       "lecture": "讲座",
       "conference": "会议",
-      "workshop": "工作坊",
+      "workshop": "研讨会",
       "defense": "论文答辩",
       "other": "报告"
     },
