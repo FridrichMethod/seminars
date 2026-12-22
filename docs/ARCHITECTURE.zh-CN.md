@@ -327,7 +327,7 @@ key 由 prompt 版本、任务和输入文字组成，模型和 provider 都不�
 
 ## GitHub workflow
 
-每个 action 都固定到某个 release 的 commit SHA。Claude Code CLI 装两个版本：最新版要先通过检查才能拿到网页文字，`config/llm.yaml` 里记录的版本作为备用。
+每个 action 都固定到某个 release 的 commit SHA。Claude Code CLI 装两个版本：公开满 3 天的最新版要先通过检查才能拿到网页文字，`config/llm.yaml` 里记录的版本作为备用。
 能看到凭证的 workflow 从不为 pull request 运行。
 
 **`ci.yml`**：push 到 `main`、pull request 和手动触发时运行。只读 token，没有任何凭证，checkout 不保留

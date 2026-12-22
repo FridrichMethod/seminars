@@ -81,8 +81,10 @@ to the provider that needs them, and never logged, not even a prefix.
 * `LLM_PROVIDERS`, `LLM_MODEL_<PROVIDER>` and `LLM_BASE_URL` are repository variables, not
   secrets.
 * Claude Code is installed only when `CLAUDE_CODE_OAUTH_TOKEN` exists, in two versions: the
-  newest one as `claude` and the one recorded under `cli_versions` in `config/llm.yaml` as
-  `claude-verified` (see "Which version is used"). npm runs no install script
+  newest one that has been public for 3 days as `claude` and the one recorded under
+  `cli_versions` in `config/llm.yaml` as `claude-verified` (see "Which version is used").
+  The jobs that run it hold secrets; the 3 days (`npm install --before`) leave time to find
+  and withdraw a release that was tampered with. npm runs no install script
   (`--ignore-scripts`); the workflow links the binary of the platform package
   (`@anthropic-ai/claude-code-linux-x64`) in place of the placeholder that the skipped
   script of the package would replace.
@@ -327,9 +329,10 @@ claude -p --model <model> \
 #### Which version is used
 
 The command line was verified with the version recorded in `config/llm.yaml`. CI installs the
-newest version as well, because the client decides which model the alias `opus` means. Before
-the first request of a run, the backend asks `claude` for its version. If it is not the
-recorded one, the client has to pass a check:
+newest version that has been public for 3 days as well, because the client decides which model
+the alias `opus` means; a new Opus is therefore used about 3 days after the client that knows
+it. Before the first request of a run, the backend asks `claude` for its version. If it is not
+the recorded one, the client has to pass a check:
 
 * The backend sends the probe request, which holds no page text, with the flags above and
   `--output-format stream-json --verbose`, and reads the event that the client prints when it
@@ -343,7 +346,8 @@ recorded one, the client has to pass a check:
 
 The check shows that no tool is on; it cannot show every other change of a new version. A new
 number under `cli_versions` is needed only when the warning stays from run to run, or when
-the recorded version is too old for the service.
+the recorded version is too old for the service. The recorded version is installed whatever
+its age, so record one that has been public for at least 3 days.
 
 ### codex-cli: Codex CLI 0.167.0
 

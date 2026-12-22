@@ -430,8 +430,9 @@ commit (`tests/fixtures/README.md`).
 ## GitHub workflows
 
 Every action is pinned to the commit SHA of a release. The Claude Code CLI is installed in
-its newest version, which gets page text only after a check, and in the version of
-`config/llm.yaml`, the fallback. No workflow that sees a credential runs for a pull request.
+its newest version that has been public for 3 days, which gets page text only after a check,
+and in the version of `config/llm.yaml`, the fallback. No workflow that sees a credential runs
+for a pull request.
 
 **`ci.yml`**: on pushes to `main`, pull requests and by hand. Read-only token, no credential,
 the checkout keeps no token. Jobs:
