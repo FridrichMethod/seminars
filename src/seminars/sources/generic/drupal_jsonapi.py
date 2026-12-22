@@ -57,6 +57,10 @@ Parameters (``params``; any other key is a ``ConfigError`` that names it,
   (and then also for ``event_type_names``).
 * ``speaker_affiliation_attribute``: an attribute of the event node that
   holds the affiliation of its speakers; their labels are then names only.
+* ``allow_empty`` (default false): with ``true``, a run whose answer has an
+  empty ``data`` list is healthy (``seminars.outputs.health.allows_empty``).
+  For a site that has no event in the window between two terms; an answer
+  without a ``data`` list stays a ``ParseError``.
 
 Names (term names, series titles, speaker labels) and the title, before it
 is matched, have their whitespace collapsed and stripped: sites write
@@ -184,6 +188,7 @@ class DrupalParams(Model):
     event_type_names: dict[str, EventType] = {}
     title_patterns: list[re.Pattern[str]] = []
     speaker_affiliation_attribute: Name | None = None
+    allow_empty: bool = False
 
     @field_validator("title_patterns")
     @classmethod

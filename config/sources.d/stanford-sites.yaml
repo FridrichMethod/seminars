@@ -309,6 +309,7 @@ sources:
     default_event_type: lecture
     params:
       <<: *hs-jsonapi-params
+      allow_empty: true  # few lectures, and none in the window between two terms
       event_type_names: {Lectures: lecture}
     research:
       verified: 2026-11-11
@@ -727,6 +728,7 @@ sources:
     series: Frontiers in Biology
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       detail_page:
         fetch: never  # the detail page of this site has no body, only what the card has
       # The room is only in the free-text subheadline, "12/9/26, @MUNZER Auditorium,
@@ -875,6 +877,7 @@ sources:
     default_event_type: seminar
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       detail_page:
         # The shared detail_page, plus the speaker. A seminar names its speaker only in
         # the body, in the first sentence under the heading "Speaker Bio:" ("Dr. Ir.

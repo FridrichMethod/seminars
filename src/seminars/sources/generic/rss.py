@@ -66,6 +66,11 @@ Keys of ``params`` (an unknown key is an error that names it;
   A native all-day card of more than two days whose detail page was not
   read gives no draft: it can be such a series, which would be published
   as one event of many weeks.
+* ``allow_empty`` (default false): with ``true``, a run in which the feed
+  and the list page show nothing is healthy
+  (``seminars.outputs.health.allows_empty``). For a site that lists only
+  upcoming events and has none between two terms; a feed without items
+  next to a list page that still has cards is a ``ParseError`` then.
 * ``max_list_pages`` (default 1), ``exclude_types`` (card types dropped),
   ``event_type_names`` (card type -> event type), ``series_from: type`` (the
   card type is the series).
@@ -203,6 +208,7 @@ class RssParams(Model):
     detail_page: DetailPageParams = DetailPageParams()
     expand_schedule: bool = False
     skip_session_patterns: list[Pattern] = []
+    allow_empty: bool = False
     max_list_pages: Annotated[int, Field(ge=1, le=10)] = 1
     exclude_types: list[str] = []
     event_type_names: dict[str, EventType] = {}
@@ -731,6 +737,11 @@ class RssAdapter:
             raise ParseError(
                 f"source {source.id}: list_page.item {params.list_page.item!r} matches nothing, "
                 f"although the feed lists {len(items)} items"
+            )
+        if params.allow_empty and cards and not items:
+            raise ParseError(
+                f"source {source.id}: the feed lists nothing, "
+                f"although the list page shows {len(cards)} events"
             )
         zone = ZoneInfo(source.timezone)
         reference = local_day(payload.fetched_at, zone)

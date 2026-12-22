@@ -16,6 +16,7 @@ from fakes import FakeHttpClient
 from seminars.config import load_sources
 from seminars.http import offline_client
 from seminars.models import TBA_TITLE, EventDraft, SourceConfig
+from seminars.outputs.health import allows_empty
 from seminars.pipeline import times
 from seminars.sources.base import AdapterError, ForeignHostError, ParseError, get_adapter
 from seminars.sources.generic import rss as rss_module
@@ -72,6 +73,10 @@ class TestRecordedSources:
         drafts = run(SOURCES[source_id])
         assert drafts
         assert all(draft.source_id == source_id and draft.extraction == "feed" for draft in drafts)
+
+    def test_the_sources_that_may_list_nothing_between_terms(self) -> None:
+        quiet = {source_id for source_id in RSS_SOURCES if allows_empty(SOURCES[source_id])}
+        assert quiet == {"bayarea-pulse", "sites-biochemistry", "sites-systemx"}
 
     def test_bioengineering_cards_link_to_the_campus_calendar(self) -> None:
         http = offline_client("sites-bioengineering")
@@ -641,6 +646,16 @@ class TestListPages:
         for page in (beyond, last):
             drafts = run(source, serve(**pages, **{f"{LIST_URL}?page=1": page}))
             assert [d.title for d in drafts] == ["A", "B"]
+
+    def test_allow_empty_lets_a_list_run_dry_but_not_a_feed_lose_its_items(self) -> None:
+        source = list_source(list_page={"primary": True}, allow_empty=True)
+        assert allows_empty(source)
+        assert run(source, serve(**{FEED_URL: rss(), LIST_URL: listing()})) == []
+        page = listing(card("A", "2026-11-16T16:30:00-08:00"))
+        with pytest.raises(ParseError, match="the feed lists nothing"):
+            run(source, serve(**{FEED_URL: rss(), LIST_URL: page}))
+        with pytest.raises(ParseError, match="not an RSS or Atom feed"):
+            run(source, serve(**{FEED_URL: "<html></html>", LIST_URL: listing()}))
 
     def test_the_pager_stops_at_a_repeated_link(self) -> None:
         source = list_source(list_page={"primary": True, "pager": "a.more"}, max_list_pages=5)

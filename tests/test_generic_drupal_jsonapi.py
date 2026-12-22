@@ -21,6 +21,7 @@ from seminars.config import ConfigError
 from seminars.config.loader import load_sources
 from seminars.http import offline_client
 from seminars.models import EventDraft, RawPayload, SourceConfig, TimeWindow
+from seminars.outputs.health import allows_empty
 from seminars.sources import base
 from seminars.sources.base import AdapterError, ForeignHostError, ParseError
 from seminars.sources.generic.drupal_jsonapi import (
@@ -510,6 +511,15 @@ class TestParams:
             DrupalJsonApiAdapter().fetch(FakeHttpClient(), source, window=make_window())
         with pytest.raises(ConfigError):
             DrupalJsonApiAdapter().parse(make_payload(source_id=source.id), source)
+
+    def test_allow_empty_lets_an_answer_without_events_be_healthy(self) -> None:
+        source = example_source(allow_empty=True)
+        assert allows_empty(source)
+        assert parse_answer(answer([]), source) == []
+        with pytest.raises(ParseError, match="no data list"):
+            parse_answer("{}", source)
+        quiet = {source_id for source_id in SOURCES if allows_empty(configured(source_id))}
+        assert quiet == {"bayarea-litp", "sites-mrc"}
 
     def test_extra_hosts_is_left_to_the_shared_helpers(self) -> None:
         assert drupal_params(example_source(extra_hosts=["a.example.org"])).page_limit == 50

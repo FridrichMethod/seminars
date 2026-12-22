@@ -517,6 +517,7 @@ sources:
     series: Photon Science Seminar
     params:
       <<: *su-event-params
+      allow_empty: true  # upcoming events only, so nothing between two terms
       max_list_pages: 2
       series_from: type
       event_type_names: {Photon Science Seminars: seminar}
@@ -706,6 +707,7 @@ sources:
     default_fields: [physics]
     default_event_type: seminar
     params:
+      allow_empty: true  # no event in the window between two terms
       # The request scheme, field list and mapping of the template A sources in
       # config/sources.d/stanford-sites.yaml ("x-hs-jsonapi-params"), repeated here
       # because YAML anchors do not reach across files. One addition: the speaker's
