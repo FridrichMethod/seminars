@@ -44,6 +44,7 @@ from seminars.config import (
     load_settings,
     model_env_var,
 )
+from seminars.llm.claude_cli import EXECUTABLE, VERIFIED_EXECUTABLE
 from seminars.models import FEED_IDS
 from seminars.models.source import SOURCE_GROUP_PREFIXES
 from seminars.sources.base import GENERIC_ADAPTERS
@@ -765,7 +766,7 @@ printf '%s %s\\n' "$(basename "$0")" "$*" >> "$STUB_LOG"
 """
 
 PACKAGE: Final = "lib/node_modules/@anthropic-ai/claude-code"
-"""The CLI package of a global install, below the npm prefix."""
+"""The CLI package of a global install, below the prefix of the install."""
 
 NESTED_NATIVE: Final = f"{PACKAGE}/node_modules/@anthropic-ai/claude-code-linux-x64/claude"
 """Where a global install puts the binary of the platform package: npm does not hoist the
@@ -779,18 +780,24 @@ PLACEHOLDER: Final = f"{PACKAGE}/bin/claude.exe"
 
 STUB_NPM: Final = f"""#!/bin/sh
 printf 'npm %s\\n' "$*" >> "$STUB_LOG"
-case "$1" in
+command="$1"
+target="$STUB_NPM_PREFIX"
+case "$*" in *"${{STUB_NPM_FAIL:-no such call}}"*) failing=1 ;; *) failing=0 ;; esac
+while [ $# -gt 0 ]; do
+  if [ "$1" = --prefix ]; then target="$2"; fi
+  shift
+done
+case "$command" in
   root)
-    echo "$STUB_NPM_PREFIX/lib/node_modules"
-    exit "${{STUB_NPM_ROOT_STATUS:-0}}"
+    echo "$target/lib/node_modules"
     ;;
-  prefix) echo "$STUB_NPM_PREFIX" ;;
+  prefix) echo "$target" ;;
   install)
-    placeholder="$STUB_NPM_PREFIX/{PLACEHOLDER}"
-    mkdir -p "$(dirname "$placeholder")" "$STUB_NPM_PREFIX/bin"
+    placeholder="$target/{PLACEHOLDER}"
+    mkdir -p "$(dirname "$placeholder")" "$target/bin"
     cp "$STUB_PLACEHOLDER" "$placeholder"
     chmod 755 "$placeholder"
-    ln -sf "../{PLACEHOLDER}" "$STUB_NPM_PREFIX/bin/claude"
+    ln -sf "../{PLACEHOLDER}" "$target/bin/claude"
     case "${{STUB_NPM_LAYOUT:-nested}}" in
       nested) natives="{NESTED_NATIVE}" ;;
       hoisted) natives="{HOISTED_NATIVE}" ;;
@@ -798,24 +805,24 @@ case "$1" in
       *) natives="" ;;
     esac
     for relative in $natives; do
-      native="$STUB_NPM_PREFIX/$relative"
+      native="$target/$relative"
       mkdir -p "$(dirname "$native")"
       cp "$STUB_NATIVE" "$native"
       chmod 755 "$native"
     done
-    exit "${{STUB_NPM_STATUS:-0}}"
     ;;
 esac
+exit "$failing"
 """
-"""npm as far as the install step uses it: a global prefix, and an install that runs no
-script. Like the real global install it links ``claude`` to the placeholder of the package
-and puts the binary of the platform package below the package (STUB_NPM_LAYOUT=nested, the
-default); ``hoisted`` puts it at the top of the global modules instead, ``both`` in both
-places, and ``none`` nowhere. STUB_NPM_ROOT_STATUS and STUB_NPM_STATUS make ``npm root`` and
-the install fail."""
+"""npm as far as the install step uses it: a global prefix (or the one of ``--prefix``), and
+an install that runs no script. Like the real global install it links ``claude`` to the
+placeholder of the package and puts the binary of the platform package below the package
+(STUB_NPM_LAYOUT=nested, the default); ``hoisted`` puts it at the top of the global modules
+instead, ``both`` in both places, and ``none`` nowhere. A call that contains STUB_NPM_FAIL
+fails."""
 
 STUB_NATIVE: Final = """#!/bin/sh
-printf 'native %s\\n' "$*" >> "$STUB_LOG"
+printf 'native %s %s\\n' "$(basename "$0")" "$*" >> "$STUB_LOG"
 exit "${STUB_NATIVE_STATUS:-0}"
 """
 """The binary of the platform package, as the stub npm installs it."""
@@ -1389,10 +1396,19 @@ def claude_config(work: Path, version: str | None) -> None:
     write(work / "config" / "llm.yaml", f"cli_versions:\n  claude-cli: {json.dumps(version)}\n")
 
 
-INSTALL_CALL: Final = (
-    "npm install --global --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code@2.1.322"
-)
-INSTALL_CALLS: Final = [INSTALL_CALL, "npm root --global", "npm prefix --global"]
+def install_calls(sandbox: Sandbox, name: str, version: str) -> list[str]:
+    """The npm calls that put ``version`` into a prefix of its own for the command ``name``."""
+    prefix = sandbox.runner_temp / name
+    return [
+        f"npm install --global --prefix {prefix} --ignore-scripts --no-audit --no-fund "
+        f"@anthropic-ai/claude-code@{version}",
+        f"npm root --global --prefix {prefix}",
+    ]
+
+
+def claude_calls(result: ScriptResult) -> list[str]:
+    """What the install step called, without the reading of config/llm.yaml."""
+    return [call for call in result.calls if not call.startswith("uv ")]
 
 
 @needs_shell
@@ -1409,7 +1425,7 @@ INSTALL_CALLS: Final = [INSTALL_CALL, "npm root --global", "npm prefix --global"
     ],
     ids=["nested", "hoisted", "both"],
 )
-def test_claude_code_is_installed_at_the_recorded_version(
+def test_the_newest_claude_code_and_the_recorded_version_are_installed(
     sandbox: Sandbox, job_id: str, layout: str, native: str
 ) -> None:
     work = sandbox.root / "work"
@@ -1417,64 +1433,112 @@ def test_claude_code_is_installed_at_the_recorded_version(
     result = sandbox.run_step("update.yml", job_id, "claude", work, {"STUB_NPM_LAYOUT": layout})
     assert result.status == 0, result.stdout
     assert "::warning" not in result.stdout
-    # "claude" on PATH is now the binary of the platform package, not the placeholder.
-    assert result.calls[1:] == [*INSTALL_CALLS, "native --version"]
-    linked = sandbox.npm_prefix / "bin" / "claude"
-    assert linked.resolve() == (sandbox.npm_prefix / native).resolve()
+    assert claude_calls(result) == [
+        "npm prefix --global",
+        *install_calls(sandbox, "claude", "latest"),
+        "native claude --version",
+        *install_calls(sandbox, "claude-verified", "2.1.322"),
+        "native claude-verified --version",
+    ]
+    # Both commands on PATH are binaries of the platform package, not the placeholder.
+    for name in ("claude", "claude-verified"):
+        linked = sandbox.npm_prefix / "bin" / name
+        assert linked.resolve() == (sandbox.runner_temp / name / native).resolve()
+
+
+def test_the_fallback_has_the_name_the_backend_looks_for() -> None:
+    script = step("update.yml", "fetch", "claude")["run"]
+    assert f"install_claude {EXECUTABLE} latest" in script
+    assert f'install_claude {VERIFIED_EXECUTABLE} "${{version}}"' in script
 
 
 @needs_shell
 @pytest.mark.parametrize("version", [None, "", "latest", "2.1", "1.2.3; touch pwned", "^2.1.0"])
-def test_claude_code_is_skipped_without_a_plain_recorded_version(
+def test_there_is_no_fallback_without_a_plain_recorded_version(
     sandbox: Sandbox, version: str | None
 ) -> None:
     work = sandbox.root / "work"
     claude_config(work, version)
     result = sandbox.run_step("update.yml", "fetch", "claude", work)
     assert result.status == 0, result.stdout
-    assert [call for call in result.calls if not call.startswith("uv ")] == []
-    assert "::warning" in result.stdout
+    assert claude_calls(result) == [
+        "npm prefix --global",
+        *install_calls(sandbox, "claude", "latest"),
+        "native claude --version",
+    ]
+    assert "::warning::config/llm.yaml records no plain X.Y.Z version" in result.stdout
     assert not (work / "pwned").exists()
 
 
 @needs_shell
 @pytest.mark.parametrize("job_id", ["fetch", "llm-smoke"])
 @pytest.mark.parametrize(
-    ("broken", "calls"),
+    ("broken", "npm_calls"),
     [
-        ({"STUB_NPM_STATUS": "1"}, [INSTALL_CALL]),
-        ({"STUB_NPM_LAYOUT": "none"}, INSTALL_CALLS[:2]),
-        ({"STUB_NPM_ROOT_STATUS": "1"}, INSTALL_CALLS[:2]),
-        ({"STUB_NATIVE_STATUS": "1"}, [*INSTALL_CALLS, "native --version"]),
-        (
-            {"STUB_NPM_LAYOUT": "hoisted", "STUB_NATIVE_STATUS": "1"},
-            [*INSTALL_CALLS, "native --version"],
-        ),
+        ({"STUB_NPM_FAIL": "install --global"}, 1),
+        ({"STUB_NPM_FAIL": "root --global"}, 2),
+        ({"STUB_NPM_LAYOUT": "none"}, 2),
+        ({"STUB_NATIVE_STATUS": "1"}, 2),
     ],
-    ids=["install", "no-binary", "root", "version", "hoisted-version"],
+    ids=["install", "root", "no-binary", "version"],
 )
 def test_a_failed_claude_code_install_only_warns(
-    sandbox: Sandbox, job_id: str, broken: dict[str, str], calls: list[str]
+    sandbox: Sandbox, job_id: str, broken: dict[str, str], npm_calls: int
 ) -> None:
-    # A version missing on npm, a package without the binary, or a registry outage must
-    # not cost the day's update: the LLM is optional and the provider chain copes
-    # without the claude binary.
+    # A package without the binary or a registry outage must not cost the day's update:
+    # the LLM is optional and the provider chain copes without the claude command.
     work = sandbox.root / "work"
     claude_config(work, "2.1.322")
     result = sandbox.run_step("update.yml", job_id, "claude", work, broken)
     assert result.status == 0, result.stdout
-    assert result.calls[1:] == calls
+    assert [call for call in claude_calls(result) if call.startswith("npm ")] == [
+        "npm prefix --global",
+        *install_calls(sandbox, "claude", "latest")[:npm_calls],
+        *install_calls(sandbox, "claude-verified", "2.1.322")[:npm_calls],
+    ]
+    assert "::warning::The newest Claude Code could not be installed" in result.stdout
     assert "::warning::Claude Code 2.1.322 could not be installed" in result.stdout
 
 
 @needs_shell
+@pytest.mark.parametrize(
+    ("missing", "installed", "warning"),
+    [
+        ("claude-code@latest", "claude-verified", "The newest Claude Code could not be"),
+        ("claude-code@2.1.322", "claude", "Claude Code 2.1.322 could not be installed"),
+    ],
+)
+def test_one_failed_install_leaves_the_other_version(
+    sandbox: Sandbox, missing: str, installed: str, warning: str
+) -> None:
+    work = sandbox.root / "work"
+    claude_config(work, "2.1.322")
+    result = sandbox.run_step("update.yml", "fetch", "claude", work, {"STUB_NPM_FAIL": missing})
+    assert result.status == 0, result.stdout
+    assert result.stdout.count("::warning") == 1
+    assert f"::warning::{warning}" in result.stdout
+    assert [path.name for path in (sandbox.npm_prefix / "bin").iterdir()] == [installed]
+
+
+@needs_shell
+def test_an_npm_that_does_not_work_only_warns(sandbox: Sandbox) -> None:
+    work = sandbox.root / "work"
+    claude_config(work, "2.1.322")
+    broken = {"STUB_NPM_FAIL": "prefix --global"}
+    result = sandbox.run_step("update.yml", "fetch", "claude", work, broken)
+    assert result.status == 0, result.stdout
+    assert claude_calls(result) == ["npm prefix --global"]
+    assert "::warning::npm does not work" in result.stdout
+
+
+@needs_shell
 @pytest.mark.parametrize("job_id", ["fetch", "llm-smoke"])
-def test_an_unreadable_llm_config_only_warns_at_the_install(sandbox: Sandbox, job_id: str) -> None:
+def test_an_unreadable_llm_config_only_costs_the_fallback(sandbox: Sandbox, job_id: str) -> None:
     work = sandbox.root / "work"
     write(work / "config" / "llm.yaml", "cli_versions: [unclosed\n")
     result = sandbox.run_step("update.yml", job_id, "claude", work)
     assert result.status == 0, result.stdout
-    assert [call for call in result.calls if not call.startswith("uv ")] == []
+    assert claude_calls(result)[-1] == "native claude --version"
     assert "::warning::The claude-cli version could not be read" in result.stdout
 
 

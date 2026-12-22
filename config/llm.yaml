@@ -13,25 +13,28 @@ providers:
   - openai
   - openai-compat
 
-# claude-cli uses the newest Opus, which the subscription pays for. The API providers use
+# claude-cli uses the newest Opus, which the subscription pays for: the alias follows the
+# newest Claude Code, which CI installs in every run. The API providers use
 # the cheapest model that is good enough for tagging and extraction.
 # null means: no model configured. A CLI provider then uses the default of the CLI,
 # an API provider is skipped. openai-compat has no default; set LLM_MODEL_OPENAI_COMPAT.
 # A CLI provider whose login may not use the configured model falls back to the
 # default of the CLI and reports a warning.
 models:
-  claude-cli: opus              # alias; the CLI version below decides which Opus it is
+  claude-cli: opus              # alias; the installed CLI decides which Opus it is
   codex-cli: gpt-6-luna         # accepted by the ChatGPT login of the owner (2026-11-11)
   anthropic: claude-haiku-5-5
   openai: gpt-6-luna
   openai-compat: null
 
 # The CLI versions the command lines in seminars.llm.claude_cli and
-# seminars.llm.codex_cli were verified with. Claude Code is installed at exactly this
-# version in CI; another installed version is reported as a warning. The flags that
-# switch tools off change between versions: verify again before changing a number here.
-# The version also decides what the alias opus means (2.1.354: claude-opus-5-6), so a new
-# Opus is used only after the number here is raised to a version that knows it.
+# seminars.llm.codex_cli were verified with. The flags that switch tools off change between
+# versions: verify again before changing a number here.
+# claude-cli: CI installs the newest version and this one. The newest is used when a probe
+# without page text shows that it starts without any tool; otherwise this one is used, with
+# a warning. So the number needs a change only when that warning stays, or when this version
+# is too old for the service.
+# codex-cli: another installed version is reported as a warning.
 cli_versions:
   claude-cli: "2.1.354"
   codex-cli: "0.167.0"

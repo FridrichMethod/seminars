@@ -96,8 +96,10 @@ class LLMConfig(Model):
     * ``models``: model name per provider; ``null`` or a missing key means "no
       model configured" (CLI providers then use the CLI default, API
       providers are skipped). Model names never live in code.
-    * ``cli_versions``: the CLI version each CLI provider was verified with;
-      Claude Code is installed at exactly this version in CI.
+    * ``cli_versions``: the CLI version each CLI provider was verified with.
+      CI installs the newest Claude Code and this version of it, the
+      fallback when the newest one does not pass the check of the backend
+      (``seminars.llm.claude_cli``).
     * ``base_url``: endpoint of the ``openai-compat`` provider; https, or
       plain http on this machine only (``check_endpoint_url``), because the
       API key goes there with every request.

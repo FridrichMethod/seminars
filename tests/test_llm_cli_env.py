@@ -127,7 +127,10 @@ def _claude(started: Started) -> tuple[int, str, str]:
         "usage": {"input_tokens": 5, "output_tokens": 2},
         "total_cost_usd": 0.0001,
     }
-    return 0, json.dumps(document) + "\n", ""
+    start = {"type": "system", "subtype": "init", "tools": ["StructuredOutput"]}
+    start |= {"mcp_servers": [], "slash_commands": [], "skills": []}
+    events = [start, document] if "stream-json" in started.argv else [document]
+    return 0, "".join(json.dumps(event) + "\n" for event in events), ""
 
 
 def _codex(started: Started) -> tuple[int, str, str]:
@@ -191,11 +194,11 @@ def children(monkeypatch: pytest.MonkeyPatch) -> FakeChildren:
     return fake
 
 
-def config_for(env: Mapping[str, str]) -> LLMConfig:
+def config_for(env: Mapping[str, str], *, claude: str = "2.1.322") -> LLMConfig:
     base = LLMConfig.model_validate(
         {
             "models": {"claude-cli": "haiku", "codex-cli": "gpt-6-luna"},
-            "cli_versions": {"claude-cli": "2.1.322", "codex-cli": "0.167.0"},
+            "cli_versions": {"claude-cli": claude, "codex-cli": "0.167.0"},
         }
     )
     return apply_llm_env(base, env)
@@ -238,6 +241,24 @@ class TestClaudeInTheUpdateWorkflow:
         run_chain(self.ENV)
         [version] = children.by_argv("--version")
         assert version.env == {**GENERAL, **QUIET}
+
+    def test_the_check_of_another_version_gets_the_same_variables(
+        self, children: FakeChildren
+    ) -> None:
+        [result] = probe_providers(config_for(self.ENV, claude="2.1.300"), self.ENV)
+        assert (result.status, result.warnings) == ("ok", [])
+        check, request = children.requests()
+        assert "stream-json" in check.argv
+        assert "stream-json" not in request.argv
+        for started in (check, request):
+            config_dir = started.env["CLAUDE_CONFIG_DIR"]
+            assert started.env == {
+                **GENERAL,
+                "CLAUDE_CODE_OAUTH_TOKEN": TOKEN,
+                "CLAUDE_CONFIG_DIR": config_dir,
+                **QUIET,
+            }
+            assert not Path(config_dir).exists()
 
     def test_llm_smoke_starts_it_the_same_way(self, children: FakeChildren) -> None:
         [result] = probe_providers(config_for(self.ENV), self.ENV)

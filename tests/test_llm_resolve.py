@@ -269,7 +269,8 @@ class TestProbe:
 
         monkeypatch.setattr(resolve, "AnthropicProvider", working)
         monkeypatch.setattr(resolve, "OpenAIProvider", broken)
-        runner = FakeRunner(claude_ok, version="2.2.0")
+        runner = FakeRunner(CliResult(1, "", ""), claude_ok, version="2.2.0")
+        runner.versions["claude-verified"] = "2.1.322"
         env = {key: value for key, value in ALL_CREDENTIALS.items() if key != "LLM_API_KEY"}
         results = probe_providers(config_for(env), env, runner=runner)
         assert results == [
@@ -278,7 +279,10 @@ class TestProbe:
                 model="haiku",
                 status="ok",
                 calls=1,
-                warnings=["claude CLI version 2.2.0 differs from the verified version 2.1.322"],
+                warnings=[
+                    "Claude Code 2.2.0 did not pass the check: the provider could not serve the "
+                    "request (exit status 1); the verified version 2.1.322 is used"
+                ],
             ),
             LLMProviderResult(provider="anthropic", model="claude-test", status="ok", calls=1),
             LLMProviderResult(
