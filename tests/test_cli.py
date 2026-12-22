@@ -556,6 +556,7 @@ class TestSources:
     ) -> None:
         client = FakeHttpClient({A_URL: A_LINES})
         monkeypatch.setattr(wiring, "live_client", lambda config, env: _Closing(client))
+        monkeypatch.setattr(cli, "current_time", lambda: REFERENCE_NOW)
         result = invoke("sources", "check", "sites-a")
         assert result.exit_code == 0, result.output
         assert result.output.startswith("  ok     sites-a: 2 events, 1 requests, ")
