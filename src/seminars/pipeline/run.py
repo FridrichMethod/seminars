@@ -24,8 +24,9 @@ point of view of the contracts)::
 What a run guarantees:
 
 * One source cannot fail or stall the run. A run fails only when every
-  source failed or an output writer failed (exit status 1), or an output
-  check found something (exit status 3).
+  source that is fetched failed (``every_fetch_failed``) or an output
+  writer failed (exit status 1), or an output check found something (exit
+  status 3).
 * No LLM is no reason for a run to fail. An error of the optional LLM
   parts (the tagger, its usage, the counters and the pruning of the
   cache) becomes a warning of the report, whatever kind of error it is.
@@ -111,12 +112,14 @@ from seminars.pipeline.store import (
     write_files,
 )
 from seminars.pipeline.tagging import tag_candidates
+from seminars.sources.custom.registry import ADAPTER as REGISTRY_ADAPTER
 
 logger = logging.getLogger(__name__)
 
 EXIT_OK = 0
 EXIT_FAILED = 1
 
+EVERY_FETCH_FAILED = "every source that is fetched failed"
 NOT_PUBLISHABLE = "output check failed: nothing of this run may be committed or deployed"
 REPORT_WITHHELD = (
     "the run report held text that the output check found; errors, warnings, excluded "
@@ -268,6 +271,17 @@ def _gather(
 def healthy_sources(results: Sequence[SourceRunResult]) -> frozenset[str]:
     """The sources whose missing events count: read in full, with an event in the window."""
     return frozenset(r.source_id for r in results if r.status == "ok" and r.read_in_full)
+
+
+def every_fetch_failed(sources: Sequence[SourceConfig], results: Sequence[SourceRunResult]) -> bool:
+    """Whether every source that is fetched failed in this run.
+
+    A registry of meetings reads config/ alone, so it succeeds when nothing
+    can be fetched. It counts only in a run that has no other source.
+    """
+    registries = {source.id for source in sources if source.adapter == REGISTRY_ADAPTER}
+    fetched = [result for result in results if result.source_id not in registries]
+    return all(result.status == "failed" for result in fetched or results)
 
 
 def partial_reads(results: Sequence[SourceRunResult]) -> list[str]:
@@ -533,6 +547,7 @@ def _excluded_order(item: ExcludedEvent) -> tuple[str, str, tuple[str, ...], str
 def _first_report(
     services: Services,
     options: RunOptions,
+    sources: Sequence[SourceConfig],
     gathered: _Gathered,
     processed: _Processed,
     reconciled: Reconciled,
@@ -545,18 +560,20 @@ def _first_report(
     """The report of a run before its outputs are written (what health is updated with)."""
     usage, llm_warnings = _llm_usage(services)
     started_fresh = [LIVE_OVER_OFFLINE] if fresh else []
+    failed = every_fetch_failed(sources, gathered.results)
     return RunReport(
         started_at=now,
         finished_at=finished_at,
         mode=options.mode,
         dry_run=options.dry_run,
-        ok=any(result.status != "failed" for result in gathered.results),
+        ok=not failed,
         sources=list(gathered.results),
         excluded=sorted(processed.excluded, key=_excluded_order),
         counts=_counts(gathered, processed, reconciled, services.picks_scorer.threshold),
         llm=usage,
         warnings=[
             *started_fresh,
+            *([EVERY_FETCH_FAILED] if failed else []),
             *services.warnings,
             *partial_reads(gathered.results),
             *resized_listings(gathered.results),
@@ -672,6 +689,7 @@ def run_pipeline(
     report = _first_report(
         services,
         options,
+        sources,
         gathered,
         processed,
         reconciled,

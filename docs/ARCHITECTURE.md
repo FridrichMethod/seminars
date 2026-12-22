@@ -149,7 +149,7 @@ Exit status of `seminars run`, which the update workflow acts on:
 | Status | Meaning | What the workflow does |
 |---|---|---|
 | 0 | the run succeeded, or a scheduled run found today's work done | commit, build and deploy (nothing when skipped) |
-| 1 | every source failed, or an output writer failed (`ok: false` recorded) | commit only health and the records of the run, deploy, fail the workflow run |
+| 1 | every source that is fetched failed (the registry reads only `config/`), or an output writer failed (`ok: false` recorded) | commit only health and the records of the run, deploy, fail the workflow run |
 | 1 | the run could not start or stopped on an error nothing caught | commit and deploy nothing |
 | 2 | a usage error of the command line | commit and deploy nothing |
 | 3 | an output check found a secret or a character that breaks the charset rule | commit and deploy nothing |

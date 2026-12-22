@@ -192,17 +192,17 @@ class LastRun(Model):
 class RunReport(Model):
     """Full result of ``seminars run``; written to data/run_report.json.
 
-    ``ok`` is false only when every source failed, an output check found
-    something (the secret scan, ``secret_findings``, or the charset check of
-    data/, ``charset_findings``), or an output writer failed (the ICS feeds
-    or the site data could not be written). An output check that found
-    something exits with status 3, and then nothing of the run may be
-    committed or deployed, even though files below data/ may already have
-    been written. When every source failed or an output writer failed, the
-    command exits with status 1, and then only the records of the run
-    (data/health.json, data/last_run.json, data/run_report.json) may be
-    committed, never the events. ``excluded`` lists every event that was
-    filtered out so that false positives can be reviewed.
+    ``ok`` is false only when every source that is fetched failed, an output
+    check found something (the secret scan, ``secret_findings``, or the
+    charset check of data/, ``charset_findings``), or an output writer
+    failed (the ICS feeds or the site data could not be written). An output
+    check that found something exits with status 3, and then nothing of the
+    run may be committed or deployed, even though files below data/ may
+    already have been written. In the other two cases the command exits
+    with status 1, and then only the records of the run (data/health.json,
+    data/last_run.json, data/run_report.json) may be committed, never the
+    events. ``excluded`` lists every event that was filtered out so that
+    false positives can be reviewed.
 
     Like everything below data/, the report must pass the charset rule (see
     ``seminars.textrules``). ``ExcludedEvent`` cleans its own text; every

@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from deadline_samples import SYMPOSIUM, registry_source
 from factories import PACIFIC, REFERENCE_NOW, make_draft, make_source
 from fakes import (
     FakeAdapter,
@@ -42,6 +43,7 @@ from seminars.models import (
 from seminars.outputs.health import update_health
 from seminars.pipeline.checks import CHECK_ISSUE_TITLE
 from seminars.pipeline.run import (
+    EVERY_FETCH_FAILED,
     EXIT_FAILED,
     EXIT_OK,
     EXIT_OUTPUT_CHECK,
@@ -61,6 +63,7 @@ from seminars.pipeline.secret_scan import build_secret_scanner
 from seminars.pipeline.services import Services
 from seminars.pipeline.store import read_events_file
 from seminars.sources.base import AdapterRegistry
+from seminars.sources.custom.registry import RegistryAdapter
 
 A_URL = "https://a.example.edu/events"
 B_URL = "https://b.example.edu/events"
@@ -178,6 +181,25 @@ class TestWholeRun:
         assert not report.ok
         assert exit_status(report) == EXIT_FAILED
         assert config.paths.last_run_file.is_file()
+
+    def test_a_registry_that_fetches_nothing_does_not_hide_that_every_other_source_failed(
+        self, config: AppConfig, fake_registry: AdapterRegistry
+    ) -> None:
+        FakeAdapter(fetch_error=HttpStatusError(A_URL, 500)).register(fake_registry, "fake")
+        fake_registry.register("registry")(RegistryAdapter)
+        registry = registry_source(SYMPOSIUM)
+        with_registry = dataclasses.replace(config, sources=(*SOURCES, registry))
+        report = run(with_registry, services(FakeEmitters()))
+        assert (report.counts.sources_ok, report.counts.sources_failed) == (1, 2)
+        assert exit_status(report) == EXIT_FAILED
+        assert EVERY_FETCH_FAILED in report.warnings
+        last = read_model(config.paths.last_run_file, LastRun)
+        assert not already_done_today(
+            last, now=REFERENCE_NOW, timezone="America/Los_Angeles", mode="live"
+        )
+        alone = run(with_registry, services(FakeEmitters()), source_ids=(registry.id,))
+        assert exit_status(alone) == EXIT_OK
+        assert EVERY_FETCH_FAILED not in alone.warnings
 
     def test_listings_of_one_talk_become_one_event(
         self, config: AppConfig, fake_adapter: FakeAdapter
