@@ -1013,8 +1013,9 @@ class TestMerge:
         assert (event.location, event.event_type) == ("Shriram 104", "colloquium")
 
     def test_a_page_a_source_is_fetched_from_gives_way_to_the_page_of_the_talk(self) -> None:
-        # The host's calendar has no page per talk: every entry links the calendar itself.
-        site = self.site(url="https://nlp.example.edu/seminar", location="Shriram 104")
+        # The host's calendar has no page per talk: every entry links the calendar itself,
+        # here with the final slash that the canonical form in ``LISTING`` leaves out.
+        site = self.site(url="https://nlp.example.edu/seminar/", location="Shriram 104")
         event = self.merged(site, self.aggregator(location="Campus")).event
         assert str(event.url) == "https://events.example.edu/event/1"
         assert (event.host_org, event.location) == ("Stanford Bioengineering", "Shriram 104")
