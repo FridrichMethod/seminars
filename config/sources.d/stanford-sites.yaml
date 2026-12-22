@@ -31,12 +31,18 @@
 #
 # Template B, the Stanford Sites standard template (Drupal 11, class prefix "su-event-"):
 #   bioengineering, chemh, cheme, icme, cs, biochemistry, aimi, mse, systemx.
-#   JSON:API is closed (HTTP 502). /events/all/rss lists the upcoming events
-#   with a title, the start time, a link and a guid, nothing else. The list page /events
-#   shows the same events, in the same order, as cards with start, end, type and
-#   location. The rss adapter reads the feed ("url") and the list page ("urls") and joins
-#   the two on title and start time. Speaker and abstract exist only on the detail page
-#   of an event that the site itself hosts ("detail_page"); see the notes of each source.
+#   JSON:API is closed (HTTP 502). The list page /events shows every upcoming event as
+#   a card with start, end, type and location, 20 cards a page; /events/all/rss lists
+#   the next 10 of them, in the same order, with a title, the start time, a link and a
+#   guid, nothing else. The rss adapter reads the feed ("url") and the list ("urls"),
+#   joins the two on title and start time and makes one draft per card
+#   (list_page.primary). Speaker and abstract exist only on the detail page of an event
+#   that the site itself hosts ("detail_page"); see the notes of each source.
+#   Identity: a card that joins a feed item has the guid as its native id. A card beyond
+#   the 10 items has none, so its page is its key until it enters the feed; the uid is
+#   handed on when it does, and back when nearer events push it out
+#   (seminars.pipeline.dedup.adopt_stored_uids). Until then it has the risk of a key
+#   that is a page: the address changes when a title or a speaker is announced.
 #   The shared parameters are below (x-su-event-params); a source adds or replaces keys
 #   next to the merge for what its site does differently (colloquium_fields of
 #   sites-cheme, expand_schedule of sites-icme, title_patterns, detail_page and others);
@@ -162,6 +168,11 @@ x-su-event-params: &su-event-params
     subheadline: '.event-list-item__subheadline'
     dek: '.event-list_item__dek'
     join_on: [title, start]  # a card and a feed item are the same event when both agree
+    primary: true
+    # "Load More Events" of the upcoming events; the "Past Events" block of some sites
+    # has a pager of its own.
+    pager: 'div.view.stanford-events:not(.past-events-list-block) .js-pager__items a[href^="?page="]'
+  max_list_pages: 2  # 40 events before the end of the window, far more than a department lists
   detail_page: &su-detail-page
     # Only for a card whose link stays on the site. The link of a feed item always
     # points at the site, but for an event taken from somewhere else it redirects to
@@ -201,7 +212,7 @@ x-su-event-params: &su-event-params
     PhD Defense: defense
     Seminar: seminar
   # How the two documents map to a draft (verified on the fixtures of the template B sites):
-  #   native_id      feed <guid>
+  #   native_id      feed <guid>; none for a card that no feed item joins
   #   url            for a card whose link has external_link_class: that link, an
   #                  absolute URL on another host (events.stanford.edu, another
   #                  department, a PDF) and the address the feed <link> redirects to.
@@ -760,8 +771,8 @@ sources:
     # The list announces the AIMI Symposium in May half a year ahead. Its title names a
     # symposium and its card is all day, so it is a meeting, kept up to a year ahead.
     # The longer fetch window asks for more detail pages, never more than
-    # detail_page.max_pages (6): with the feed and the list at most 8 requests, about 4
-    # minutes at Crawl-delay 30.
+    # detail_page.max_pages (6): with the feed and at most 2 list pages at most 9
+    # requests, about 4 and a half minutes at Crawl-delay 30.
     meeting_horizon: true
     params:
       <<: *su-event-params

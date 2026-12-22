@@ -866,27 +866,49 @@ def separate_listings(candidates: Sequence[Candidate]) -> list[Candidate]:
     return current
 
 
+def _native_on_one_side(orphan: _Profile, candidate: _Profile, threshold: int) -> bool:
+    """Whether two listings are one that has a native id in one of two runs only.
+
+    The feed that gives the native ids of a source can name fewer talks
+    than its list does (the next ten), so a talk gets its native id when it
+    enters the feed and loses it when nearer talks push it out. A source
+    they share knows one of the two by its native id and not the other, and
+    they have the same detail page, the same start and the same or similar
+    titles ("TBA" on both sides is the same title): a site can give the
+    page of a talk it took down to another one.
+    """
+    return (
+        bool(orphan.sources & candidate.sources & (orphan.native ^ candidate.native))
+        and _same_page(orphan, candidate)
+        and orphan.start == candidate.start
+        and (orphan.words == candidate.words or _similar_titles(orphan, candidate, threshold))
+    )
+
+
 def _adoptable(orphan: _Profile, candidate: _Profile, threshold: int) -> bool:
     """Whether ``candidate`` is the stored ``orphan`` under a new key (step 1 of adoption).
 
     Within one source, two listings that both name speakers are the same
     talk exactly when they name the same people, however many and in
-    whatever spelling (``seminars.pipeline.ids.same_people``); a page is
-    no link there, because a listing that comes back under a new key has
-    a new page or a page that is not its own. An orphan that this source
-    knows by its native id needs the same people on both sides: a native
-    id stays what it was when a title or a speaker is announced, so a
-    similar title (a series title, or one that grew a subtitle) is another
-    talk of the series. Otherwise the rules of de-duplication apply.
+    whatever spelling (``seminars.pipeline.ids.same_people``); a page alone
+    is no link there, because a listing that comes back under a new key has
+    a new page or a page that is not its own. A listing that gains or loses
+    its native id (``_native_on_one_side``) is the same talk. Any other
+    orphan that this source knows by its native id needs the same people on
+    both sides: a native id stays what it was when a title or a speaker is
+    announced, so a similar title (a series title, or one that grew a
+    subtitle) is another talk of the series. Otherwise the rules of
+    de-duplication apply.
     """
     shared = orphan.sources & candidate.sources
     if shared and orphan.speakers and candidate.speakers:
         return same_people(orphan.speakers, candidate.speakers)
+    if _native_on_one_side(orphan, candidate, threshold):
+        return True
     if shared & orphan.native:
         return False
-    same_page = orphan.page is not None and orphan.page == candidate.page
     return (
-        (same_page and not shared)
+        (_same_page(orphan, candidate) and not shared)
         or bool(orphan.speakers & candidate.speakers)
         or _similar_titles(orphan, candidate, threshold)
     )
@@ -946,13 +968,16 @@ def adopt_stored_uids(
        same detail page), with three differences for a listing of a source
        the orphan has a key of (``_adoptable``). The same people in any
        spelling make it the same talk and other people another talk; the
-       same page is no reason, because a listing of that source whose key
-       changed has a new page or one that is not its own; and an orphan
+       same page alone is no reason, because a listing of that source whose
+       key changed has a new page or one that is not its own; and an orphan
        that source knows by its native id is taken only by the same
        people, never by a similar title alone, because its key does not
-       change. A page that two talks of one source point at about the
-       same time, in this run or among the stored events, is no detail
-       page at all;
+       change. The one key with a native id that does change is that of a
+       talk that enters or leaves the feed which gives the native ids of
+       its source: its page, its start and its title together make it the
+       same talk (``_native_on_one_side``). A page that two talks of one
+       source point at about the same time, in this run or among the
+       stored events, is no detail page at all;
     2. an orphan moved to another day: a source knows both only by day
        keys, both start after the time of the run (which normalization
        stamps on every candidate as ``last_changed``; a talk that is over

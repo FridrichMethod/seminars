@@ -15,7 +15,7 @@ JSON:API is closed on the sites of this template: `/jsonapi/node/stanford_event`
 answers HTTP 502 (tried on cheme.stanford.edu). What an adapter can use:
 
 **The feed** (`/events/all/rss`; `/events/rss` returns the same bytes) lists the
-upcoming events only, soonest first. An `<item>` has
+next 10 upcoming events only, soonest first. An `<item>` has
 
 - `<title>` with unescaped markup inside: `<h2><a href="/events/..." hreflang="en">Title</a></h2>`.
   A standard RSS parser reads an empty title; take the text of the inner `<a>`.
@@ -27,7 +27,7 @@ upcoming events only, soonest first. An `<item>` has
 
 There is no end time, no location, no speaker and no abstract in the feed.
 
-**The list page** (`/events`) shows the same events in the same order as cards:
+**The list page** (`/events`) shows every upcoming event in the same order as cards:
 `div.view.stanford-events article.su-event-list-item`. In a card:
 
 - `h3 a`: the title and the link. The link is a path on the site for an event the

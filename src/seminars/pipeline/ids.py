@@ -46,9 +46,11 @@ one leaves (``reclaim_timed_keys``).
 Some keys change while the talk stays: a day key when the talk moves to
 another day, gains its title (without a speaker) or a speaker, or the
 speaker's name is spelled anew; the address of a page when the site
-renames it; and the key of a listing whose page names no year when it
+renames it; the key of a listing whose page names no year when it
 becomes or stops being a meeting, from its page to its day or back (a
-one-day workshop listed by its date that gets its hours).
+one-day workshop listed by its date that gets its hours); and the native
+id of a talk that enters or leaves the feed which gives it, when that feed
+names only the next talks of a longer list.
 ``seminars.pipeline.dedup.adopt_stored_uids`` then hands the
 stored uid on to the new key (with ``same_people`` and
 ``follow_changed_keys``), so the uid stays.

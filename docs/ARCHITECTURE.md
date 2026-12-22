@@ -222,7 +222,9 @@ talk stays (a day key after a move or a new speaker spelling, a renamed page), t
 uid is handed on to the new key, so the uid stays. The same holds when a listing whose page
 names no year becomes or stops being a meeting and its key moves between that page and its
 day, as for a one-day workshop listed by its date that gets its hours: the same source, the
-same local day and similar titles hand the uid on. In the feeds the UID is
+same local day and similar titles hand the uid on. It also holds for a talk that gains or
+loses its native id because the feed of its site names only the next 10 talks of the list:
+the same source, page and start and similar titles hand the uid on. In the feeds the UID is
 `<uid>@seminars.fridrichmethod.github.io`.
 
 Two listings are one talk (`pipeline/dedup.py`) when they share a uid or a key, or when

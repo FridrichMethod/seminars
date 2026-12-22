@@ -262,6 +262,18 @@ class TestRecordedSources:
         categories = {category for draft in drafts for category in draft.categories}
         assert not categories & {"Other", "AP/Physics Colloquium"}
 
+    def test_the_pager_of_the_department_sites_is_that_of_the_upcoming_events(self) -> None:
+        # The KIPAC recording has the template of the department sites and more cards than
+        # one page; on sites-systemx only the block of past events has a pager.
+        shared = SOURCES["sites-chemh"].params["list_page"]
+        http = offline_client("bayarea-kipac")
+        drafts = run(with_params(SOURCES["bayarea-kipac"], list_page=shared), http)
+        assert len(http.requests) == 4
+        assert drafts == run(SOURCES["bayarea-kipac"])
+        http = offline_client("sites-systemx")
+        run(with_params(SOURCES["sites-systemx"], detail_page={"fetch": "never"}), http)
+        assert len(http.requests) == 2
+
     def test_kipac_speakers_and_titles(self) -> None:
         drafts = run(SOURCES["bayarea-kipac"])
         tea = [d for d in drafts if len(d.speakers) == 2 and d.series == "KIPAC Tea Talk"]
