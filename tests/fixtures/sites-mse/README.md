@@ -34,8 +34,10 @@ the selectors are in `params` of the source in `config/sources.d/stanford-sites.
   address change and the old address redirects to the new one, while the feed guid
   stays: the colloquium of 2026-12-02 had the address `.../mse-colloquium-speaker-tba-10`
   earlier on 2026-11-12 and `.../mse-colloquium-yanjie-shao` at the recording, both
-  with guid `97cf11be-6cc1-4034-85bd-0f898c6c55a0`. The source key of an rss draft is
-  the guid, so the rename does not change the uid.
+  with guid `97cf11be-6cc1-4034-85bd-0f898c6c55a0`. The source key of an event in the
+  feed is the guid, so the rename does not change its uid. The key of a colloquium
+  beyond the 10 items of the feed is its page, so it gets a new uid when its speaker
+  is announced.
 - Every card has an address (`p.address` with `<br>` between the lines), no
   alternative location.
 - The detail page of a colloquium (`detail-native.html`) repeats the card: title,
