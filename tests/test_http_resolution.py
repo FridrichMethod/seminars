@@ -369,7 +369,7 @@ class TestNamesWithoutAnAddress:
         respx_router: respx.MockRouter,
     ) -> None:
         resolver.answers[NAME] = OSError("no such name")
-        with pytest.raises(RobotsUnavailableError, match="unreachable"):
+        with pytest.raises(RobotsUnavailableError, match=r"\(host name does not resolve\)"):
             client.get(PAGE)
         assert respx_router.calls.call_count == 0
         assert resolver.calls == [NAME] * 4
