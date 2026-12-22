@@ -161,6 +161,22 @@ class TestObservances:
         ]
         assert wrong == []
 
+    def test_an_all_day_event_with_an_old_start_does_not_move_the_definition(
+        self, app_config: AppConfig, tmp_path: Path
+    ) -> None:
+        """All-day events are DATE values and never refer to the zone."""
+        starts, (first, last) = WINDOWS["live"]
+        typo = make_event(uid="typo", start=at(2014, 12, 3, 0), end=at(2027, 1, 5, 0), all_day=True)
+        onsets = icaljs_onsets(
+            timezone_lines(feed([*window_events(starts), typo], app_config, tmp_path))
+        )
+        wrong = [
+            moment
+            for moment in hours(first, last)
+            if icaljs_offset(onsets, moment) != moment.astimezone(PACIFIC).utcoffset()
+        ]
+        assert wrong == []
+
     @pytest.mark.parametrize("window", sorted(WINDOWS))
     def test_python_dateutil_reads_the_definition_like_zoneinfo(
         self, window: str, app_config: AppConfig, tmp_path: Path
