@@ -1,6 +1,6 @@
 """The ``claude-cli`` backend: Claude Code in print mode, paid by the Claude subscription.
 
-Verified with Claude Code 2.1.322 (the version is recorded in
+Verified with Claude Code 2.1.354 (the version is recorded in
 config/llm.yaml and installed at exactly that version in CI). The command,
 with the prompt on standard input::
 

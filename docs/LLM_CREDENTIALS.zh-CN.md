@@ -126,7 +126,7 @@ scripts/set-llm-credential.sh openai-compat --from-file ~/.secrets/llm-key \
 
 | 路线 | 怎么付费 |
 |---|---|
-| `claude-cli` | 计入 Claude 订阅的用量上限；没有按次账单。CLI 会报一个折算价格：用 Haiku 模型打一次标签约 $0.0004（2026-11-10 实测）。 |
+| `claude-cli` | 计入 Claude 订阅的用量上限；没有按次账单。CLI 会报一个折算价格：用 Opus 5.6 打一次标签约 $0.02（2026-12-21 实测）。 |
 | `codex-cli` | 用 ChatGPT 计划的额度。每个请求带着约 23k input token 的固定开销（CLI 的系统 prompt 和工具定义），是 `claude-cli` 请求的几十倍。 |
 | `anthropic`、`openai` | 按配置模型的 API 价格按 token 计费。`config/llm.yaml` 里的默认模型约为每百万 input token $0.10、每百万 output token $0.50（定价页，2026-11）。 |
 | `openai-compat` | 按所选服务的收费。 |
@@ -183,7 +183,7 @@ CLI 的环境变量是一个 allow-list：`seminars run` 的环境变量里，�
 
 测试用替身代替两个 CLI，从一个包含上面所有变量的环境启动它们，并把每个子进程拿到的环境变量和这张表逐一比对。
 
-### claude-cli：Claude Code 2.1.322
+### claude-cli：Claude Code 2.1.354
 
 ```
 claude -p --model <model> \
@@ -199,7 +199,7 @@ claude -p --model <model> \
 * `--setting-sources ""` 不读任何 user、project 或 local 设置，`--disable-slash-commands` 不加载 skill 和命令。
 * `--permission-prompts none` 拒绝任何会请求权限的操作。
 * `--no-session-persistence` 不在磁盘上留下页面文字的记录。
-* `--max-budget-usd` 和超时限制单个请求；2.1.322 版没有 `--max-turns`。
+* `--max-budget-usd` 和超时限制单个请求；2.1.354 版没有 `--max-turns`。
 * 不用 `--bare`：bare 模式不读 `CLAUDE_CODE_OAUTH_TOKEN`。
 * 有 token 时，`CLAUDE_CONFIG_DIR` 指向一个临时目录，请求结束后删除。`DISABLE_AUTOUPDATER=1` 和 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 防止 CLI 自我更新或顺带发送任何东西。
 * 只有 `is_error` 为 false、`subtype` 为 `success` 并且有 `structured_output` 时，回答才算数。
