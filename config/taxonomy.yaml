@@ -713,7 +713,7 @@ fields:
       strongly correlated: 1.0
       Hubbard model: 1.0
       qubit: 1.0
-      entanglement: 1.0
+      entanglement: 0.5
       quantum information: 1.0
       quantum computing: 1.0
       quantum error correction: 1.0
