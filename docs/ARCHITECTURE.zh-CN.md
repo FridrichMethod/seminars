@@ -359,7 +359,9 @@ token。两个 job：
 LLM 凭证只交给运行 pipeline 的那一步和探活的那一步。项目在单独的一步里安装，早于任何拿着凭证的步骤；
 能 push 的 job 不运行项目的任何代码。
 
-**`digest.yml`**：每周一太平洋时间 07:07 运行，周二补跑一次，也可以手动触发（带 `dry_run` 时只打印摘要）。
+**`digest.yml`**：每周日太平洋时间 07:07 运行，周一补跑一次，也可以手动触发（带 `dry_run` 时只打印摘要）。
+GitHub 可能会晚几个小时才启动定时运行，所以摘要在它那一周的前一天发布：周日的运行（包括手动触发的）都取第二天开始的一周，
+其他日子的运行取当天所在的一周。
 一个 job，权限是 `contents: read` 和 `issues: write`；它读已经提交的数据，不抓取，也不用 LLM。
 
 ## 已知限制
@@ -370,9 +372,10 @@ LLM 凭证只交给运行 pipeline 的那一步和探活的那一步。项目在
   SLAC Advanced Instrumentation Seminars 和斯坦福代数几何 seminar 已停办，SUNCAT 只列内部组会。
   状态页会写明每个数据源停用的原因。Arc Institute 没有公开的 seminar 日历。Bioengineering 和 Computer Science 的院系网站停用了，因为上面的活动都是从学校总日历导入的
   （Computer Science 还有 advising session），而总日历本来就在收集。七个领域以外的报告（比如地球与行星科学、人文）按设计不在范围内。
-- **GitHub 的 runner 可能连不上的 host。** DBDS workshop 和 NLP seminar 的 robots.txt 从 GitHub 的
-  runner 访问可能超时，从 Stanford 的网络访问则正常。robots.txt 连不上时，这个数据源在那次运行里算失败；
-  连续 3 次这样的运行之后，这个数据源会有一个 `source-broken` issue。
+- **GitHub 的 runner 可能连不上的 host。** NLP seminar 实际上没有收集到，因为 GitHub 的 runner 连不上它的
+  robots.txt；DBDS workshop 和 researchseminars.org 上的 Topos colloquium 因为同样的原因在部分运行里失败。
+  从 Stanford 的网络访问 NLP seminar 和 DBDS workshop 的 robots.txt 则正常。robots.txt 连不上时，
+  这个数据源在那次运行里算失败；连续 3 次这样的运行之后，这个数据源会有一个 `source-broken` issue。
 - **从自由文本里读讲者和单位**以精度优先：宁可缺一位讲者，也不给错的。能读的写法，以及不给讲者或给错
   讲者的那些很窄的情况，列在 `pipeline/title_speakers.py` 的 docstring 和
   `config/sources.d/stanford-sites.yaml` 里 `sites-systemx` 的注释中。
@@ -385,6 +388,8 @@ LLM 凭证只交给运行 pipeline 的那一步和探活的那一步。项目在
   两场相似报告同时改动，日历里最多会有两天显示两次。
 - **回来的报告。** 一个离开了 feed 又回来的报告保留原来的 uid，但从 `SEQUENCE:0` 重新开始；日历程序
   按 UID 刷新订阅的事件。
+- **重新使用的页面地址。** 网站把一个 "TBA" 页面用过的地址给了另一个报告时，那个报告会接过这个 uid；
+  原来的报告得到一个新的 uid，如果它已经结束、也不再列出，就不会归档。
 - **有文档写明边界的启发式规则。** 隐私规则会删掉一些不是地址的文字（`.org` host 上的模块路径），
   也会留下少数可能是地址的；去重规则在同一个数据源同一时间的两场报告里有一场还没写讲者时，可能在一次
   运行里把它们合成一个。`pipeline/privacy.py` 和 `pipeline/dedup.py` 的 docstring 列出了这些情况。

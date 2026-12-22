@@ -1,4 +1,4 @@
-# Weekly digest: open this week's digest issue and close the previous one.
+# Weekly digest: open the digest issue of the week and close the previous one.
 #
 # It only reads the data that the daily update committed; it fetches nothing and needs
 # no LLM credential. The only credential it uses is the workflow token, with
@@ -7,14 +7,15 @@
 # Triggers: the schedule and a manual run on main only. Never pull_request or
 # pull_request_target, so code from a fork can never use the token.
 #
-# Schedule: Monday 07:07 Pacific time, and a catch-up run on Tuesday at the same time,
-# because GitHub delays or drops scheduled runs at times of high load. Publishing is
-# idempotent per week (an issue of this week is found and nothing is opened twice),
-# so the catch-up only acts when Monday's run did not happen. "timezone" is the IANA
-# zone of the schedule, a sibling of "cron" (checked against the GitHub documentation
-# of on.schedule).
-# UTC fallback, should the timezone key ever stop working: '7 15 * * 1' and
-# '7 15 * * 2' (07:07 PST, 08:07 PDT).
+# Schedule: Sunday 07:07 Pacific time, for the week that starts the next day, and a
+# catch-up run on Monday at the same time. GitHub starts scheduled runs hours late and
+# drops some at times of high load; a run on Sunday leaves room for that before the
+# talks of Monday. Publishing is idempotent per week (an issue of the week is found and
+# nothing is opened twice), so the catch-up only acts when Sunday's run did not happen.
+# "timezone" is the IANA zone of the schedule, a sibling of "cron" (checked against the
+# GitHub documentation of on.schedule).
+# UTC fallback, should the timezone key ever stop working: '7 15 * * 0' and
+# '7 15 * * 1' (07:07 PST, 08:07 PDT).
 #
 # A manual run can set dry_run: the digest is then printed in the log as markdown and
 # no issue is touched.
@@ -34,9 +35,9 @@ name: Weekly digest
 
 on:
   schedule:
-    - cron: '7 7 * * 1'
+    - cron: '7 7 * * 0'
       timezone: America/Los_Angeles
-    - cron: '7 7 * * 2'
+    - cron: '7 7 * * 1'
       timezone: America/Los_Angeles
   workflow_dispatch:
     inputs:

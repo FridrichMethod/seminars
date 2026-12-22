@@ -7,7 +7,7 @@ seminar、talk 和 colloquium，以及湾区的会议和研讨会，以三种形
 
 - **日历订阅**（ICS），可以在日历应用里订阅：每个领域一个、个人精选一个、会议和研讨会一个、全部一个，另有一个会议和研讨会截止日期的日历；
 - 一个**静态网站**，列出即将举行的报告、会议和研讨会，可以按领域、来源和类型过滤，支持全文搜索；
-- **每周摘要**：每周一早上（太平洋时间）开一个 GitHub issue。
+- **每周摘要**：每周日（太平洋时间）为第二天开始的一周开一个 GitHub issue。
 
 全部运行在 GitHub Actions 和 GitHub Pages 上，没有服务器。数据就存在本仓库里
 （`data/`），每天的更新是一个 commit。
@@ -61,7 +61,7 @@ feed 里。
 
 ### 每周摘要
 
-每周一早上开一个带 `digest` 标签的新 issue，列出本周（周一到周日）的报告、之后八周的会议和研讨会
+每周日（太平洋时间）开一个带 `digest` 标签的新 issue，列出第二天开始的一周（周一到周日）的报告、之后八周的会议和研讨会
 以及上一期以来新增的更晚的会议和研讨会、从这个周一起 21 天内的截止日期、上一期以来新增的报告，
 并关闭上一期摘要。会议和研讨会只列在它们自己的一节里，新增的和精选的会标出来。截止日期列出组织方页面写明的
 时间和时区，并链接这个页面；这些天里没有截止日期时，摘要里就没有这一节。
@@ -214,8 +214,9 @@ JSON 接口，feed 取自它的 RSS 或 iCalendar feed，html 按规则从页面
   列表里也没有年份）。SAIL 的活动日历自 2023 年起没有报告，Theory Seminar 目前不定期举办。
   Arc Institute 没有公开的 seminar 日历。状态页会写明每个停用的数据源为什么停用。七个领域以外的报告
   （比如地球与行星科学）不在范围内。
-- DBDS workshop、NLP seminar 和 researchseminars.org 上的 Topos colloquium 从 GitHub 的 runner 上可能失败，
-  因为那里不一定连得上它们的 robots.txt；从 Stanford 的网络访问 DBDS workshop 和 NLP seminar 都正常。状态页会显示这样的失败，连续三次会开一个 `source-broken` issue。
+- NLP seminar 实际上没有收集到，因为 GitHub 的 runner 连不上它的 robots.txt；DBDS workshop 和
+  researchseminars.org 上的 Topos colloquium 因为同样的原因在部分运行里失败。
+  从 Stanford 的网络访问 DBDS workshop 和 NLP seminar 都正常。状态页会显示这样的失败，连续三次会开一个 `source-broken` issue。
 - MLSys seminar 的页面没有公布新的报告时，它返回空。
 - 从自由文本里读讲者和单位以精度优先：宁可缺一位讲者，也不给错的。
 - 没有 LLM 时，领域只靠规则标注：学校总日历上七个领域内的报告，规则能认出大约 75%，
@@ -251,7 +252,8 @@ workflow `.github/workflows/update.yml` 每天太平洋时间 04:23 运行，10:
 
 ### 每周摘要
 
-workflow `.github/workflows/digest.yml` 每周一太平洋时间 07:07 运行，周二同一时间补跑一次。
+workflow `.github/workflows/digest.yml` 每周日太平洋时间 07:07 为第二天开始的一周运行，周一同一时间补跑一次；
+GitHub 可能会晚几个小时才启动它。
 它只读已经提交的数据，不抓取，也不用 LLM。同一周永远不会开出两期摘要。
 
 ### LLM 辅助（可选）

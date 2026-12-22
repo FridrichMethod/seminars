@@ -188,8 +188,8 @@ class FakeEmitters:
     ) -> DigestOutcome:
         """Idempotent per week, closes the previous digest, like the real publisher."""
         self.calls.append(("publish_digest", {"dry_run": dry_run, "owner": owner}))
-        today = now.astimezone(ZoneInfo(config.settings.timezone)).date()
-        week_start = today - timedelta(days=today.weekday())
+        tomorrow = now.astimezone(ZoneInfo(config.settings.timezone)).date() + timedelta(days=1)
+        week_start = tomorrow - timedelta(days=tomorrow.weekday())
         previous = issues.find_by_label(LABEL_DIGEST.name, state="all") if issues else []
         document = self.render_digest(
             events,

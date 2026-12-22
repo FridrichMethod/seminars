@@ -173,7 +173,7 @@ def project_with_a_deadline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     """A scratch project whose data/ holds one deadline of WEEK, with the clock at MONDAY_NOON.
 
     The command reads the clock once and lists the deadlines from the Monday of that
-    week; a clock of its own keeps a Sunday midnight from falling between the day of
+    week; a clock of its own keeps the start of a Sunday from falling between the day of
     the deadline and the week of the digest.
     """
     root = tmp_path / "project"

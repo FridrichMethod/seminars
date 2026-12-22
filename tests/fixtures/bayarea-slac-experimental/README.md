@@ -14,3 +14,5 @@ The source reads the Indico category of the SLAC Experimental Seminar Series (ad
   UIDs have the form of an e-mail address
   (`indico-event-<number>@indico.slac.stanford.edu`); they are no addresses
   (tests/test_fixtures_contact_addresses.py).
+  The value of the `pwd` parameter of the Zoom address (32 letters and digits, 5 times) is
+  replaced by `REDACTEDREDACTEDREDACTEDREDACTED`, with the line folds as they were.
