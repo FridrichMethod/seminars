@@ -965,7 +965,7 @@ class TestSchedules:
         ],
         ids=["failed page", "no schedule", "two days", "one day", "event of another site"],
     )
-    def test_a_series_is_left_out_only_when_its_page_was_not_read(
+    def test_a_series_is_left_out_only_when_its_page_could_not_be_fetched(
         self, pages: dict[str, str], css: str, end: str | None, drafts: int
     ) -> None:
         source = list_source(
@@ -976,6 +976,49 @@ class TestSchedules:
         page = listing(card("Seminar Series", "2026-11-10", end, css=css))
         http = serve(**{FEED_URL: feed, LIST_URL: page, **pages})
         assert [d.title for d in run(source, http)] == ["Seminar Series"] * drafts
+
+    def test_a_series_whose_page_was_not_asked_for_keeps_its_draft(self) -> None:
+        # Nothing failed, so the source counts as read in full: leaving the card out
+        # would remove a stored event that the site still lists.
+        source = list_source(
+            list_page={"primary": True},
+            detail_page={
+                "fetch": "native_only",
+                "max_pages": 1,
+                "schedule": {"date": "h3", "item": "div.s"},
+            },
+            expand_schedule=True,
+        )
+        page = listing(
+            card("Workshop A", "2026-11-16", "2026-11-18", href="/events/a"),
+            card("Workshop B", "2026-11-19", "2026-11-21", href="/events/b"),  # over max_pages
+            card("Next Series", "2027-09-21", "2027-11-30", href="/events/c"),  # after the window
+        )
+        read = "https://dept.example.edu/events/a"
+        http = serve(**{FEED_URL: rss(), LIST_URL: page, read: "<html><body></body></html>"})
+        assert [d.title for d in run(source, http)] == ["Workshop A", "Workshop B", "Next Series"]
+        assert http.requests == [FEED_URL, LIST_URL, read]
+        failed = serve(**{FEED_URL: rss(), LIST_URL: page})
+        assert [d.title for d in run(source, failed)] == ["Workshop B", "Next Series"]
+
+    def test_the_pages_of_possible_series_come_first(self) -> None:
+        schedule = {"date": "h3", "item": "div.s", "headline": ".h"}
+        source = list_source(
+            list_page={"primary": True},
+            detail_page={"fetch": "native_only", "max_pages": 1, "schedule": schedule},
+            expand_schedule=True,
+        )
+        page = listing(
+            card("A talk", "2026-11-12T16:30:00-08:00", href="/events/a"),
+            card("Seminar Series", "2026-11-16", "2027-01-20", href="/events/seminar-series"),
+        )
+        detail = (
+            '<html><body><h3>Tuesday, November 17, 2026</h3><div class="s">'
+            '<span class="h">Session 1</span></div></body></html>'
+        )
+        http = serve(**{FEED_URL: rss(), LIST_URL: page, SERIES_DETAIL: detail})
+        assert [d.title for d in run(source, http)] == ["A talk", "Session 1"]
+        assert http.requests == [FEED_URL, LIST_URL, SERIES_DETAIL]
 
 
 class TestParams:

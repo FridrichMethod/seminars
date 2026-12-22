@@ -63,9 +63,11 @@ Keys of ``params`` (an unknown key is an error that names it;
   series, the description the speaker text); sessions whose headline
   matches one of ``skip_session_patterns`` ("No class") are left out. A
   session's native id is the series id and its day (``<guid>/2026-11-17``).
-  A native all-day card of more than two days whose detail page was not
-  read gives no draft: it can be such a series, which would be published
-  as one event of many weeks.
+  A native all-day card of more than two days can be such a series: its
+  detail page is fetched before those of the other cards, and when that
+  fails the card gives no draft, which would be one event of many weeks. A
+  card whose page is not asked for (beyond ``detail_page.max_pages`` or
+  outside the window) keeps its draft.
 * ``allow_empty`` (default false): with ``true``, a run in which the feed
   and the list page show nothing is healthy
   (``seminars.outputs.health.allows_empty``). For a site that lists only
@@ -467,8 +469,11 @@ def detail_targets(
 
     A native card that links to another host keeps its draft without a
     detail page; a list page redirected off the source's hosts is
-    ``ForeignHostError``.
+    ``ForeignHostError``. With ``expand_schedule`` the pages of cards that
+    can be a series (``may_be_series``) come first.
     """
+    if params.expand_schedule:
+        entries = sorted(entries, key=lambda entry: not may_be_series(source, entry.card))
     zone = ZoneInfo(source.timezone)
     wanted: list[str] = []
     for entry in entries:
@@ -749,10 +754,13 @@ class RssAdapter:
             document.url: read_detail(params.detail_page, document, reference)
             for document in payload.labelled("detail")
         }
+        failed: set[str] = set()  # only these count: a page nobody asked for is no failure
+        if params.expand_schedule and params.detail_page.fetch == "native_only":
+            failed = set(detail_targets(params, source, entries, payload.window)) - details.keys()
         drafts: list[EventDraft] = []
         for entry in entries:
             href = entry.card.href if entry.card else None
-            if params.expand_schedule and href not in details and may_be_series(source, entry.card):
+            if href in failed and may_be_series(source, entry.card):
                 logger.warning("source %s: a series without its schedule was left out", source.id)
                 continue
             detail = details.get(href or "", Detail(texts={}))
