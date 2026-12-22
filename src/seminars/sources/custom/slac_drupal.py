@@ -3,8 +3,10 @@
 SLAC's own sites (the SLAC Colloquium, the Theory Group) run a Drupal theme
 that is neither Stanford template: no JSON:API, no RSS, and on the list only
 a date as text. Each detail page, though, embeds an "iCal" link whose href
-is a ``data:text/calendar`` URI with one VEVENT (UID, SUMMARY, DTSTART and
-DTEND with a TZID, DESCRIPTION).
+holds a calendar with one VEVENT (UID, SUMMARY, DTSTART and DTEND with a
+TZID, DESCRIPTION): a path of the site with the calendar in base64url and a
+signature (``/addtocal-augment/ics/<calendar>/<signature>``), or a
+``data:text/calendar`` URI. The link itself is never requested.
 
 ``fetch`` requests the list page(s) of the source (``url`` / ``urls``) and,
 when ``params.detail`` is configured, the detail page of every card that
@@ -20,7 +22,7 @@ the source does not name.
 ``parse`` turns every kept card into a draft:
 
 * times: DTSTART / DTEND of the VEVENT. Their TZID is resolved with
-  ``zoneinfo``, never with the VTIMEZONE of the URI, which has a STANDARD
+  ``zoneinfo``, never with the VTIMEZONE of the link, which has a STANDARD
   part only (-0800 all year) and would put every summer talk an hour off;
   a TZID that ``zoneinfo`` does not know gives a floating local time. A
   value without a TZID of its own (UTC) is kept as it is.
@@ -28,9 +30,12 @@ the source does not name.
   November 16, 2026", a middle dot, "4:00 p.m." an en dash "5:00 p.m. PT";
   the zone is the source's), or a date only (an all-day event).
 * ``native_id``: the VEVENT UID with ``native_id: vevent_uid``. A card
-  without one (no detail page, no iCal link, a URI that is no calendar) is
-  then dropped for this run, never emitted under another key. Without the
-  key the native id stays empty (the key is the detail URL).
+  whose detail page was not fetched is then dropped for this run, never
+  emitted under another key. A fetched page without a readable UID (no
+  iCal link, a link that holds no calendar) still gives its talk, with an
+  empty native id: a listed talk does not vanish when the site changes its
+  links, and a warning counts such pages. Without ``native_id`` the native
+  id stays empty (the key is the detail URL).
 * ``title``: of the detail page, else of the card, else the SUMMARY. A
   title matched by ``tba_title_patterns`` is "TBA"; the groups ``speaker``
   and ``affiliation`` of the pattern name the speaker when nothing else
@@ -62,8 +67,8 @@ Parameters (``params``; an unknown key is an error that names it,
 * ``default_location``: the place of a card that names none.
 * ``detail``: CSS selectors of a detail page. ``exclude``: blocks to
   remove first (the theme shows the cards of three OTHER events below the
-  event, with the classes of the list); ``ical_link``: the link with the
-  ``data:text/calendar`` URI; ``title``, ``speaker``, ``abstract``.
+  event, with the classes of the list); ``ical_link``: the link that holds
+  the calendar; ``title``, ``speaker``, ``abstract``.
 * ``native_id``: ``vevent_uid`` (needs ``detail.ical_link``), see above.
 * ``max_detail_pages``: most detail pages per run (1 to 19, default 10),
   so that the list and the details stay within the request budget of a
@@ -134,6 +139,7 @@ logger = logging.getLogger(__name__)
 DATE_TIME_SEPARATOR: Final = "\u00b7"  # the middle dot between date and time on a card
 PAGE_LINK_LABEL: Final = "Link to event page:"  # how the theme ends a VEVENT DESCRIPTION
 CALENDAR_URI: Final = "data:text/calendar"
+CALENDAR_PATH: Final = "/addtocal-augment/ics/"  # then the calendar, "/" and a signature
 TBA_GROUPS: Final = frozenset({"speaker", "affiliation"})
 
 Moment = datetime | date
@@ -273,7 +279,18 @@ class Detail:
 
 
 def calendar_text(uri: str | None) -> str | None:
-    """The text of a ``data:text/calendar`` URI (percent-encoded or base64), else ``None``."""
+    """The text of the calendar that an iCal link holds, else ``None``.
+
+    The link is a ``CALENDAR_PATH`` (base64url without padding) or a
+    ``data:text/calendar`` URI (percent-encoded or base64).
+    """
+    if uri is not None and uri.startswith(CALENDAR_PATH):
+        encoded = uri.removeprefix(CALENDAR_PATH).partition("/")[0]
+        try:
+            calendar = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+        except (binascii.Error, ValueError):
+            return None
+        return calendar.decode("utf-8", "replace")
     if uri is None or not uri.strip().lower().startswith(CALENDAR_URI):
         return None
     header, separator, data = uri.strip().partition(",")
@@ -339,7 +356,7 @@ def _tzid(vevent: icalendar.Component, name: str) -> str | None:
 def _zoned(moment: DraftTime, tzid: str | None) -> DraftTime:
     """``moment`` as wall time in the zone ``tzid`` names, looked up with ``zoneinfo``.
 
-    The VTIMEZONE of the URI is never used: a TZID that ``zoneinfo`` does not
+    The VTIMEZONE of the link is never used: a TZID that ``zoneinfo`` does not
     know, or cannot look up (a name too long for a file name), leaves a
     floating wall time (in the source's timezone).
     """
@@ -449,7 +466,7 @@ def card_draft(
         if detail.vevent is not None and page is not None
         else None
     )
-    if params.native_id == "vevent_uid" and (facts is None or facts.native_id is None):
+    if params.native_id == "vevent_uid" and page is None:
         return None
     title = detail.title or card.title or (facts.title if facts else None)
     if any_match(params.skip_title_patterns, title):
@@ -559,6 +576,13 @@ class SlacDrupalAdapter:
                     drafts.append(draft)
         if dropped:
             logger.info("source %s: %d card(s) gave no draft", source.id, dropped)
+        if params.native_id and (unread := sum(draft.native_id is None for draft in drafts)):
+            logger.warning(
+                "source %s: %d detail page(s) without a readable VEVENT UID; "
+                "their talks are known by the address of the page",
+                source.id,
+                unread,
+            )
         return drafts
 
     @staticmethod

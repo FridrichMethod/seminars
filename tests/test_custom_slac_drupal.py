@@ -9,8 +9,11 @@ parameters) follow.
 from __future__ import annotations
 
 import base64
+import dataclasses
 import functools
+import html
 import logging
+import re
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -20,10 +23,14 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from factories import make_document, make_payload, make_source, make_window
-from fakes import FakeHttpClient
+from fakes import FakeClock, FakeHttpClient
+from fakes_outputs import FakeEmitters
+from seminars.config import AppConfig
 from seminars.config.loader import load_sources
 from seminars.http import offline_client
 from seminars.models import TBA_TITLE, EventDraft, SourceConfig, TimeWindow
+from seminars.pipeline.run import RunOptions, run_pipeline
+from seminars.pipeline.store import read_events_file
 from seminars.sources import base
 from seminars.sources.base import ForeignHostError, ParseError
 from seminars.sources.custom import slac_drupal
@@ -35,6 +42,7 @@ from seminars.sources.custom.slac_drupal import (
     without_page_link,
 )
 from seminars.sources.generic.common import AdapterConfigError, load_params
+from test_pipeline_run import services
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -96,6 +104,27 @@ def run(
 def recorded() -> tuple[tuple[str, ...], tuple[EventDraft, ...]]:
     requests, drafts = run(configured()[COLLOQUIUM], offline_client(COLLOQUIUM))
     return tuple(requests), tuple(drafts)
+
+
+def recorded_pages() -> dict[str, str]:
+    """The pages a run of the SLAC Colloquium fetches, as recorded, by address."""
+    http = offline_client(COLLOQUIUM)
+    return {url: http.get(url).text for url in recorded()[0]}
+
+
+def calendar_path(calendar: str) -> str:
+    """The iCal link of the theme that holds ``calendar`` in a path instead of a data: URI."""
+    encoded = base64.urlsafe_b64encode(calendar.encode()).decode().rstrip("=")
+    return f"/addtocal-augment/ics/{encoded}/signature"
+
+
+def with_calendar_path(page: str) -> str:
+    """``page`` with the calendar of its data: URI in a path."""
+
+    def moved(link: re.Match[str]) -> str:
+        return f'href="{calendar_path(calendar_text(html.unescape(link[1])) or "")}"'
+
+    return re.sub(r'href="(data:text/calendar[^"]*)"', moved, page)
 
 
 def by_title(drafts: Any, title: str) -> list[EventDraft]:
@@ -189,6 +218,44 @@ class TestRecordedColloquium:
             "2b677546-32fe-4ece-b4f9-18fa1af28886",
             "652094f3-b782-4e1e-bdc5-9bdc3c58b198",
         ]
+
+    def test_a_calendar_in_a_path_gives_the_same_talks(self) -> None:
+        pages = {url: with_calendar_path(page) for url, page in recorded_pages().items()}
+        assert sum("/addtocal-augment/ics/" in page for page in pages.values()) == 4
+        assert not any("data:text/calendar" in page for page in pages.values())
+        requests, drafts = run(configured()[COLLOQUIUM], FakeHttpClient(pages))
+        assert (tuple(requests), tuple(drafts)) == recorded()
+
+    def test_a_stored_talk_keeps_its_uid_while_its_vevent_is_gone(
+        self, app_config: AppConfig
+    ) -> None:
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        pages = recorded_pages()
+        without = dict(pages)
+        for name in ("how-spot-supernova-deep-underground", "talk-thomas-feurer"):
+            url = f"{SITE}/events/2026-10-22-{name}"
+            without[url] = pages[url].replace('href="data:text/calendar', 'href="/calendar')
+            assert without[url] != pages[url]
+
+        def stored(day: int, served: dict[str, str]) -> list[tuple[Any, ...]]:
+            run_pipeline(
+                config,
+                services(FakeEmitters(), http_for=lambda _: FakeHttpClient(served)),
+                now=RECORDED + timedelta(days=day),
+                options=RunOptions(),
+                timer=FakeClock(),
+            )
+            return [
+                (event.uid, event.start, event.end, event.sequence, event.missing_runs)
+                for event in read_events_file(config.paths.events_file)
+            ]
+
+        first = stored(0, pages)
+        assert len(first) == 4
+        # More runs than a stored event may be missing for.
+        for day in range(1, 5):
+            assert stored(day, without) == first
+        assert stored(5, pages) == first
 
 
 class TestRecordedTheoryGroup:
@@ -525,11 +592,25 @@ class TestIdentityAndDropping:
             ),
         ],
     )
-    def test_a_card_without_a_usable_vevent_is_dropped(self, page: str) -> None:
+    def test_a_fetched_page_without_a_usable_vevent_still_gives_the_talk(
+        self, page: str, caplog: pytest.LogCaptureFixture
+    ) -> None:
         listing = list_page(card(), card("Other", "/events/other"))
         details = {"/events/a-talk": page, "/events/other": detail_page("Other", vcalendar())}
-        _, drafts = run(example_source(), site(listing, details))
-        assert [draft.title for draft in drafts] == ["Other"]
+        with caplog.at_level(logging.WARNING):
+            _, drafts = run(example_source(), site(listing, details))
+        assert [(draft.title, draft.native_id) for draft in drafts] == [
+            ("A talk", None),
+            ("Other", "uid-1"),
+        ]
+        talk = drafts[0]
+        assert talk.url == f"{EXAMPLE}/events/a-talk"
+        assert isinstance(talk.start, datetime)
+        assert talk.start.replace(tzinfo=PACIFIC) == datetime(2026, 11, 16, 16, 0, tzinfo=PACIFIC)
+        assert [record.getMessage() for record in caplog.records] == [
+            "source bayarea-example: 1 detail page(s) without a readable VEVENT UID; "
+            "their talks are known by the address of the page"
+        ]
 
     def test_without_native_id_a_card_without_vevent_still_counts(self) -> None:
         draft = one(list_page(card()), {"/events/a-talk": detail_page()}, native_id=None)
@@ -670,6 +751,10 @@ class TestFields:
             ("data:text/calendar;charset=utf8,BEGIN%3AVCALENDAR%0D%0A", "BEGIN:VCALENDAR\r\n"),
             ("DATA:TEXT/CALENDAR,A%20B", "A B"),
             ("data:text/calendar;base64," + base64.b64encode(b"BEGIN").decode(), "BEGIN"),
+            ("/addtocal-augment/ics/w7_Dvj8_Pn5-fg/signature", "\u00ff\u00fe??>~~~"),
+            ("/addtocal-augment/ics/QkVHSU4", "BEGIN"),
+            ("/addtocal-augment/ics/abcde/signature", None),
+            ("/addtocal/ics/QkVHSU4/signature", None),
             ("data:text/calendar", None),
             ("data:text/html,<p>x</p>", None),
             ("https://example.org/event.ics", None),
