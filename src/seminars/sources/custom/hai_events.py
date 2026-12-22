@@ -5,11 +5,12 @@ payload ("flight" data), which holds the events as JSON objects; the same events
 rendered as cards. Location and speakers are only on the detail page of an event.
 
 ``fetch`` requests every URL of the source (the list) and, with ``fetch_details: upcoming``,
-the detail pages of the kept events that start on or after the day the list was fetched and
-lie in the run window (at most ``max_detail_pages``). An event with an organiser address
-(``keys.organiser_url``) has none: its own page only forwards there, and the organiser's
-page has a layout of its own, so neither is requested, whatever its host. Nor is a detail
-page on another host (a warning counts those). Such events are built from the list alone.
+the detail pages of the kept events that end on or after the day the list was fetched (so
+one that is running keeps its details) and lie in the run window (at most
+``max_detail_pages``). An event with an organiser address (``keys.organiser_url``) has none:
+its own page only forwards there, and the organiser's page has a layout of its own, so
+neither is requested, whatever its host. Nor is a detail page on another host (a warning
+counts those). Such events are built from the list alone.
 ``parse`` reads the payload (the cards when it cannot be read) and completes each event from
 its detail page when one was fetched and is usable.
 
@@ -538,7 +539,7 @@ def make_draft(
 def detail_targets(
     params: HaiParams, source: SourceConfig, lists: Sequence[FetchedDocument], window: TimeWindow
 ) -> list[str]:
-    """Detail pages of kept events from the fetch day on, in the window, on the source's hosts."""
+    """Detail pages of kept events that are not over, in the window, on the source's hosts."""
     if params.fetch_details == "never":
         return []
     zone = ZoneInfo(source.timezone)
@@ -552,7 +553,7 @@ def detail_targets(
             continue
         for item in items:
             url = item.detail_url
-            if local_day(item.start, zone) < today or url is None:
+            if local_day(item.end or item.start, zone) < today or url is None:
                 continue
             if outside_window(item.start, item.end, window, zone):
                 continue
