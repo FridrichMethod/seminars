@@ -208,8 +208,8 @@ claude -p --model <model> \
 
 上面的命令行是用 `config/llm.yaml` 里记录的版本核对过的。CI 还会安装最新版，因为 `opus` 这个别名指哪个模型由 CLI 决定。每次运行发第一个请求之前，后端先问 `claude` 的版本号。如果不是记录的版本，就要先通过一次检查：
 
-* 后端用上面的参数加 `--output-format stream-json --verbose` 发一个探活请求，里面没有任何网页文字，然后读 CLI 启动时打印的事件。
-* 这个事件里除了 `StructuredOutput`（用来返回答案）没有别的工具，也没有 MCP server、slash command 和 skill，并且探活请求得到回答，才算通过。缺少其中任何一个列表都算不通过。
+* 后端用上面的参数加 `--output-format stream-json --verbose` 发一个探活请求，里面没有任何网页文字，然后读 CLI 的启动事件；这个事件可能带着新的值再次打印。
+* 每一个启动事件里除了 `StructuredOutput`（用来返回答案）没有别的工具，也没有 MCP server、slash command 和 skill，并且探活请求得到回答，才算通过。缺少其中任何一个列表都算不通过。
 * 没通过的 CLI 永远拿不到网页文字。如果 `claude-verified` 正是记录的版本，这次运行余下的请求都用它，原因写进运行报告和日志。没有它时，这个 provider 算失败，由后面的 provider 接手。
 
 这个检查能说明工具都关着，不能说明新版本没有别的变化。只有当这条警告每次运行都出现，或者记录的版本太旧、服务不再支持时，才需要改 `cli_versions` 里的数字。

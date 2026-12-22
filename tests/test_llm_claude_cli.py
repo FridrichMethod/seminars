@@ -101,6 +101,11 @@ def checked(result: CliResult | None = None, **start: Any) -> CliResult:
     return CliResult(result.returncode, "\n".join([*events, result.stdout]), result.stderr)
 
 
+def started_twice(**start: Any) -> CliResult:
+    """``checked`` after a clean start event: only the second one has what ``start`` says."""
+    return CliResult(0, f"{json.dumps(CLEAN_START)}\n{checked(**start).stdout}", "")
+
+
 def provider(runner: FakeRunner, **overrides: Any) -> ClaudeCliProvider:
     """The backend with the version of ``runner`` as the recorded one, so nothing is checked."""
     options: dict[str, Any] = {
@@ -508,6 +513,8 @@ class TestClientCheck:
             (checked(slash_commands=["compact"]), "1 slash_commands on"),
             (checked(skills=["run"], tools=["Read"]), "1 tools on; 1 skills on"),
             (checked(tools=None), "no list of tools"),
+            (started_twice(tools=["Bash", "StructuredOutput"]), "1 tools on"),
+            (started_twice(skills=None), "no list of skills"),
             (checked(failed("Invalid API key"), tools=["Bash"]), "1 tools on"),
             (success({"ok": True}), "did not say which tools are on"),
             (checked(success({"ok": "maybe"})), "no valid answer"),
