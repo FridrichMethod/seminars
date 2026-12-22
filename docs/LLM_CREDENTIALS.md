@@ -202,7 +202,7 @@ needs reading and has changed yields no events until a provider is back.
 
 | Route | How it is paid |
 |---|---|
-| `claude-cli` | Counts against the usage limits of the Claude subscription; there is no bill per request. The CLI reports an equivalent price: about $0.0004 for one tagging request with the Haiku model (measured on 2026-11-10). |
+| `claude-cli` | Counts against the usage limits of the Claude subscription; there is no bill per request. The CLI reports an equivalent price: about $0.02 for one tagging request with Opus 5.6 (measured on 2026-12-21). |
 | `codex-cli` | Uses the credits of the ChatGPT plan. Every request carries about 23k input tokens of fixed overhead (the system prompt and tool definitions of the CLI), dozens of times the size of a `claude-cli` request. |
 | `anthropic`, `openai` | Billed per token at the API price of the configured model. The defaults in `config/llm.yaml` cost about $0.10 per million input tokens and $0.50 per million output tokens (price pages, 2026-11). |
 | `openai-compat` | Whatever the chosen service charges. |
@@ -297,7 +297,7 @@ stays out, in particular:
 The tests start both CLIs, replaced by stand-ins, from an environment that holds all of
 these and compare what each child process gets with this table.
 
-### claude-cli: Claude Code 2.1.322
+### claude-cli: Claude Code 2.1.354
 
 ```
 claude -p --model <model> \
@@ -315,7 +315,7 @@ claude -p --model <model> \
   `--disable-slash-commands` loads no skills or commands.
 * `--permission-prompts none` denies anything that would ask for a permission.
 * `--no-session-persistence` keeps no transcript of the page text on disk.
-* `--max-budget-usd` and the timeout bound one request; version 2.1.322 has no
+* `--max-budget-usd` and the timeout bound one request; version 2.1.354 has no
   `--max-turns`.
 * `--bare` is not used: bare mode does not read `CLAUDE_CODE_OAUTH_TOKEN`.
 * With a token, `CLAUDE_CONFIG_DIR` points to a temporary directory that is removed after

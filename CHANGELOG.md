@@ -4,6 +4,14 @@ All notable changes of this project are recorded in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- The `claude-cli` provider asks the newest Opus (alias `opus`) in place of Haiku, and
+  Claude Code is installed at 2.1.354, where the alias means Opus 5.6. Stored answers
+  stay valid; only new and changed events and pages are asked.
+
 ## v0.4.0 - 2026-11-18
 
 ### Added
