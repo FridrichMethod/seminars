@@ -328,9 +328,11 @@ function followHistory() {
   if (queryFromFilters(filters, "").toString() !== queryFromFilters(view.filters, "").toString()) {
     setFilters(filters);
     // The controls may lack a value that only this entry holds (a language switch builds
-    // them anew). Otherwise they stay, and the focus with them.
+    // them anew). Otherwise they stay, and the focus with them. Controls not built yet (no
+    // option) wait for the messages: render builds them.
+    const built = ui.host.options.length > 0;
     const pressed = ui.institutions.querySelectorAll('[aria-pressed="true"]').length;
-    if (ui.host.value !== filters.host || pressed !== filters.institutions.length) {
+    if (built && (ui.host.value !== filters.host || pressed !== filters.institutions.length)) {
       buildControls();
       syncControls();
     }

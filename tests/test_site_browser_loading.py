@@ -198,3 +198,29 @@ class TestWhileTheTalksLoad:
         assert state.current.shown() == ["sample-pick"]
         assert state.current.query() == {"field": ["ai-ml"], "q": ["protein"], "picks": ["1"]}
         state.current.assert_clean()
+
+    @pytest.mark.parametrize("held_back", ["locales/en.json", "events.json"])
+    def test_back_before_the_page_is_ready_shows_what_can_be_named(
+        self, session: Callable[..., Session], held_back: str
+    ) -> None:
+        # Without the messages the selects stay empty; with them the organizer is shown.
+        translated = held_back == "events.json"
+        current = session().open("index.html?inst=slac&host=SLAC")
+        page = current.page
+        page.locator("#subscribe-link").click()  # adds an entry to the history
+        page.locator("#clear").click()
+        state = Loading(current=current, held=[])
+        page.route(f"**/{held_back}", lambda request_route: state.held.append(request_route))
+        with page.expect_request(f"**/{held_back}"):
+            page.reload()
+        if translated:
+            page.wait_for_function(TRANSLATED)
+        page.go_back()
+        assert current.query() == {"inst": ["slac"], "host": ["SLAC"]}
+        assert (page.locator("#kind option").count() > 0) is translated
+        assert page.locator("#host").input_value() == ("SLAC" if translated else "")
+        state.arrive()
+        assert page.locator("#host").input_value() == "SLAC"
+        assert state.pressed("#institution-chips") == ["slac"]
+        assert current.shown() == ["sample-all-day", "sample-tentative-physics"]
+        current.assert_clean()
