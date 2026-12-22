@@ -23,12 +23,13 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from factories import make_document, make_payload, make_source, make_window
-from fakes import FakeClock, FakeHttpClient
+from fakes import FakeClock, FakeHttpClient, FakeIssueClient
 from fakes_outputs import FakeEmitters
 from seminars.config import AppConfig
 from seminars.config.loader import load_sources
 from seminars.http import offline_client
-from seminars.models import TBA_TITLE, EventDraft, SourceConfig, TimeWindow
+from seminars.models import TBA_TITLE, EventDraft, RunReport, SourceConfig, TimeWindow
+from seminars.outputs.health import update_health
 from seminars.pipeline.run import RunOptions, run_pipeline
 from seminars.pipeline.store import read_events_file
 from seminars.sources import base
@@ -125,6 +126,17 @@ def with_calendar_path(page: str) -> str:
         return f'href="{calendar_path(calendar_text(html.unescape(link[1])) or "")}"'
 
     return re.sub(r'href="(data:text/calendar[^"]*)"', moved, page)
+
+
+def run_day(config: AppConfig, served: dict[str, str], day: int, **overrides: Any) -> RunReport:
+    """One run of the whole pipeline ``day`` days after the recording, over ``served``."""
+    return run_pipeline(
+        config,
+        services(FakeEmitters(), http_for=lambda _: FakeHttpClient(served), **overrides),
+        now=RECORDED + timedelta(days=day),
+        options=RunOptions(),
+        timer=FakeClock(),
+    )
 
 
 def by_title(drafts: Any, title: str) -> list[EventDraft]:
@@ -238,13 +250,7 @@ class TestRecordedColloquium:
             assert without[url] != pages[url]
 
         def stored(day: int, served: dict[str, str]) -> list[tuple[Any, ...]]:
-            run_pipeline(
-                config,
-                services(FakeEmitters(), http_for=lambda _: FakeHttpClient(served)),
-                now=RECORDED + timedelta(days=day),
-                options=RunOptions(),
-                timer=FakeClock(),
-            )
+            run_day(config, served, day)
             return [
                 (event.uid, event.start, event.end, event.sequence, event.missing_runs)
                 for event in read_events_file(config.paths.events_file)
@@ -256,6 +262,46 @@ class TestRecordedColloquium:
         for day in range(1, 5):
             assert stored(day, without) == first
         assert stored(5, pages) == first
+
+
+class TestColloquiumBetweenTerms:
+    """The list when no colloquium is scheduled, and one the selectors no longer fit."""
+
+    LIST = f"{SITE}/upcoming-events"
+
+    def issues_after(self, app_config: AppConfig, listing: str) -> tuple[RunReport, list[str]]:
+        """The last of four runs over ``listing`` after a good one, and the open issues."""
+        config = dataclasses.replace(app_config, sources=(configured()[COLLOQUIUM],))
+        issues = FakeIssueClient()
+        good = recorded_pages()
+        reports = [
+            run_day(config, served, day, update_health=update_health, issues=issues)
+            for day, served in enumerate([good, *[{**good, self.LIST: listing}] * 4])
+        ]
+        return reports[-1], [issue.title for issue in issues.issues if issue.state == "open"]
+
+    def test_a_list_without_items_is_healthy(self, app_config: AppConfig) -> None:
+        listing = offline_client(THEORY).get("https://theory.slac.stanford.edu/events").text
+        assert "No items to display." in listing
+        report, issues = self.issues_after(app_config, listing)
+        assert (report.sources[0].status, report.sources[0].drafts) == ("empty", 0)
+        assert issues == []
+
+    def test_a_list_of_placeholders_is_healthy(self, app_config: AppConfig) -> None:
+        listing, count = re.subn(
+            r'(c-arrow-link"><span>)[^<]*', r"\1No SLAC Colloquium", recorded_pages()[self.LIST]
+        )
+        assert count == 5
+        report, issues = self.issues_after(app_config, listing)
+        assert (report.sources[0].status, report.sources[0].drafts) == ("empty", 0)
+        assert issues == []
+
+    def test_cards_whose_title_was_renamed_are_broken(self, app_config: AppConfig) -> None:
+        listing = recorded_pages()[self.LIST].replace("c-card__title", "c-card__heading")
+        report, issues = self.issues_after(app_config, listing)
+        assert report.sources[0].status == "failed"
+        assert "no card" in (report.sources[0].error or "")
+        assert issues == [f"Source broken: {COLLOQUIUM}"]
 
 
 class TestRecordedTheoryGroup:
@@ -849,6 +895,11 @@ class TestPages:
         assert requests == [LIST]
         assert drafts == []
 
+    def test_cards_without_a_title_and_a_link_are_not_understood(self) -> None:
+        listing = list_page(card(), card("Other")).replace("c-card__title", "c-card__heading")
+        with pytest.raises(ParseError, match=r"no card on .* has a title or a link"):
+            run(example_source(), site(listing, {}))
+
     def test_a_payload_without_list_page(self) -> None:
         source = example_source()
         document = make_document(url=LIST, text=list_page(card()), label="detail")
@@ -868,6 +919,7 @@ class TestParams:
             ({"native_id": "uid"}, r"params\.native_id"),
             ({"detail": None}, "native_id vevent_uid needs detail.ical_link"),
             ({"detail": {"title": "h1"}}, "native_id vevent_uid needs detail.ical_link"),
+            ({"allow_empty": True, "list": {"card": "div"}}, r"allow_empty needs list\.empty"),
             ({"max_detail_pages": 20}, r"params\.max_detail_pages"),
             ({"tba_title_patterns": ["(?P<title>.+)"]}, "unknown named group"),
             ({"skip_title_patterns": ["("]}, r"params\.skip_title_patterns"),

@@ -196,6 +196,9 @@ sources:
       # the detail abstract below is preferred, the DESCRIPTION without that tail is
       # the fallback.
       native_id: vevent_uid
+      # Between terms the list is empty or holds only "No SLAC Colloquium" cards for
+      # weeks, so a run without a talk is healthy.
+      allow_empty: true
       list:
         card: div.c-view__row div.c-card
         title: h3.c-card__title a

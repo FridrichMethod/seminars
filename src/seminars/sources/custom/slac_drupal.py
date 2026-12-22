@@ -53,8 +53,9 @@ the source does not name.
 
 A list page without any card is a ``ParseError``, unless ``list.empty``
 matches on it (the "No items to display." block of the theme): then it
-holds no event. A card without a start is skipped, as is a draft that
-fails validation.
+holds no event. A list page none of whose cards has a title or a link is a
+``ParseError`` too: the selectors no longer fit it. A card without a start
+is skipped, as is a draft that fails validation.
 
 Parameters (``params``; an unknown key is an error that names it,
 ``extra_hosts`` is read by the shared host check):
@@ -64,6 +65,10 @@ Parameters (``params``; an unknown key is an error that names it,
   ``affiliation``, ``abstract``, ``date_text`` and ``location`` (SVG icons
   are left out of these two). ``empty``: an element of the page that says
   the list is empty.
+* ``allow_empty`` (default false; needs ``list.empty``): with ``true``, a
+  run that finds no event is healthy
+  (``seminars.outputs.health.allows_empty``), so a series that pauses
+  between terms opens no ``source-broken`` issue.
 * ``default_location``: the place of a card that names none.
 * ``detail``: CSS selectors of a detail page. ``exclude``: blocks to
   remove first (the theme shows the cards of three OTHER events below the
@@ -176,6 +181,7 @@ class SlacDrupalParams(Model):
     cards: ListSelectors = Field(alias="list")
     detail: DetailSelectors | None = None
     native_id: Literal["vevent_uid"] | None = None
+    allow_empty: bool = False
     max_detail_pages: Annotated[int, Field(ge=1, le=19)] = 10
     default_location: PlaceName | None = None
     skip_title_patterns: list[Pattern] = []
@@ -194,6 +200,12 @@ class SlacDrupalParams(Model):
     def _native_id_needs_the_ical_link(self) -> SlacDrupalParams:
         if self.native_id == "vevent_uid" and (self.detail is None or not self.detail.ical_link):
             raise ValueError("native_id vevent_uid needs detail.ical_link")
+        return self
+
+    @model_validator(mode="after")
+    def _allow_empty_needs_the_empty_marker(self) -> SlacDrupalParams:
+        if self.allow_empty and self.cards.empty is None:
+            raise ValueError("allow_empty needs list.empty (an element of the empty list)")
         return self
 
 
@@ -596,5 +608,10 @@ class SlacDrupalAdapter:
             raise ParseError(
                 f"source {source.id}: list.card {params.cards.card!r} matches nothing on "
                 f"{ascii_printable(document.url)}"
+            )
+        if cards and not any(card.title or card.link for card in cards):
+            raise ParseError(
+                f"source {source.id}: no card on {ascii_printable(document.url)} has a title "
+                "or a link"
             )
         return cards
