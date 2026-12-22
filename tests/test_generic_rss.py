@@ -242,6 +242,15 @@ class TestRecordedSources:
         assert (series.start, series.end) == (date(2026, 9, 22), date(2026, 12, 1))
         assert series.location == "Stanford Campus, United States"
 
+    def test_icme_series_whose_detail_page_failed_is_not_one_event_of_ten_weeks(self) -> None:
+        source = SOURCES["sites-icme"]
+        adapter = get_adapter(source.adapter)
+        payload = adapter.fetch(offline_client(source.id), source, window=WINDOW)
+        documents = [doc for doc in payload.documents if doc.label != "detail"]
+        assert len(documents) == len(payload.documents) - 1
+        drafts = adapter.parse(payload.evolve(documents=documents), source)
+        assert [d.title for d in drafts] == ["ICME Research Symposium 2027"]
+
     def test_kipac_pages_through_the_list(self) -> None:
         http = offline_client("bayarea-kipac")
         drafts = run(SOURCES["bayarea-kipac"], http)
@@ -929,6 +938,29 @@ class TestSchedules:
         assert session_ids(SESSIONS[1:]) == {k: v for k, v in full.items() if k != "Session 1"}
         extra = ("Tuesday, November 3, 2026", "1:30pm - 2:45pm", "Session 0")
         assert session_ids((extra, *SESSIONS)) == {"Session 0": "g1/2026-11-03", **full}
+
+    @pytest.mark.parametrize(
+        ("pages", "css", "end", "drafts"),
+        [
+            ({}, "su-link", "2026-12-01", 0),
+            ({SERIES_DETAIL: "<html><body></body></html>"}, "su-link", "2026-12-01", 1),
+            ({}, "su-link", "2026-11-11", 1),
+            ({}, "su-link", None, 1),
+            ({}, "ext", "2026-12-01", 1),
+        ],
+        ids=["failed page", "no schedule", "two days", "one day", "event of another site"],
+    )
+    def test_a_series_is_left_out_only_when_its_page_was_not_read(
+        self, pages: dict[str, str], css: str, end: str | None, drafts: int
+    ) -> None:
+        source = list_source(
+            detail_page={"fetch": "native_only", "schedule": {"date": "h3", "item": "div.s"}},
+            expand_schedule=True,
+        )
+        feed = rss(item(title="Seminar Series", when="Tue, 10 Nov 2026 00:00:00 -0800", guid="g1"))
+        page = listing(card("Seminar Series", "2026-11-10", end, css=css))
+        http = serve(**{FEED_URL: feed, LIST_URL: page, **pages})
+        assert [d.title for d in run(source, http)] == ["Seminar Series"] * drafts
 
 
 class TestParams:

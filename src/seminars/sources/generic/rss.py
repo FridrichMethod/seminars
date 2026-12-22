@@ -63,6 +63,9 @@ Keys of ``params`` (an unknown key is an error that names it;
   series, the description the speaker text); sessions whose headline
   matches one of ``skip_session_patterns`` ("No class") are left out. A
   session's native id is the series id and its day (``<guid>/2026-11-17``).
+  A native all-day card of more than two days whose detail page was not
+  read gives no draft: it can be such a series, which would be published
+  as one event of many weeks.
 * ``max_list_pages`` (default 1), ``exclude_types`` (card types dropped),
   ``event_type_names`` (card type -> event type), ``series_from: type`` (the
   card type is the series).
@@ -97,7 +100,7 @@ import logging
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Annotated, Any, Final, Literal
 from zoneinfo import ZoneInfo
@@ -574,6 +577,16 @@ def entry_times(
     return start, end
 
 
+def may_be_series(source: SourceConfig, card: Card | None) -> bool:
+    """Whether ``card`` is all day for more than two days, with a page on the source's hosts."""
+    if card is None or card.external or card.href is None or not on_source_host(source, card.href):
+        return False
+    start, end = card.start, card.end
+    if start is None or end is None or isinstance(start, datetime) or isinstance(end, datetime):
+        return False
+    return end - start > timedelta(days=1)
+
+
 def build_drafts(
     params: RssParams, source: SourceConfig, entry: Entry, detail: Detail
 ) -> list[EventDraft]:
@@ -728,6 +741,9 @@ class RssAdapter:
         drafts: list[EventDraft] = []
         for entry in entries:
             href = entry.card.href if entry.card else None
+            if params.expand_schedule and href not in details and may_be_series(source, entry.card):
+                logger.warning("source %s: a series without its schedule was left out", source.id)
+                continue
             detail = details.get(href or "", Detail(texts={}))
             try:
                 drafts.extend(build_drafts(params, source, entry, detail))
