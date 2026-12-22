@@ -269,12 +269,16 @@ class TestRobots:
         assert robots.call_count == 4
         assert page.call_count == 0
 
-    def test_network_error_on_robots_blocks_the_host(
-        self, client: PoliteClient, respx_router: respx.MockRouter
+    @pytest.mark.parametrize("failure", [httpx.ConnectError, httpx.ConnectTimeout])
+    def test_network_error_on_robots_blocks_the_host_and_is_named(
+        self,
+        client: PoliteClient,
+        respx_router: respx.MockRouter,
+        failure: type[httpx.TransportError],
     ) -> None:
-        respx_router.get(ROBOTS).mock(side_effect=httpx.ConnectError("boom"))
+        respx_router.get(ROBOTS).mock(side_effect=failure("boom"))
         page = respx_router.get(PAGE).respond(200, text="ok")
-        with pytest.raises(RobotsUnavailableError, match="unreachable"):
+        with pytest.raises(RobotsUnavailableError, match=rf"unreachable \({failure.__name__}\);"):
             client.get(PAGE)
         assert page.call_count == 0
 

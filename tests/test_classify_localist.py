@@ -45,6 +45,7 @@ RECORDED: Final = datetime(2026, 11, 11, 15, 49, 33, tzinfo=UTC)
 WINDOW: Final = make_window(RECORDED)
 ENDPOINT: Final = "https://events.stanford.edu/api/2/events"
 CME: Final = "Stanford Center for Continuing Medical Education"
+BEWELL: Final = "Stanford BeWell"
 CLASS_SEMINAR: Final = {"id": 37952570025304, "name": "Class/Seminar"}
 
 
@@ -150,6 +151,17 @@ def test_every_continuing_education_course_is_out_of_scope(
     }
 
 
+def test_every_wellness_class_of_bewell_is_out_of_scope(recorded: dict[str, Outcome]) -> None:
+    """A webinar on nutrition or sleep reads like a talk in medicine to the LLM."""
+    classes = [
+        outcome for outcome in recorded.values() if BEWELL in outcome.candidate.hints.categories
+    ]
+    assert len(classes) == 8
+    assert {(item.reason, item.detail) for item in classes} == {
+        ("out_of_scope", OUT_OF_SCOPE_CATEGORY_DETAIL.format(label=BEWELL))
+    }
+
+
 @pytest.mark.parametrize(
     ("native_id", "reason", "detail"),
     [
@@ -207,15 +219,16 @@ def test_a_title_that_says_canceled_marks_the_event_cancelled(
 ) -> None:
     """The record is still "live"; the word in the title is what normalization reads.
 
-    The filter keeps a cancelled event (it is a talk that does not take
-    place). These two are wellness classes of an unmapped unit, so it is the
-    scope check after classification that leaves them out.
+    That does not exclude an event (it is a talk that does not take place).
+    These two are wellness classes, left out by the category of their unit.
     """
     outcome = recorded[native_id]
     assert outcome.candidate.event.status == "cancelled"
     assert outcome.candidate.event.title == title
-    assert outcome.decision is not None
-    assert (outcome.reason, outcome.detail) == ("out_of_scope", OUT_OF_SCOPE_DETAIL)
+    assert (outcome.reason, outcome.detail) == (
+        "out_of_scope",
+        OUT_OF_SCOPE_CATEGORY_DETAIL.format(label=BEWELL),
+    )
 
 
 def test_a_tag_that_names_a_subject_does_not_decide_the_field(

@@ -146,7 +146,7 @@ class TestOneAnswer:
 
         client = build(http_settings, fake_clock, handler)
         for _ in range(2):
-            with pytest.raises(RobotsUnavailableError, match="unreachable"):
+            with pytest.raises(RobotsUnavailableError, match=r"unreachable \(too slow\)"):
                 client.get(PAGE)
         assert paths == ["/robots.txt"]
 

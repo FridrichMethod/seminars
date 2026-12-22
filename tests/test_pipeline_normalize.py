@@ -493,6 +493,15 @@ class TestText:
         event = one(make_draft(title="Protein design (postponed)")).event
         assert (event.title, event.status) == ("Protein design", "cancelled")
 
+    def test_a_cancellation_that_opens_the_abstract_sets_the_status(self) -> None:
+        abstract = "THIS EVENT HAS BEEN CANCELLED.\nDate and Time: 10-11AM, Friday"
+        known = one(make_draft()).event
+        event = one(make_draft(abstract=abstract)).event
+        assert (event.status, event.abstract) == ("cancelled", abstract)
+        assert (event.uid, event.title) == (known.uid, known.title)
+        abstract = "The Nov 5 session has been cancelled.\nWe design proteins."
+        assert one(make_draft(abstract=abstract)).event.status == "confirmed"
+
     def test_status_hints(self) -> None:
         assert one(make_draft(status_hint="tentative")).event.status == "tentative"
         assert one(make_draft(status_hint="cancelled")).event.status == "cancelled"

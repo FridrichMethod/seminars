@@ -45,9 +45,10 @@ that names it, ``extra_hosts`` excepted):
   type id of the calendar and the ``EventType`` it stands for. A record
   carries several types; the first entry of this list that it carries gives
   ``event_type_hint``. An entry with ``min_hours`` (a positive number) only
-  counts for an instance that lasts at least that many hours, is all day or
-  has no end: a one-hour seminar that its organizer also tagged as a
-  conference takes the next entry it carries. ``name`` is a note for readers.
+  counts for an instance that lasts at least that many hours or is all day:
+  a one-hour seminar that its organizer also tagged as a conference takes
+  the next entry it carries, and so does an instance without an end, whose
+  length is unknown. ``name`` is a note for readers.
 * ``department_fields`` / ``group_fields`` (mapping of a name to a list of
   field ids): ``departments[].name`` / ``groups[].name`` of a record, as
   the API writes them (both sides compared after stripping surrounding
@@ -87,13 +88,15 @@ How a record (``events[].event``) becomes a draft:
   of astronomy), so they never count as a department.
 * ``status_hint``: ``cancelled`` for the statuses ``canceled``,
   ``cancelled`` and ``postponed``. ``live`` says nothing (the calendar keeps
-  it on events whose title says that they are cancelled), so no hint.
+  it on events whose title or description says that they are cancelled),
+  so no hint.
 * Records carry no speaker names (``speaker_ids`` are bare ids), so the
   draft has no speaker; normalization reads one from the title if it can.
 """
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Iterable, Iterator
 from datetime import date, datetime, timedelta
@@ -445,8 +448,10 @@ def _tags(record: dict[str, Any]) -> list[str]:
 
 
 def _hours(start: date | datetime, end: date | datetime | None, all_day: bool) -> float | None:
-    """How long a timed instance lasts; ``None`` when all day or without a comparable end."""
-    if all_day or not isinstance(start, datetime) or not isinstance(end, datetime):
+    """How long an instance lasts, without limit when all day; ``None`` without a known end."""
+    if all_day:
+        return math.inf
+    if not isinstance(start, datetime) or not isinstance(end, datetime):
         return None
     if (start.tzinfo is None) != (end.tzinfo is None):
         return None
@@ -465,7 +470,7 @@ def _event_type(
     for entry in params.event_types:
         if entry.id not in carried:
             continue
-        if entry.min_hours is not None and hours is not None and hours < entry.min_hours:
+        if entry.min_hours is not None and (hours is None or hours < entry.min_hours):
             continue
         return entry.event_type
     return None

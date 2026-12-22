@@ -2,8 +2,8 @@
 
 Organizers tag weekly one-hour seminars "Conference/Symposium" next to
 "Lecture/Presentation/Talk". An entry of ``event_types`` with ``min_hours``
-gives its type only to an instance that lasts that long (or a whole day, or
-has no end); a shorter one takes the next type of the list it carries.
+gives its type only to an instance that is known to last that long (or a
+whole day); any other takes the next type of the list it carries.
 """
 
 from __future__ import annotations
@@ -98,11 +98,13 @@ class TestMinHours:
             ([CONFERENCE, SEMINAR, LECTURE], "2026-11-17T17:00:00-08:00", False, "seminar"),
             ([CONFERENCE, LECTURE], "2026-11-17T19:00:00-08:00", False, "conference"),
             ([CONFERENCE, LECTURE], "2026-11-18T10:00:00-08:00", False, "conference"),
-            ([CONFERENCE, LECTURE], None, False, "conference"),
+            ([CONFERENCE, LECTURE], None, False, "lecture"),
+            ([CONFERENCE], None, False, None),
             ([CONFERENCE, LECTURE], "2026-11-17T23:59:00-08:00", True, "conference"),
+            ([CONFERENCE, LECTURE], None, True, "conference"),
             ([CONFERENCE], "2026-11-17T17:00:00-08:00", False, None),
             # An end without an offset cannot be compared with the start: length unknown.
-            ([CONFERENCE, LECTURE], "2026-11-17T17:00:00", False, "conference"),
+            ([CONFERENCE, LECTURE], "2026-11-17T17:00:00", False, "lecture"),
         ],
     )
     def test_the_entry_needs_its_length(

@@ -29,7 +29,8 @@ publishes, so this is where the rules for stored data are applied:
   a token is not used. data/ is public, so all of this happens here and
   not when output is written;
 * the title "TBA" stands for every way of saying that there is none yet,
-  and "Cancelled:" or "(postponed)" in a title sets the status instead;
+  and "Cancelled:" or "(postponed)" in a title sets the status instead,
+  as does an abstract whose first line is nothing but such a notice;
   an abstract that is only its heading or says that there is none yet
   ("Abstract", "Abstract: TBA") is no abstract;
 * a speaker line is split into people (``seminars.pipeline.speakers``). A
@@ -84,6 +85,7 @@ from seminars.pipeline.text import (
     is_empty_abstract,
     is_tba,
     one_line,
+    opens_with_cancellation,
     paragraphs,
     split_status,
     tidy_name,
@@ -379,6 +381,8 @@ def _event(
     title, status = _title_and_status(draft, cleaner)
     named = merge_speakers([*_structured_speakers(draft, cleaner), *_line_speakers(draft, cleaner)])
     abstract = _abstract(draft, cleaner)
+    if opens_with_cancellation(abstract):
+        status = "cancelled"
     speakers = named or merge_speakers(_title_speakers(title, abstract))
     location, is_online, stream = _place(draft, cleaner)
     own_page = cleaner.url(draft.url)
