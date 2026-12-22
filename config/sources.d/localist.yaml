@@ -344,8 +344,9 @@ sources:
           (written-out passcode).
         - >-
           status is "live" on every record seen, cancelled events included (the API also
-          knows canceled, postponed and soldout). A cancellation shows in the title only:
-          "CANCELED:...", "CANCELED | ...", "... - Event Cancelled".
+          knows canceled, postponed and soldout). A cancellation shows in the title
+          ("CANCELED:...", "CANCELED | ...", "CANCELED ...", "... - Event Cancelled") or
+          as the first line of the description ("THIS EVENT HAS BEEN CANCELLED.").
         - >-
           localist_url is the detail page of the event and exists on every record; use it
           as the URL of the draft. url is whatever the organizer entered (missing on 47% of

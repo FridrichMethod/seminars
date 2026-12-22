@@ -87,7 +87,8 @@ How a record (``events[].event``) becomes a draft:
   of astronomy), so they never count as a department.
 * ``status_hint``: ``cancelled`` for the statuses ``canceled``,
   ``cancelled`` and ``postponed``. ``live`` says nothing (the calendar keeps
-  it on events whose title says that they are cancelled), so no hint.
+  it on events whose title or description says that they are cancelled),
+  so no hint.
 * Records carry no speaker names (``speaker_ids`` are bare ids), so the
   draft has no speaker; normalization reads one from the title if it can.
 """
