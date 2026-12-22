@@ -541,6 +541,27 @@ class TestClientCheck:
         assert commands(runner) == ["claude", VERIFIED_EXECUTABLE, VERIFIED_EXECUTABLE]
         assert [request.stdin for request in runner.calls] == [PROBE_USER, USER, USER]
 
+    @pytest.mark.parametrize(
+        ("reply", "expected", "reason"),
+        [
+            (CliResult(1, "", "error"), LLMProviderError, "(exit status 1)"),
+            (failed("x", api_error_status=401), LLMAuthError, "(HTTP 401)"),
+            (CliTimeoutError(), LLMTimeoutError, "(120 s)"),
+        ],
+    )
+    def test_a_failure_of_the_fallback_says_why_the_newest_version_is_not_used(
+        self, reply: CliResult | Exception, expected: type[LLMProviderError], reason: str
+    ) -> None:
+        runner = newer(checked(tools=["Bash"]), reply)
+        with pytest.raises(LLMProviderError) as caught:
+            ask(provider(runner, verified_version=RECORDED))
+        assert type(caught.value) is expected
+        assert caught.value.provider == "claude-cli"
+        message = str(caught.value)
+        assert message.count("claude-cli: ") == 1
+        assert f"{reason}; Claude Code 2.2.0 did not pass the check: " in message
+        assert message.endswith("(1 tools on); the verified version 2.1.322 is used")
+
     @pytest.mark.parametrize("fallback", [None, "2.1.321", NEWER])
     def test_without_the_recorded_version_the_request_fails(self, fallback: str | None) -> None:
         runner = newer(checked(tools=["Bash"]), fallback=fallback)

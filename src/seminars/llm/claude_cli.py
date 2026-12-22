@@ -48,7 +48,8 @@ between versions, so before the first request of a run the backend asks
   MCP server, slash command or skill, and when the probe is answered. A
   list that is missing counts as a failure.
 * The check fails: ``claude-verified`` is used for the rest of the run, with
-  a warning, if it is there and is the recorded version. Otherwise the
+  a warning, if it is there and is the recorded version. The warning is
+  also added to the error when that version fails. Without that version the
   request fails like any other and the chain moves on. Page text never
   reaches a client that failed the check.
 
@@ -495,7 +496,13 @@ class ClaudeCliProvider(ProviderBase):
             model = self._requested_model()
             return self._structured(self._run(client.executable, system, user, strict), model=model)
 
-        document = self._with_model_fallback(ask)
+        try:
+            document = self._with_model_fallback(ask)
+        except LLMProviderError as error:
+            if client.note is None:
+                raise
+            reason = str(error).removeprefix(f"{self.name}: ")
+            raise type(error)(f"{reason}; {client.note}", provider=self.name) from None
         warnings = [client.note] if client.note else []
         if self._use_default_model:
             warnings.append(MODEL_FALLBACK_WARNING)
