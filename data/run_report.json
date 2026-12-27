@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-26T17:45:04Z",
-  "finished_at": "2026-12-26T17:49:33Z",
+  "started_at": "2026-12-27T18:08:33Z",
+  "finished_at": "2026-12-27T18:13:18Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "empty",
-      "duration_seconds": 1.338,
+      "duration_seconds": 1.335,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -27,7 +27,7 @@
     {
       "source_id": "bayarea-glam",
       "status": "ok",
-      "duration_seconds": 61.123,
+      "duration_seconds": 60.963,
       "requests": 2,
       "drafts": 7,
       "events": 6,
@@ -45,7 +45,7 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 121.516,
+      "duration_seconds": 121.099,
       "requests": 4,
       "drafts": 32,
       "events": 24,
@@ -63,7 +63,7 @@
     {
       "source_id": "bayarea-litp",
       "status": "empty",
-      "duration_seconds": 30.947,
+      "duration_seconds": 30.861,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 61.108,
+      "duration_seconds": 60.898,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 60.896,
+      "duration_seconds": 61.013,
       "requests": 2,
       "drafts": 18,
       "events": 11,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 5.055,
+      "duration_seconds": 3.384,
       "requests": 3,
       "drafts": 16,
       "events": 12,
@@ -135,7 +135,7 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "empty",
-      "duration_seconds": 1.365,
+      "duration_seconds": 1.284,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "ok",
-      "duration_seconds": 1.711,
+      "duration_seconds": 1.555,
       "requests": 1,
       "drafts": 2,
       "events": 1,
@@ -171,7 +171,7 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "ok",
-      "duration_seconds": 2.825,
+      "duration_seconds": 2.673,
       "requests": 1,
       "drafts": 5,
       "events": 1,
@@ -189,10 +189,10 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 6.967,
+      "duration_seconds": 6.862,
       "requests": 5,
-      "drafts": 3,
-      "events": 2,
+      "drafts": 2,
+      "events": 1,
       "invalid": 0,
       "outside_window": 1,
       "skipped_pages": 0,
@@ -207,7 +207,7 @@
     {
       "source_id": "conf-registry",
       "status": "ok",
-      "duration_seconds": 0.011,
+      "duration_seconds": 0.01,
       "requests": 0,
       "drafts": 20,
       "events": 20,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.267,
+      "duration_seconds": 1.277,
       "requests": 1,
       "drafts": 22,
       "events": 11,
@@ -243,7 +243,7 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 1.822,
+      "duration_seconds": 1.915,
       "requests": 1,
       "drafts": 1161,
       "events": 22,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "empty",
-      "duration_seconds": 1.423,
+      "duration_seconds": 1.723,
       "requests": 1,
       "drafts": 4,
       "events": 0,
@@ -278,26 +278,26 @@
     },
     {
       "source_id": "custom-dbds-workshop",
-      "status": "empty",
-      "duration_seconds": 5.215,
+      "status": "failed",
+      "duration_seconds": 87.241,
       "requests": 1,
-      "drafts": 10,
+      "drafts": 0,
       "events": 0,
       "invalid": 0,
-      "outside_window": 10,
+      "outside_window": 0,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
-      "error_kind": null,
-      "error": null,
+      "error_kind": "robots",
+      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://dbds.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 2.673,
+      "duration_seconds": 2.197,
       "requests": 2,
       "drafts": 8,
       "events": 5,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "empty",
-      "duration_seconds": 1.569,
+      "duration_seconds": 1.461,
       "requests": 1,
       "drafts": 152,
       "events": 0,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.199,
+      "duration_seconds": 1.19,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 87.294,
+      "duration_seconds": 87.202,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -369,7 +369,7 @@
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.227,
+      "duration_seconds": 1.365,
       "requests": 1,
       "drafts": 13,
       "events": 11,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "empty",
-      "duration_seconds": 1.289,
+      "duration_seconds": 1.38,
       "requests": 1,
       "drafts": 96,
       "events": 0,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "empty",
-      "duration_seconds": 1.337,
+      "duration_seconds": 1.25,
       "requests": 1,
       "drafts": 11,
       "events": 0,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 30.041,
+      "duration_seconds": 29.151,
       "requests": 6,
-      "drafts": 500,
-      "events": 500,
+      "drafts": 501,
+      "events": 501,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -443,7 +443,7 @@
     {
       "source_id": "rsorg-topos-colloquium",
       "status": "ok",
-      "duration_seconds": 3.918,
+      "duration_seconds": 3.689,
       "requests": 1,
       "drafts": 233,
       "events": 13,
@@ -461,7 +461,7 @@
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 243.245,
+      "duration_seconds": 242.95,
       "requests": 8,
       "drafts": 13,
       "events": 5,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "empty",
-      "duration_seconds": 61.435,
+      "duration_seconds": 60.918,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -497,7 +497,7 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.842,
+      "duration_seconds": 30.784,
       "requests": 1,
       "drafts": 3,
       "events": 3,
@@ -515,7 +515,7 @@
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 61.007,
+      "duration_seconds": 60.799,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -533,12 +533,12 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 91.065,
+      "duration_seconds": 91.142,
       "requests": 3,
       "drafts": 5,
-      "events": 2,
+      "events": 3,
       "invalid": 0,
-      "outside_window": 3,
+      "outside_window": 2,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
@@ -551,10 +551,10 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 31.07,
+      "duration_seconds": 31.23,
       "requests": 1,
-      "drafts": 24,
-      "events": 24,
+      "drafts": 25,
+      "events": 25,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -569,7 +569,7 @@
     {
       "source_id": "sites-icme",
       "status": "empty",
-      "duration_seconds": 60.878,
+      "duration_seconds": 60.906,
       "requests": 2,
       "drafts": 2,
       "events": 0,
@@ -589,7 +589,7 @@
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 30.799,
+      "duration_seconds": 30.664,
       "requests": 1,
       "drafts": 7,
       "events": 7,
@@ -609,7 +609,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.469,
+      "duration_seconds": 30.61,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -627,7 +627,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 60.81,
+      "duration_seconds": 60.739,
       "requests": 2,
       "drafts": 10,
       "events": 10,
@@ -645,7 +645,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.856,
+      "duration_seconds": 30.802,
       "requests": 1,
       "drafts": 6,
       "events": 6,
@@ -665,7 +665,7 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.65,
+      "duration_seconds": 30.801,
       "requests": 1,
       "drafts": 2,
       "events": 2,
@@ -683,7 +683,7 @@
     {
       "source_id": "sites-systemx",
       "status": "empty",
-      "duration_seconds": 60.959,
+      "duration_seconds": 60.825,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -759,16 +759,6 @@
       "url": "https://events.stanford.edu/event/surgery-mm-26-27",
       "reason": "administrative",
       "detail": "title matches \"surgery M&M\""
-    },
-    {
-      "source_ids": [
-        "bayarea-slac-workshops:indico-event-10807@indico.slac.stanford.edu"
-      ],
-      "title": "Q-NEXT All Hands 2027",
-      "start": "2027-03-16T08:00:00-07:00",
-      "url": "https://indico.slac.stanford.edu/event/10807/",
-      "reason": "administrative",
-      "detail": "title matches \"all-hands\""
     },
     {
       "source_ids": [
@@ -4186,18 +4176,18 @@
   "counts": {
     "sources": 38,
     "sources_ok": 24,
-    "sources_empty": 13,
-    "sources_failed": 1,
-    "drafts": 2474,
-    "excluded": 348,
-    "merged": 15,
-    "events": 341,
-    "added": 0,
+    "sources_empty": 12,
+    "sources_failed": 2,
+    "drafts": 2465,
+    "excluded": 347,
+    "merged": 16,
+    "events": 343,
+    "added": 2,
     "changed": 0,
     "missing": 0,
-    "removed": 1,
+    "removed": 0,
     "cancelled": 0,
-    "archived": 8,
+    "archived": 0,
     "picks": 20
   },
   "llm": {
