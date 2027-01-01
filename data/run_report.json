@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_at": "2026-12-31T19:59:56Z",
-  "finished_at": "2026-12-31T20:04:27Z",
+  "started_at": "2027-01-01T20:05:45Z",
+  "finished_at": "2027-01-01T20:10:29Z",
   "mode": "live",
   "dry_run": false,
   "ok": true,
@@ -9,7 +9,7 @@
     {
       "source_id": "bayarea-biohub",
       "status": "empty",
-      "duration_seconds": 1.202,
+      "duration_seconds": 1.328,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -45,7 +45,7 @@
     {
       "source_id": "bayarea-kipac",
       "status": "ok",
-      "duration_seconds": 121.145,
+      "duration_seconds": 121.152,
       "requests": 4,
       "drafts": 32,
       "events": 25,
@@ -63,7 +63,7 @@
     {
       "source_id": "bayarea-litp",
       "status": "empty",
-      "duration_seconds": 30.806,
+      "duration_seconds": 30.94,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -81,7 +81,7 @@
     {
       "source_id": "bayarea-pulse",
       "status": "ok",
-      "duration_seconds": 61.157,
+      "duration_seconds": 60.961,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -99,7 +99,7 @@
     {
       "source_id": "bayarea-qfarm",
       "status": "ok",
-      "duration_seconds": 60.989,
+      "duration_seconds": 61.278,
       "requests": 2,
       "drafts": 18,
       "events": 12,
@@ -117,7 +117,7 @@
     {
       "source_id": "bayarea-simons-workshops",
       "status": "ok",
-      "duration_seconds": 4.708,
+      "duration_seconds": 3.285,
       "requests": 3,
       "drafts": 17,
       "events": 13,
@@ -135,7 +135,7 @@
     {
       "source_id": "bayarea-slac-colloquium",
       "status": "empty",
-      "duration_seconds": 1.303,
+      "duration_seconds": 1.259,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -153,7 +153,7 @@
     {
       "source_id": "bayarea-slac-experimental",
       "status": "empty",
-      "duration_seconds": 1.464,
+      "duration_seconds": 1.491,
       "requests": 1,
       "drafts": 2,
       "events": 0,
@@ -171,7 +171,7 @@
     {
       "source_id": "bayarea-slac-theory",
       "status": "empty",
-      "duration_seconds": 2.518,
+      "duration_seconds": 2.592,
       "requests": 1,
       "drafts": 4,
       "events": 0,
@@ -189,7 +189,7 @@
     {
       "source_id": "bayarea-slac-workshops",
       "status": "ok",
-      "duration_seconds": 6.731,
+      "duration_seconds": 6.908,
       "requests": 5,
       "drafts": 2,
       "events": 1,
@@ -207,7 +207,7 @@
     {
       "source_id": "conf-registry",
       "status": "ok",
-      "duration_seconds": 0.014,
+      "duration_seconds": 0.01,
       "requests": 0,
       "drafts": 20,
       "events": 20,
@@ -225,7 +225,7 @@
     {
       "source_id": "custom-ai4science",
       "status": "ok",
-      "duration_seconds": 1.119,
+      "duration_seconds": 1.413,
       "requests": 1,
       "drafts": 22,
       "events": 11,
@@ -243,7 +243,7 @@
     {
       "source_id": "custom-csb-calendar",
       "status": "ok",
-      "duration_seconds": 1.828,
+      "duration_seconds": 1.995,
       "requests": 1,
       "drafts": 1161,
       "events": 24,
@@ -261,7 +261,7 @@
     {
       "source_id": "custom-csb-events",
       "status": "empty",
-      "duration_seconds": 1.535,
+      "duration_seconds": 1.803,
       "requests": 1,
       "drafts": 4,
       "events": 0,
@@ -278,26 +278,26 @@
     },
     {
       "source_id": "custom-dbds-workshop",
-      "status": "empty",
-      "duration_seconds": 6.036,
+      "status": "failed",
+      "duration_seconds": 87.139,
       "requests": 1,
-      "drafts": 10,
+      "drafts": 0,
       "events": 0,
       "invalid": 0,
-      "outside_window": 10,
+      "outside_window": 0,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
-      "error_kind": null,
-      "error": null,
+      "error_kind": "robots",
+      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://dbds.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-hai-events",
       "status": "ok",
-      "duration_seconds": 3.373,
+      "duration_seconds": 2.669,
       "requests": 2,
       "drafts": 8,
       "events": 3,
@@ -315,7 +315,7 @@
     {
       "source_id": "custom-isl-colloquium",
       "status": "empty",
-      "duration_seconds": 1.508,
+      "duration_seconds": 1.392,
       "requests": 1,
       "drafts": 152,
       "events": 0,
@@ -333,7 +333,7 @@
     {
       "source_id": "custom-mlsys-seminar",
       "status": "empty",
-      "duration_seconds": 1.13,
+      "duration_seconds": 1.263,
       "requests": 1,
       "drafts": 87,
       "events": 0,
@@ -351,7 +351,7 @@
     {
       "source_id": "custom-nlp-seminar",
       "status": "failed",
-      "duration_seconds": 7.285,
+      "duration_seconds": 87.161,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -363,13 +363,13 @@
       "extraction": null,
       "llm_fallback_used": false,
       "error_kind": "robots",
-      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectError); host skipped: https://nlp.stanford.edu/robots.txt",
+      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://nlp.stanford.edu/robots.txt",
       "warnings": []
     },
     {
       "source_id": "custom-rain-seminar",
       "status": "ok",
-      "duration_seconds": 1.157,
+      "duration_seconds": 1.142,
       "requests": 1,
       "drafts": 13,
       "events": 12,
@@ -387,7 +387,7 @@
     {
       "source_id": "custom-synbio-events",
       "status": "empty",
-      "duration_seconds": 1.281,
+      "duration_seconds": 1.372,
       "requests": 1,
       "drafts": 96,
       "events": 0,
@@ -405,7 +405,7 @@
     {
       "source_id": "custom-theory-lunch",
       "status": "empty",
-      "duration_seconds": 1.281,
+      "duration_seconds": 1.241,
       "requests": 1,
       "drafts": 11,
       "events": 0,
@@ -423,10 +423,10 @@
     {
       "source_id": "localist-stanford",
       "status": "ok",
-      "duration_seconds": 41.743,
+      "duration_seconds": 36.093,
       "requests": 6,
-      "drafts": 497,
-      "events": 497,
+      "drafts": 496,
+      "events": 496,
       "invalid": 0,
       "outside_window": 0,
       "skipped_pages": 0,
@@ -442,26 +442,26 @@
     },
     {
       "source_id": "rsorg-topos-colloquium",
-      "status": "failed",
-      "duration_seconds": 87.144,
+      "status": "ok",
+      "duration_seconds": 3.478,
       "requests": 1,
-      "drafts": 0,
-      "events": 0,
+      "drafts": 233,
+      "events": 14,
       "invalid": 0,
-      "outside_window": 0,
+      "outside_window": 219,
       "skipped_pages": 0,
       "shrank_from": null,
       "resized_from": null,
-      "extraction": null,
+      "extraction": "feed",
       "llm_fallback_used": false,
-      "error_kind": "robots",
-      "error": "RobotsUnavailableError: robots.txt is unreachable (ConnectTimeout); host skipped: https://researchseminars.org/robots.txt",
+      "error_kind": null,
+      "error": null,
       "warnings": []
     },
     {
       "source_id": "sites-aimi",
       "status": "ok",
-      "duration_seconds": 243.093,
+      "duration_seconds": 242.743,
       "requests": 8,
       "drafts": 13,
       "events": 6,
@@ -479,7 +479,7 @@
     {
       "source_id": "sites-biochemistry",
       "status": "empty",
-      "duration_seconds": 60.72,
+      "duration_seconds": 60.965,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -497,7 +497,7 @@
     {
       "source_id": "sites-biology",
       "status": "ok",
-      "duration_seconds": 30.577,
+      "duration_seconds": 30.604,
       "requests": 1,
       "drafts": 2,
       "events": 2,
@@ -515,7 +515,7 @@
     {
       "source_id": "sites-cheme",
       "status": "ok",
-      "duration_seconds": 60.746,
+      "duration_seconds": 60.943,
       "requests": 2,
       "drafts": 1,
       "events": 1,
@@ -533,7 +533,7 @@
     {
       "source_id": "sites-chemh",
       "status": "ok",
-      "duration_seconds": 90.991,
+      "duration_seconds": 91.07,
       "requests": 3,
       "drafts": 5,
       "events": 3,
@@ -551,7 +551,7 @@
     {
       "source_id": "sites-chemistry",
       "status": "ok",
-      "duration_seconds": 31.252,
+      "duration_seconds": 30.889,
       "requests": 1,
       "drafts": 29,
       "events": 29,
@@ -569,7 +569,7 @@
     {
       "source_id": "sites-icme",
       "status": "empty",
-      "duration_seconds": 61.01,
+      "duration_seconds": 60.837,
       "requests": 2,
       "drafts": 2,
       "events": 0,
@@ -577,19 +577,17 @@
       "outside_window": 2,
       "skipped_pages": 0,
       "shrank_from": null,
-      "resized_from": 10,
+      "resized_from": null,
       "extraction": null,
       "llm_fallback_used": false,
       "error_kind": null,
       "error": null,
-      "warnings": [
-        "the source parsed 2 usable draft(s) where it used to have 10, for so long that this is now taken as the usual size of its listing: the stored events it does not list count as missing"
-      ]
+      "warnings": []
     },
     {
       "source_id": "sites-mathematics",
       "status": "ok",
-      "duration_seconds": 30.856,
+      "duration_seconds": 30.81,
       "requests": 1,
       "drafts": 10,
       "events": 10,
@@ -607,7 +605,7 @@
     {
       "source_id": "sites-mrc",
       "status": "empty",
-      "duration_seconds": 30.43,
+      "duration_seconds": 30.583,
       "requests": 1,
       "drafts": 0,
       "events": 0,
@@ -625,7 +623,7 @@
     {
       "source_id": "sites-mse",
       "status": "ok",
-      "duration_seconds": 60.831,
+      "duration_seconds": 60.786,
       "requests": 2,
       "drafts": 10,
       "events": 10,
@@ -643,7 +641,7 @@
     {
       "source_id": "sites-physics",
       "status": "ok",
-      "duration_seconds": 30.868,
+      "duration_seconds": 30.659,
       "requests": 1,
       "drafts": 6,
       "events": 6,
@@ -663,7 +661,7 @@
     {
       "source_id": "sites-statistics",
       "status": "ok",
-      "duration_seconds": 30.654,
+      "duration_seconds": 30.714,
       "requests": 1,
       "drafts": 2,
       "events": 2,
@@ -681,7 +679,7 @@
     {
       "source_id": "sites-systemx",
       "status": "empty",
-      "duration_seconds": 60.835,
+      "duration_seconds": 60.839,
       "requests": 2,
       "drafts": 0,
       "events": 0,
@@ -1767,16 +1765,6 @@
       "url": "https://events.stanford.edu/event/earth-systems-coterm-application-drop-in-office-hours-9885",
       "reason": "office_hours",
       "detail": "title matches \"office hours\""
-    },
-    {
-      "source_ids": [
-        "localist-stanford:54568944893164"
-      ],
-      "title": "The Alliance for Civics in the Academy discussing Unsettled Foundations: Greek and Roman Classics in Civic Life",
-      "start": "2026-12-17T09:00:00-08:00",
-      "url": "https://events.stanford.edu/event/the-alliance-for-civics-in-the-academy-discussing-unsettled-foundations-greek-and-roman-classics-in-civic-life",
-      "reason": "out_of_scope",
-      "detail": "no field after classification"
     },
     {
       "source_ids": [
@@ -4193,19 +4181,19 @@
   ],
   "counts": {
     "sources": 38,
-    "sources_ok": 21,
-    "sources_empty": 15,
+    "sources_ok": 22,
+    "sources_empty": 14,
     "sources_failed": 2,
-    "drafts": 2244,
-    "excluded": 349,
+    "drafts": 2466,
+    "excluded": 348,
     "merged": 13,
-    "events": 346,
-    "added": 4,
+    "events": 347,
+    "added": 1,
     "changed": 0,
-    "missing": 13,
+    "missing": 0,
     "removed": 0,
     "cancelled": 0,
-    "archived": 5,
+    "archived": 0,
     "picks": 21
   },
   "llm": {
@@ -4216,9 +4204,9 @@
     "cache_hits": 244,
     "skipped_call_cap": 0,
     "skipped_too_long": 0,
-    "input_tokens": 2951,
-    "output_tokens": 133,
-    "cost_usd": 0.026251999999999998,
+    "input_tokens": 1866,
+    "output_tokens": 104,
+    "cost_usd": 0.012522599999999998,
     "providers": [
       {
         "provider": "claude-cli",
@@ -4234,7 +4222,5 @@
   },
   "secret_findings": [],
   "charset_findings": [],
-  "warnings": [
-    "source sites-icme has listed far fewer events than usual for so long that its smaller listing is now taken as its usual size; the stored events it does not list count as missing"
-  ]
+  "warnings": []
 }
